@@ -1,0 +1,13 @@
+node_modules
+# Dependencias
+node_modules/
+.DS_Store
+
+# Variables de entorno
+.env
+.env.local
+
+# Supabase y temporales
+.supabase/
+dist/
+build/
