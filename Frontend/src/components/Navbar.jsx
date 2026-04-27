@@ -23,7 +23,17 @@ const Navbar = () => {
       navigate(`/noticias?search=${searchQuery}`);
       setIsSearching(false);
       setSearchQuery('');
+      
+      
+      setTimeout(() => {
+        document.body.focus();
+      }, 50);
     }
+  };
+
+  const closeSearch = () => {
+    setIsSearching(false);
+    document.activeElement.blur(); 
   };
 
   return (
@@ -31,7 +41,7 @@ const Navbar = () => {
       isScrolled ? 'h-20' : 'h-28'
     }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
-       
+        
         <div className="flex items-end h-full relative pb-2">
           
           {isSearching ? (
@@ -44,7 +54,11 @@ const Navbar = () => {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-slate-100 border-none rounded-full px-6 py-3 text-base font-bold focus:ring-2 focus:ring-[#1860FA] outline-none text-black"
               />
-              <button type="button" onClick={() => setIsSearching(false)} className="ml-4 text-slate-400 hover:text-[#D82727] transition-colors">
+              <button 
+                type="button" 
+                onClick={closeSearch} 
+                className="ml-4 text-slate-400 hover:text-[#D82727] transition-colors"
+              >
                 <X size={24} />
               </button>
             </form>
@@ -60,14 +74,14 @@ const Navbar = () => {
               <img 
                src={logoHumorc} 
                alt="Logo Nav" 
-              className={`
-              transition-all duration-500 ease-in-out
-              ${isScrolled ? 'h-10' : 'h-12'} 
-              w-auto 
-              hover:scale-110 hover:rotate-3 hover:brightness-110 active:scale-95
-            cursor-pointer
-  `} 
-/>
+               className={`
+               transition-all duration-500 ease-in-out
+               ${isScrolled ? 'h-10' : 'h-12'} 
+               w-auto 
+               hover:scale-110 hover:rotate-3 hover:brightness-110 active:scale-95
+               cursor-pointer
+               `} 
+              />
                 <span className="hidden lg:inline-flex font-black text-lg tracking-tighter italic leading-none">
                   <span className="text-[#1860FA]">HUMOR</span>
                   <span className="text-[#D82727]">PARANAENSE</span>
@@ -75,46 +89,49 @@ const Navbar = () => {
               </Link>
 
               <div className={`flex items-center transition-all duration-500 w-full ${
-  isScrolled ? 'justify-end' : 'justify-center'
-}`}>
-  <div className={`flex items-center transition-all duration-500 ${
-    isScrolled ? 'gap-6' : 'gap-12' 
-  }`}>
-    {[
-      { name: 'NOTICIAS', path: '/noticias' },
-      { name: 'MEMES', path: '/memes' },
-      { name: 'PARANÁ', path: '/parana' }
-    ].map((item) => (
-      <Link 
-        key={item.path} 
-        to={item.path} 
-        className={`relative font-black transition-all duration-500 group ${
-        
-       
-          isScrolled 
-            ? 'text-sm tracking-tight px-2' 
-            : 'text-xl tracking-[0.15em] px-4'
-        } ${
-          location.pathname === item.path ? 'text-[#1860FA]' : 'text-slate-600 hover:text-[#1860FA]'
-        }`}
-      >
-        {item.name}
-        <span className={`absolute -bottom-2.5 left-0 h-1 bg-[#D82727] transition-all duration-300 ${
-          location.pathname === item.path ? 'w-full' : 'w-0 group-hover:w-full'
-        }`}></span>
-      </Link>
-    ))}
-    
-    <button 
-      onClick={() => setIsSearching(true)}
-      className={`bg-[#1860FA] rounded-full text-white hover:bg-blue-700 transition-all shadow-lg active:scale-90 flex items-center justify-center ${
-        isScrolled ? 'p-2 ml-0' : 'p-3 ml-4'
-      }`}
-    >
-      <Search size={isScrolled ? 18 : 24} strokeWidth={3} />
-    </button>
-  </div>
-</div>
+                isScrolled ? 'justify-end' : 'justify-center'
+              }`}>
+                <div className={`flex items-center transition-all duration-500 ${
+                  isScrolled ? 'gap-6' : 'gap-12' 
+                }`}>
+                  {[
+                    { name: 'NOTICIAS', path: '/noticias' },
+                    { name: 'MEMES', path: '/memes' },
+                    { name: 'PARANÁ', path: '/parana' }
+                  ].map((item) => {
+                    
+                    const isActive = location.pathname === item.path && location.search === '';
+                    
+                    return (
+                      <Link 
+                        key={item.path} 
+                        to={item.path} 
+                        className={`relative font-black transition-all duration-500 group ${
+                          isScrolled 
+                            ? 'text-sm tracking-tight px-2' 
+                            : 'text-xl tracking-[0.15em] px-4'
+                        } ${
+                          isActive ? 'text-[#1860FA]' : 'text-slate-600 hover:text-[#1860FA]'
+                        }`}
+                      >
+                        {item.name}
+                        <span className={`absolute -bottom-2.5 left-0 h-1 bg-[#D82727] transition-all duration-300 ${
+                          isActive ? 'w-full' : 'w-0 group-hover:w-full'
+                        }`}></span>
+                      </Link>
+                    );
+                  })}
+                  
+                  <button 
+                    onClick={() => setIsSearching(true)}
+                    className={`bg-[#1860FA] rounded-full text-white hover:bg-blue-700 transition-all shadow-lg active:scale-90 flex items-center justify-center ${
+                      isScrolled ? 'p-2 ml-0' : 'p-3 ml-4'
+                    }`}
+                  >
+                    <Search size={isScrolled ? 18 : 24} strokeWidth={3} />
+                  </button>
+                </div>
+              </div>
             </>
           )}
         </div>
