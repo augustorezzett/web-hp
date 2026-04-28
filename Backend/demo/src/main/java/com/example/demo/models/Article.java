@@ -14,6 +14,10 @@ public class Article {
     @Column(nullable = false)
     private String titulo;
 
+  
+    @Column(nullable = true)
+    private String subtitulo;
+
     @Column(columnDefinition = "TEXT", nullable = false)
     private String contenido;
 
@@ -31,6 +35,7 @@ public class Article {
         this.fechaCreacion = LocalDateTime.now();
     }
 
+    
     public Long getId() {
         return id;
     }
@@ -45,6 +50,15 @@ public class Article {
 
     public void setTitulo(String titulo) {
         this.titulo = titulo;
+    }
+
+    
+    public String getSubtitulo() {
+        return subtitulo;
+    }
+
+    public void setSubtitulo(String subtitulo) {
+        this.subtitulo = subtitulo;
     }
 
     public String getContenido() {
@@ -78,5 +92,4 @@ public class Article {
     public void setFechaCreacion(LocalDateTime fechaCreacion) {
         this.fechaCreacion = fechaCreacion;
     }
-
 }
