@@ -26,8 +26,8 @@ const NoticiaCard = ({ noticia }) => {
           {noticia.titulo}
         </h3>
         
-        {/* Subtítulo alineado a la izquierda */}
-        <p className="text-slate-500 mt-3 text-sm line-clamp-3 leading-relaxed text-left">
+        {/* Subtítulo alineado a la izquierda (Sin límite de líneas) */}
+        <p className="text-slate-500 mt-3 text-sm leading-relaxed text-left break-words">
           {noticia.subtitulo || "Sin subtítulo disponible"}
         </p>
         
