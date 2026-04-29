@@ -1,10 +1,13 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Navbar from "./components/Navbar"; 
-import BigHeader from "./components/BigHeader"; // Importamos el nuevo componente
+import BigHeader from "./components/BigHeader";
 import Home from "./pages/Home";
 import NoticiaDetalle from "./pages/NoticiaDetalle";
+import LoginAdmin from './pages/LoginAdmin'; 
+import Admin from './pages/Admin'; 
+import ProtectedRoute from './components/ProtectedRoute'; 
 import './App.css';
-import Admin from './pages/Admin';
+
 
 const SocialButton = ({ href, label, color }) => (
   <a
@@ -22,7 +25,6 @@ const SocialButton = ({ href, label, color }) => (
   </a>
 );
 
-
 const PagePlaceholder = ({ title, icon }) => (
   <div className="flex flex-col items-center justify-center space-y-6 py-32 animate-fade-in-up">
     <span className="text-8xl drop-shadow-lg">{icon}</span>
@@ -34,7 +36,6 @@ const PagePlaceholder = ({ title, icon }) => (
   </div>
 );
 
-
 const Noticias = () => <PagePlaceholder title="Noticias" icon="📰" />;
 const Memes = () => <PagePlaceholder title="Memes" icon="😂" />;
 const Parana = () => <PagePlaceholder title="Paraná" icon="🏙️" />;
@@ -44,37 +45,43 @@ export default function App() {
     <Router>
       <div className="min-h-screen bg-[#F8FAFC] flex flex-col text-slate-900 font-sans selection:bg-[#1860FA]/10 selection:text-[#1860FA]">
         
-        {/* 1. Logo Gigante Centrado (Se va con el scroll) */}
         <BigHeader />
-
-        {/* 2. Navbar (Se queda pegada y activa su logo al scrollear) */}
         <Navbar />
         
         <main className="grow w-full">
           <Routes>
+          
             <Route path="/" element={<Home />} />
             <Route path="/noticias" element={<Noticias />} />
             <Route path="/memes" element={<Memes />} />
             <Route path="/parana" element={<Parana />} />
             <Route path="/noticia/:id" element={<NoticiaDetalle />} />
-            <Route path="/" element={<Home />} />
-            <Route path="/admin" element={<Admin />} />
+
+        
+            <Route path="/panel-hparanaense-teo" element={<LoginAdmin />} />
+
+          
+            <Route 
+              path="/admin-dashboard" 
+              element={
+                <ProtectedRoute>
+                  <Admin />
+                </ProtectedRoute>
+              } 
+            />
           </Routes>
         </main>
 
-       <footer className="w-full py-16 bg-white border-t border-slate-200 mt-20">
+        <footer className="w-full py-16 bg-white border-t border-slate-200 mt-20">
           <div className="max-w-6xl mx-auto px-6">
             <div className="flex flex-col items-center text-center">
-              
               <div className="mb-12 pb-2 border-b-2 border-[#1860FA] inline-block px-8 relative">
                 <h2 className="font-black text-xs tracking-[0.4em] uppercase flex items-center justify-center gap-2">
                   <span className="text-[#1860FA]">Seguinos en</span>
                   <span className="text-[#D82727]">Instagram</span>
                 </h2>
-                
               </div>
 
-            
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
                 <SocialButton 
                   href="https://www.instagram.com/humorparanaense.hp/" 
@@ -88,12 +95,10 @@ export default function App() {
                 />
               </div>
 
-              {/* Créditos finales */}
               <div className="mt-16 flex flex-col items-center gap-4 border-t border-slate-50 w-full pt-8">
                 <p className="text-slate-400 text-[10px] uppercase tracking-[0.3em] font-black">
                   © 2026 <span className="text-slate-600">Humor Paranaense</span> • Todos los derechos reservados.
                 </p>
-               
               </div>
             </div>
           </div>

@@ -24,6 +24,7 @@ const Navbar = () => {
       setIsSearching(false);
       setSearchQuery('');
       
+      
       setTimeout(() => {
         document.body.focus();
       }, 50);
@@ -66,7 +67,7 @@ const Navbar = () => {
           
               <Link 
                 to="/" 
-                className={`flex items-center gap-3 transition-all duration-500 transform absolute left-0 z-10 ${
+                className={`flex items-center gap-3 transition-all duration-500 transform absolute left-0 ${
                   isScrolled ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-10 pointer-events-none'
                 }`}
               >
