@@ -1,28 +1,31 @@
 import React, { useState, useEffect } from 'react';
 import NoticiaCard from '../components/NoticiaCard.jsx';
 import SkeletonCard from '../components/SkeletonCard.jsx'; 
+import { supabase } from '../lib/supabaseClient';
 
 const Home = () => {
   const [noticias, setNoticias] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  
   const cargarNoticias = async () => {
+    setLoading(true); 
     try {
-      const respuesta = await fetch("http://localhost:8081/api/articles");
-      if (!respuesta.ok) throw new Error("Error al conectar con el servidor");
+      const { data, error } = await supabase
+        .from('articles') 
+        .select('*');
+
+      if (error) throw error;
       
-      const datos = await respuesta.json();
-      setNoticias(datos);
-    } catch (err) {
-      console.error("Error de carga:", err);
-      setError("No se pudieron cargar las noticias. Verificá tu conexión.");
+      setNoticias(data); 
+      setError(null); 
+    } catch (error) {
+      console.error("Error cargando desde Supabase:", error.message);
+      setError(error.message);
     } finally {
-      setLoading(false);
+      setLoading(false); 
     }
   };
-
   useEffect(() => {
     cargarNoticias();
   }, []);
