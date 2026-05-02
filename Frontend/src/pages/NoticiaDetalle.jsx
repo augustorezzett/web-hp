@@ -1,30 +1,59 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { supabase } from '../lib/supabaseClient'; // Asegurate de que esta ruta sea la correcta
+import { supabase } from '../lib/supabaseClient'; 
+
+const anuncios = [
+  { id: 1, img: 'https://via.placeholder.com/300x600/1860FA/FFFFFF?text=Publicidad+1', url: '#' },
+  { id: 2, img: 'https://via.placeholder.com/300x600/D82727/FFFFFF?text=Publicidad+2', url: '#' },
+  { id: 3, img: 'https://via.placeholder.com/300x600/1E293B/FFFFFF?text=Publicidad+3', url: '#' }
+];
 
 const NoticiaDetalle = () => {
   const { id } = useParams();
   const [noticia, setNoticia] = useState(null);
+  const [noticiasRelacionadas, setNoticiasRelacionadas] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [adIndex, setAdIndex] = useState(0);
 
   useEffect(() => {
-    const fetchNoticia = async () => {
+    const intervaloAd = setInterval(() => {
+      setAdIndex((prevIndex) => (prevIndex + 1) % anuncios.length);
+    }, 8000);
+    return () => clearInterval(intervaloAd);
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+
+    const fetchDatos = async () => {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('articles') // Nombre de tu tabla en Supabase
+      
+      const { data: articulo, error: errArticulo } = await supabase
+        .from('articles') 
         .select('*')
         .eq('id', id)
-        .single(); // Traemos solo una fila
+        .single(); 
 
-      if (error) {
-        console.error("Error al cargar la noticia:", error);
+      if (errArticulo) {
+        console.error("Error al cargar la noticia:", errArticulo);
       } else {
-        setNoticia(data);
+        setNoticia(articulo);
+        
+        const { data: relacionadas, error: errRelacionadas } = await supabase
+          .from('articles')
+          .select('*')
+          .neq('id', id)
+          .order('id', { ascending: false })
+          .limit(3);
+          
+        if (!errRelacionadas) {
+          setNoticiasRelacionadas(relacionadas);
+        }
       }
       setLoading(false);
     };
 
-    fetchNoticia();
+    fetchDatos();
   }, [id]);
 
   if (loading) {
@@ -32,57 +61,135 @@ const NoticiaDetalle = () => {
   }
 
   if (!noticia) {
-    return <div className="text-center py-20">Noticia no encontrada.</div>;
+    return <div className="text-center py-20 font-bold text-slate-500">Noticia no encontrada.</div>;
   }
 
   return (
-    <article className="w-full max-w-4xl mx-auto px-6 py-12 animate-fade-in-up">
+    <article className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-12 animate-fade-in-up">
+      
       <Link 
         to="/" 
-        className="group flex items-center gap-2 text-[#1860FA] font-black text-[10px] tracking-[0.3em] uppercase mb-10 hover:-translate-x-1 transition-transform duration-300"
+        className="group flex items-center gap-2 text-[#1860FA] font-black text-[10px] tracking-[0.3em] uppercase mb-10 hover:-translate-x-1 transition-transform duration-300 w-fit"
       >
         <span>←</span> VOLVER AL INICIO
       </Link>
       
-      <header className="mb-12">
+      <header className="mb-8 w-full">
         <div className="flex items-center gap-3 mb-6">
-          <span className="bg-[#D82727] text-white text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest shadow-lg shadow-red-500/20">
+          <span className="bg-[#D82727] text-white text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest shadow-sm">
             {noticia.categoria || "SIN CATEGORÍA"}
           </span>
-          <span className="h-px grow bg-slate-100"></span>
         </div>
 
-        <h1 className="text-4xl md:text-7xl font-black text-slate-800 tracking-tighter italic leading-[0.9] mb-8">
+        <h1 
+          className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tighter leading-[1.05] mb-6 max-w-4xl"
+          style={{ color: '#000000' }}
+        >
           {noticia.titulo}
         </h1>
 
-        <div className="flex items-center gap-4 text-slate-400 font-bold text-[11px] uppercase tracking-widest">
-          <span>{new Date(noticia.created_at).toLocaleDateString()}</span>
+        {noticia.subtitulo && (
+          <p className="text-xl md:text-2xl text-slate-600 leading-relaxed font-medium mb-6 max-w-4xl">
+            {noticia.subtitulo}
+          </p>
+        )}
+
+        <div className="flex items-center gap-4 text-slate-400 font-bold text-[11px] uppercase tracking-widest border-t border-slate-100 pt-4 mt-2 max-w-4xl">
+          <span>{new Date(noticia.fecha_creacion || noticia.fechaCreacion || noticia.created_at).toLocaleDateString('es-AR')}</span>
           <span className="w-1 h-1 bg-slate-300 rounded-full"></span>
-          <span>Por Humor Paranaense</span>
+          <span>Humor Paranaense</span>
         </div>
       </header>
 
-      <div className="relative group mb-16">
-        <img 
-          src={noticia.imagen} 
-          className="w-full aspect-video object-cover rounded-[2.5rem] shadow-2xl relative z-10"
-          alt={noticia.titulo}
-        />
-        <div className="absolute inset-0 bg-[#1860FA]/10 blur-3xl rounded-[2.5rem] scale-95 opacity-50"></div>
-      </div>
-
-      <div className="max-w-2xl mx-auto">
-        <div className="prose prose-slate prose-lg">
-          <div className="text-slate-700 leading-loose space-y-8 text-lg font-normal">
-            <p>{noticia.contenido}</p>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 relative">
         
-        <div className="mt-20 pt-10 border-t border-slate-100 flex flex-col items-center gap-6">
-           <div className="h-1.5 w-12 bg-[#1860FA] rounded-full"></div>
-           <p className="text-slate-300 font-black text-[10px] tracking-[0.5em] uppercase">Fin de la nota</p>
+        <div className="lg:col-span-8">
+          
+          <div className="mb-10 relative group">
+            <img 
+              src={noticia.imagen_url || noticia.imagenUrl || noticia.imagen} 
+              className="w-full aspect-[16/9] object-cover rounded-3xl shadow-lg relative z-10"
+              alt={noticia.titulo}
+            />
+          </div>
+
+          <div 
+            className="text-lg text-slate-800 leading-loose space-y-6 font-normal mb-16
+                       [&>p]:mb-6
+                       [&>h2]:text-2xl [&>h2]:font-black [&>h2]:text-black [&>h2]:mt-10 [&>h2]:mb-4
+                       [&>h3]:text-xl [&>h3]:font-black [&>h3]:text-black [&>h3]:mt-8 [&>h3]:mb-4
+                       [&>ul]:list-disc [&>ul]:ml-6 [&>ul]:mb-6
+                       [&>ol]:list-decimal [&>ol]:ml-6 [&>ol]:mb-6
+                       [&_a]:text-[#1860FA] [&_a]:underline [&_a]:font-semibold hover:[&_a]:text-blue-800
+                       [&_strong]:text-black [&_strong]:font-black
+                       [&_img]:rounded-2xl [&_img]:my-8 [&_img]:w-full [&_img]:shadow-md"
+            dangerouslySetInnerHTML={{ __html: noticia.contenido }}
+          />
+
+          {/* SECCIÓN RELACIONADAS: ESTILO NOTICIA CARD */}
+          {noticiasRelacionadas.length > 0 && (
+            <div className="pt-8 border-t border-slate-200">
+              
+              <h3 className="text-xl md:text-2xl font-black text-black mb-6 tracking-tighter uppercase flex items-center">
+                <span className="w-1.5 h-5 bg-[#D82727] mr-3"></span>
+                Por si te lo perdiste...
+              </h3>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {noticiasRelacionadas.map((relacionada) => (
+                  <Link key={relacionada.id} to={`/noticia/${relacionada.id}`} className="block h-full">
+                    <article className="group bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-500 border border-slate-100 cursor-pointer flex flex-col h-full">
+                      
+                      <div className="relative overflow-hidden aspect-video">
+                        <img 
+                          src={relacionada.imagen_url || relacionada.imagenUrl || relacionada.imagen || 'https://via.placeholder.com/400x225'} 
+                          alt={relacionada.titulo}
+                          className="object-cover w-full h-full group-hover:scale-110 transition-transform duration-700 ease-in-out"
+                        />
+                        <div className="absolute inset-0 bg-[#1860FA]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        
+                        <span className="absolute top-3 left-3 bg-[#D82727] text-white text-[9px] font-black px-2.5 py-1 rounded-full uppercase tracking-widest shadow-lg">
+                          {relacionada.categoria || "SIN CATEGORÍA"}
+                        </span>
+                      </div>
+
+                      <div className="p-4 flex flex-col grow">
+                        <h4 className="text-base font-black text-slate-800 leading-tight group-hover:text-[#1860FA] transition-colors duration-300 break-words text-left line-clamp-3">
+                          {relacionada.titulo}
+                        </h4>
+                        
+                        <div className="mt-auto pt-4 border-t border-slate-50 flex items-center justify-between">
+                          <span className="text-[9px] font-bold text-slate-400 uppercase">
+                            {new Date(relacionada.fecha_creacion || relacionada.fechaCreacion || relacionada.created_at).toLocaleDateString('es-AR')}
+                          </span>
+                          
+                          <div className="text-[#1860FA] font-black text-[10px] flex items-center gap-1 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300">
+                            LEER <span>→</span>
+                          </div>
+                        </div>
+                      </div>
+
+                    </article>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
+
+        <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-slate-200 lg:pl-8 pt-8 lg:pt-0">
+          <div className="sticky top-32 animate-fade-in">
+            <a href={anuncios[adIndex].url} target="_blank" rel="noopener noreferrer" className="block w-full overflow-hidden rounded-2xl shadow-sm hover:shadow-md transition-shadow bg-slate-50">
+              <img 
+                key={adIndex} 
+                src={anuncios[adIndex].img} 
+                alt={`Anuncio ${anuncios[adIndex].id}`}
+                className="w-full h-auto object-cover animate-fade-in"
+              />
+            </a>
+          </div>
+        </aside>
+
       </div>
     </article>
   );
