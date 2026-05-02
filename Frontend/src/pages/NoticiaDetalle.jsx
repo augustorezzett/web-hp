@@ -44,7 +44,7 @@ const NoticiaDetalle = () => {
           .select('*')
           .neq('id', id)
           .order('id', { ascending: false })
-          .limit(3);
+          .limit(6);
           
         if (!errRelacionadas) {
           setNoticiasRelacionadas(relacionadas);
@@ -126,13 +126,16 @@ const NoticiaDetalle = () => {
             dangerouslySetInnerHTML={{ __html: noticia.contenido }}
           />
 
-          {/* SECCIÓN RELACIONADAS: ESTILO NOTICIA CARD */}
           {noticiasRelacionadas.length > 0 && (
             <div className="pt-8 border-t border-slate-200">
               
-              <h3 className="text-xl md:text-2xl font-black text-black mb-6 tracking-tighter uppercase flex items-center">
-                <span className="w-1.5 h-5 bg-[#D82727] mr-3"></span>
-                Por si te lo perdiste...
+              <h3 className="text-lg md:text-xl font-black text-black mb-6 tracking-tighter uppercase flex items-center">
+                <div className="flex mr-3">
+                  {/* Inversión: Azul primero, Roja después */}
+                  <span className="w-1.5 h-5 bg-[#1860FA]"></span>
+                  <span className="w-1.5 h-5 bg-[#D82727]"></span>
+                </div>
+                Por si no lo viste...
               </h3>
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -154,7 +157,7 @@ const NoticiaDetalle = () => {
                       </div>
 
                       <div className="p-4 flex flex-col grow">
-                        <h4 className="text-base font-black text-slate-800 leading-tight group-hover:text-[#1860FA] transition-colors duration-300 break-words text-left line-clamp-3">
+                        <h4 className="text-base font-black text-slate-800 leading-tight group-hover:text-[#1860FA] transition-colors duration-300 break-words text-left">
                           {relacionada.titulo}
                         </h4>
                         
