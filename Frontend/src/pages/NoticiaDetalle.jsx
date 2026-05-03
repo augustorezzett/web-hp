@@ -203,7 +203,7 @@ const NoticiaDetalle = () => {
           )}
         </div>
 
-        {/* Sidebar Dinámico con 3 anuncios verticales */}
+        {/* Sidebar Dinámico con 3 anuncios cuadrados */}
         <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-slate-200 lg:pl-8 pt-8 lg:pt-0">
           <div className="sticky top-32 flex flex-col space-y-6">
             {getVisibleAds().map((ad, index) => (
@@ -217,7 +217,7 @@ const NoticiaDetalle = () => {
                 <img 
                   src={ad.imagen_url} 
                   alt="Publicidad HP"
-                  className="w-full h-auto object-cover animate-fade-in aspect-[4/5]" 
+                  className="w-full h-auto object-cover animate-fade-in aspect-square" 
                 />
               </a>
             ))}
