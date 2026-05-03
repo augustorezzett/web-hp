@@ -14,9 +14,9 @@ const Admin = () => {
     titulo: '',
     subtitulo: '',
     contenido: '',
-    categoria: '',
-    imagenUrl: ''
+    categoria: ''
   });
+  const [noticiaFile, setNoticiaFile] = useState(null);
 
   // Estado para Publicidades
   const [adFile, setAdFile] = useState(null);
@@ -51,14 +51,34 @@ const Admin = () => {
   const handleSubmitNoticia = async (e) => {
     e.preventDefault();
     if (!noticia.categoria) return alert("Elegí una sección");
+    if (!noticiaFile) return alert("Seleccioná una imagen destacada");
+    
     setLoading(true);
     try {
+      // 1. Procesar archivo de imagen de la noticia
+      const fileExt = noticiaFile.name.split('.').pop();
+      const fileName = `${Math.random()}.${fileExt}`;
+      const filePath = `noticias/${fileName}`;
+
+      // 2. Subir al Storage (se reutiliza el bucket 'publicidades' por practicidad)
+      const { error: uploadError } = await supabase.storage
+        .from('publicidades')
+        .upload(filePath, noticiaFile);
+
+      if (uploadError) throw uploadError;
+
+      // 3. Obtener URL Pública
+      const { data: { publicUrl } } = supabase.storage
+        .from('publicidades')
+        .getPublicUrl(filePath);
+
+      // 4. Guardar en Base de Datos
       const { error } = await supabase.from('articles').insert([{
         titulo: noticia.titulo,
         subtitulo: noticia.subtitulo,
         contenido: noticia.contenido,
         categoria: noticia.categoria,
-        imagen_url: noticia.imagenUrl
+        imagen_url: publicUrl
       }]);
 
       if (!error) {
@@ -81,19 +101,16 @@ const Admin = () => {
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `anuncios/${fileName}`;
 
-      // 1. Subir al Storage
       const { error: uploadError } = await supabase.storage
         .from('publicidades')
         .upload(filePath, adFile);
 
       if (uploadError) throw uploadError;
 
-      // 2. Obtener URL Pública
       const { data: { publicUrl } } = supabase.storage
         .from('publicidades')
         .getPublicUrl(filePath);
 
-      // 3. Guardar en Tabla ads
       const { error: dbError } = await supabase.from('ads').insert([{
         imagen_url: publicUrl,
         link_url: adLink || '#',
@@ -116,9 +133,7 @@ const Admin = () => {
     setLoading(true);
     try {
       const fileName = url.split('/').pop();
-      // Borrar archivo físico
       await supabase.storage.from('publicidades').remove([`anuncios/${fileName}`]);
-      // Borrar registro de la base de datos
       await supabase.from('ads').delete().eq('id', id);
       fetchAds();
     } catch (error) {
@@ -172,23 +187,45 @@ const Admin = () => {
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Subtítulo</label>
+                  <div className="flex justify-between mb-2">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Subtítulo</label>
+                    <span className="text-[10px] font-bold text-slate-300">{noticia.subtitulo.length} caracteres</span>
+                  </div>
                   <textarea name="subtitulo" value={noticia.subtitulo} onChange={handleChange} placeholder="Escribe un subtítulo descriptivo..." rows="2" className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 outline-none focus:border-[#1860FA] transition-all text-slate-600 resize-none font-medium" />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <select name="categoria" required className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-5 outline-none font-black text-slate-700 cursor-pointer appearance-none" onChange={handleChange} value={noticia.categoria}>
+                <select 
+                  name="categoria" 
+                  required 
+                  className={`w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-5 outline-none cursor-pointer appearance-none transition-all ${!noticia.categoria ? 'font-medium text-slate-400' : 'font-black text-slate-700'}`} 
+                  onChange={handleChange} 
+                  value={noticia.categoria}
+                >
                   <option value="" disabled hidden>Elegir sección...</option>
                   <option value="NOTICIAS">NOTICIAS</option>
                   <option value="MEMES">MEMES</option>
                   <option value="PARANA">PARANÁ</option>
                 </select>
-                <input type="url" name="imagenUrl" placeholder="URL de la imagen destacada" required className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-5 outline-none text-slate-700 font-medium" onChange={handleChange} value={noticia.imagenUrl} />
+                
+                {/* SUBIDA DE ARCHIVO PARA LA NOTICIA DESDE LA PC */}
+                <div className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3 flex items-center">
+                  <input 
+                    type="file" 
+                    accept="image/*" 
+                    required 
+                    onChange={(e) => setNoticiaFile(e.target.files[0])} 
+                    className="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:bg-[#1860FA] file:text-white hover:file:bg-blue-700 cursor-pointer" 
+                  />
+                </div>
               </div>
 
               <div> 
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Cuerpo de la nota</label>
+                <div className="flex justify-between mb-2">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Cuerpo de la nota</label>
+                  <span className="text-[10px] font-bold text-slate-300">{getHtmlCharCount(noticia.contenido)} caracteres</span>
+                </div>
                 <div className="bg-white rounded-2xl overflow-hidden border border-slate-100 focus-within:border-[#1860FA] transition-all">
                   <ReactQuill theme="snow" value={noticia.contenido} onChange={handleEditorChange} modules={modules} formats={formats} className="h-96" />
                 </div>
@@ -208,7 +245,6 @@ const Admin = () => {
               </h2>
             </div>
 
-            {/* Panel de Carga */}
             <form onSubmit={handleAdUpload} className="bg-slate-50 p-8 rounded-[2rem] border-2 border-dashed border-slate-200 space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-2">
@@ -221,7 +257,7 @@ const Admin = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest block ml-1">URL de destino (opcional)</label>
+                  <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest block ml-1">URL de imagen(opcional)</label>
                   <input 
                     type="url" 
                     value={adLink} 
@@ -240,7 +276,6 @@ const Admin = () => {
               </button>
             </form>
 
-            {/* Grilla de Biblioteca - Ahora con vista Cuadrada */}
             <div className="space-y-6">
               <div className="flex items-center gap-4">
                 <span className="text-[10px] font-black text-slate-300 uppercase tracking-[0.4em]">Anuncios Activos</span>
@@ -254,7 +289,6 @@ const Admin = () => {
               ) : (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                   {adsList.map((ad) => (
-                    /* Cambiado a aspect-square para coincidir con la web */
                     <div key={ad.id} className="group relative aspect-square rounded-3xl overflow-hidden border border-slate-100 shadow-sm bg-slate-50 transition-all hover:shadow-2xl">
                       <img 
                         src={ad.imagen_url} 
