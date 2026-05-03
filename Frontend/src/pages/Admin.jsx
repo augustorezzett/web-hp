@@ -135,7 +135,7 @@ const Admin = () => {
   return (
     <section className="max-w-5xl mx-auto px-6 py-12">
       
-      {/* Selector de Pestañas con estilo HP */}
+      {/* Selector de Pestañas */}
       <div className="flex gap-4 mb-8">
         <button 
           onClick={() => setActiveTab('noticia')}
@@ -221,7 +221,7 @@ const Admin = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest block ml-1">URL de imagen</label>
+                  <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest block ml-1">URL de destino (opcional)</label>
                   <input 
                     type="url" 
                     value={adLink} 
@@ -240,7 +240,7 @@ const Admin = () => {
               </button>
             </form>
 
-            {/* Grilla de Biblioteca */}
+            {/* Grilla de Biblioteca - Ahora con vista Cuadrada */}
             <div className="space-y-6">
               <div className="flex items-center gap-4">
                 <span className="text-[10px] font-black text-slate-300 uppercase tracking-[0.4em]">Anuncios Activos</span>
@@ -254,7 +254,8 @@ const Admin = () => {
               ) : (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                   {adsList.map((ad) => (
-                    <div key={ad.id} className="group relative aspect-[3/4] rounded-3xl overflow-hidden border border-slate-100 shadow-sm bg-slate-50 transition-all hover:shadow-2xl">
+                    /* Cambiado a aspect-square para coincidir con la web */
+                    <div key={ad.id} className="group relative aspect-square rounded-3xl overflow-hidden border border-slate-100 shadow-sm bg-slate-50 transition-all hover:shadow-2xl">
                       <img 
                         src={ad.imagen_url} 
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
