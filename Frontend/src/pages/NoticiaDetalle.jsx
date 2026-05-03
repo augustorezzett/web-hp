@@ -2,26 +2,50 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient'; 
 
-const anuncios = [
-  { id: 1, img: 'https://via.placeholder.com/300x600/1860FA/FFFFFF?text=Publicidad+1', url: '#' },
-  { id: 2, img: 'https://via.placeholder.com/300x600/D82727/FFFFFF?text=Publicidad+2', url: '#' },
-  { id: 3, img: 'https://via.placeholder.com/300x600/1E293B/FFFFFF?text=Publicidad+3', url: '#' }
-];
-
 const NoticiaDetalle = () => {
   const { id } = useParams();
   const [noticia, setNoticia] = useState(null);
   const [noticiasRelacionadas, setNoticiasRelacionadas] = useState([]);
+  const [anuncios, setAnuncios] = useState([]); 
   const [loading, setLoading] = useState(true);
   const [adIndex, setAdIndex] = useState(0);
 
+  // 1. Efecto para cargar Publicidades dinámicas
   useEffect(() => {
-    const intervaloAd = setInterval(() => {
-      setAdIndex((prevIndex) => (prevIndex + 1) % anuncios.length);
-    }, 8000);
-    return () => clearInterval(intervaloAd);
+    const fetchAnuncios = async () => {
+      const { data, error } = await supabase
+        .from('ads')
+        .select('*')
+        .eq('activo', true);
+      
+      if (!error && data && data.length > 0) {
+        setAnuncios(data);
+      }
+    };
+    fetchAnuncios();
   }, []);
 
+  // 2. Rotación de ads (Mostrando 3 a la vez)
+  useEffect(() => {
+    if (anuncios.length > 0) {
+      const intervaloAd = setInterval(() => {
+        setAdIndex((prevIndex) => (prevIndex + 1) % anuncios.length);
+      }, 8000);
+      return () => clearInterval(intervaloAd);
+    }
+  }, [anuncios]);
+
+  // Función auxiliar para obtener los 3 anuncios a mostrar
+  const getVisibleAds = () => {
+    if (anuncios.length === 0) return [];
+    const ads = [];
+    for (let i = 0; i < 3; i++) {
+      ads.push(anuncios[(adIndex + i) % anuncios.length]);
+    }
+    return ads;
+  };
+
+  // 3. Carga de noticia y relacionadas
   useEffect(() => {
     window.scrollTo(0, 0);
 
@@ -131,7 +155,6 @@ const NoticiaDetalle = () => {
               
               <h3 className="text-lg md:text-xl font-black text-black mb-6 tracking-tighter uppercase flex items-center">
                 <div className="flex mr-3">
-                  {/* Inversión: Azul primero, Roja después */}
                   <span className="w-1.5 h-5 bg-[#1860FA]"></span>
                   <span className="w-1.5 h-5 bg-[#D82727]"></span>
                 </div>
@@ -180,16 +203,24 @@ const NoticiaDetalle = () => {
           )}
         </div>
 
+        {/* Sidebar Dinámico con 3 anuncios verticales */}
         <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-slate-200 lg:pl-8 pt-8 lg:pt-0">
-          <div className="sticky top-32 animate-fade-in">
-            <a href={anuncios[adIndex].url} target="_blank" rel="noopener noreferrer" className="block w-full overflow-hidden rounded-2xl shadow-sm hover:shadow-md transition-shadow bg-slate-50">
-              <img 
-                key={adIndex} 
-                src={anuncios[adIndex].img} 
-                alt={`Anuncio ${anuncios[adIndex].id}`}
-                className="w-full h-auto object-cover animate-fade-in"
-              />
-            </a>
+          <div className="sticky top-32 flex flex-col space-y-6">
+            {getVisibleAds().map((ad, index) => (
+              <a 
+                key={`${ad.id}-${index}`}
+                href={ad.link_url} 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                className="block w-full overflow-hidden rounded-2xl shadow-sm hover:shadow-md transition-all duration-500 bg-slate-50 border border-slate-100 hover:-translate-y-1"
+              >
+                <img 
+                  src={ad.imagen_url} 
+                  alt="Publicidad HP"
+                  className="w-full h-auto object-cover animate-fade-in aspect-[4/5]" 
+                />
+              </a>
+            ))}
           </div>
         </aside>
 
