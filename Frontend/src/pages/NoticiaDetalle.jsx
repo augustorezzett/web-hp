@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient'; 
 
 const NoticiaDetalle = () => {
-  // 1. CAPTURA DE NUEVAS VARIABLES DE URL
+
   const { seccion, slug } = useParams();
   
   const [noticia, setNoticia] = useState(null);
@@ -46,7 +46,7 @@ const NoticiaDetalle = () => {
     return ads;
   };
 
-  // 2. NUEVA LÓGICA DE BÚSQUEDA POR SLUG
+
   useEffect(() => {
     window.scrollTo(0, 0);
 
@@ -56,8 +56,8 @@ const NoticiaDetalle = () => {
       const { data: articulo, error: errArticulo } = await supabase
         .from('articles') 
         .select('*')
-        .ilike('categoria', seccion) // Busca la categoría sin importar mayúsculas
-        .ilike('slug', slug)         // Busca el slug sin importar mayúsculas
+        .ilike('categoria', seccion) 
+        .ilike('slug', slug)         
         .single(); 
 
       if (errArticulo) {
@@ -65,7 +65,7 @@ const NoticiaDetalle = () => {
       } else if (articulo) {
         setNoticia(articulo);
         
-        // Búsqueda de relacionadas excluyendo el ID de la noticia actual
+      
         const { data: relacionadas, error: errRelacionadas } = await supabase
           .from('articles')
           .select('*')
@@ -124,14 +124,14 @@ const NoticiaDetalle = () => {
         </div>
 
         <h1 
-          className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tighter leading-[1.05] mb-6 max-w-4xl break-words"
+          className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tighter leading-[1.05] mb-6 max-w-4xl wrap-break-word"
           style={{ color: '#000000' }}
         >
           {noticia.titulo}
         </h1>
 
         {noticia.subtitulo && (
-          <p className="text-xl md:text-2xl text-slate-600 leading-relaxed font-medium mb-6 max-w-4xl break-words">
+          <p className="text-xl md:text-2xl text-slate-600 leading-relaxed font-medium mb-6 max-w-4xl wrap-break-word">
             {noticia.subtitulo}
           </p>
         )}
@@ -156,14 +156,14 @@ const NoticiaDetalle = () => {
           <div className="mb-6 relative group">
             <img 
               src={noticia.imagen_url || noticia.imagenUrl || noticia.imagen} 
-              className="w-full aspect-[16/9] object-cover rounded-3xl shadow-lg relative z-10"
+              className="w-full aspect-video object-cover rounded-3xl shadow-lg relative z-10"
               alt={noticia.titulo}
             />
           </div>
 
           <div className="flex items-center mb-10 pl-4 border-l-[1.5px] border-slate-200 h-8">
             
-            <div className={`flex items-center gap-3 transition-all duration-500 ease-out origin-left ${mostrarOpcionesCompartir ? 'max-w-0 opacity-0 scale-50 pointer-events-none' : 'max-w-[200px] opacity-100 scale-100'}`}>
+            <div className={`flex items-center gap-3 transition-all duration-500 ease-out origin-left ${mostrarOpcionesCompartir ? 'max-w-0 opacity-0 scale-50 pointer-events-none' : 'max-w-50 opacity-100 scale-100'}`}>
               <button 
                 onClick={() => setMostrarOpcionesCompartir(true)}
                 className={claseBotonCircular}
@@ -178,7 +178,7 @@ const NoticiaDetalle = () => {
               </span>
             </div>
 
-            <div className={`flex items-center gap-2 overflow-hidden transition-all duration-500 ease-out origin-left ${mostrarOpcionesCompartir ? 'max-w-[400px] opacity-100 scale-100' : 'max-w-0 opacity-0 scale-50 pointer-events-none'}`}>
+            <div className={`flex items-center gap-2 overflow-hidden transition-all duration-500 ease-out origin-left ${mostrarOpcionesCompartir ? 'max-w-100 opacity-100 scale-100' : 'max-w-0 opacity-0 scale-50 pointer-events-none'}`}>
               
               <button onClick={() => setMostrarOpcionesCompartir(false)} className={claseBotonCircular}>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
@@ -220,7 +220,7 @@ const NoticiaDetalle = () => {
           </div>
 
           <div 
-            className="text-lg text-slate-800 leading-loose space-y-6 font-normal mb-16 break-words overflow-hidden
+            className="text-lg text-slate-800 leading-loose space-y-6 font-normal mb-16 wrap-break-word overflow-hidden
                        [&>p]:mb-6
                        [&>h2]:text-2xl [&>h2]:font-black [&>h2]:text-black [&>h2]:mt-10 [&>h2]:mb-4
                        [&>h3]:text-xl [&>h3]:font-black [&>h3]:text-black [&>h3]:mt-8 [&>h3]:mb-4
@@ -245,7 +245,7 @@ const NoticiaDetalle = () => {
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {noticiasRelacionadas.map((relacionada) => {
-                  // 3. RUTAS DINÁMICAS PARA NOTICIAS RELACIONADAS
+             
                   const seccionRelUrl = relacionada.categoria ? relacionada.categoria.toLowerCase() : 'noticias';
                   const slugRelUrl = relacionada.slug || relacionada.id;
                   
@@ -267,7 +267,7 @@ const NoticiaDetalle = () => {
                         </div>
 
                         <div className="p-4 flex flex-col grow">
-                          <h4 className="text-base font-black text-slate-800 leading-tight group-hover:text-[#1860FA] transition-colors duration-300 break-words text-left">
+                          <h4 className="text-base font-black text-slate-800 leading-tight group-hover:text-[#1860FA] transition-colors duration-300 wrap-break-word text-left">
                             {relacionada.titulo}
                           </h4>
                           
