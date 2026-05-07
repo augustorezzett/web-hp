@@ -8,7 +8,6 @@ import Admin from './pages/Admin';
 import ProtectedRoute from './components/ProtectedRoute'; 
 import './App.css';
 
-
 const SocialButton = ({ href, label, color }) => (
   <a
     href={href}
@@ -50,16 +49,15 @@ export default function App() {
         
         <main className="grow w-full">
           <Routes>
-          
             <Route path="/" element={<Home />} />
             <Route path="/noticias" element={<Noticias />} />
             <Route path="/memes" element={<Memes />} />
             <Route path="/parana" element={<Parana />} />
-            <Route path="/noticia/:id" element={<NoticiaDetalle />} />
-
+            
+            {/* RUTA CORREGIDA: Captura dinámicamente la sección y el slug */}
+            <Route path="/:seccion/:slug" element={<NoticiaDetalle />} />
         
             <Route path="/panel-hparanaense-teo" element={<LoginAdmin />} />
-
           
             <Route 
               path="/admin-dashboard" 
