@@ -6,6 +6,9 @@ import NoticiaDetalle from "./pages/NoticiaDetalle";
 import LoginAdmin from './pages/LoginAdmin'; 
 import Admin from './pages/Admin'; 
 import ProtectedRoute from './components/ProtectedRoute'; 
+import NoticiasPage from "./pages/Noticias.jsx"; 
+import MemesPage from "./pages/Memes.jsx";
+import ParanaPage from "./pages/Parana.jsx";
 import './App.css';
 
 const SocialButton = ({ href, label, color }) => (
@@ -24,20 +27,6 @@ const SocialButton = ({ href, label, color }) => (
   </a>
 );
 
-const PagePlaceholder = ({ title, icon }) => (
-  <div className="flex flex-col items-center justify-center space-y-6 py-32 animate-fade-in-up">
-    <span className="text-8xl drop-shadow-lg">{icon}</span>
-    <h2 className="text-4xl md:text-6xl font-black text-slate-800 tracking-tighter italic text-center px-4">
-      SECCIÓN <span className="text-[#1860FA] uppercase">{title}</span>
-    </h2>
-    <div className="h-2 w-24 bg-[#D82727] rounded-full shadow-sm"></div>
-    <p className="text-slate-400 font-bold uppercase tracking-[0.3em] text-[10px]">Próximamente contenido exclusivo</p>
-  </div>
-);
-
-const Noticias = () => <PagePlaceholder title="Noticias" icon="📰" />;
-const Memes = () => <PagePlaceholder title="Memes" icon="😂" />;
-const Parana = () => <PagePlaceholder title="Paraná" icon="🏙️" />;
 
 export default function App() {
   return (
@@ -49,16 +38,19 @@ export default function App() {
         
         <main className="grow w-full">
           <Routes>
+           
             <Route path="/" element={<Home />} />
-            <Route path="/noticias" element={<Noticias />} />
-            <Route path="/memes" element={<Memes />} />
-            <Route path="/parana" element={<Parana />} />
             
-            {/* RUTA CORREGIDA: Captura dinámicamente la sección y el slug */}
-            <Route path="/:seccion/:slug" element={<NoticiaDetalle />} />
-        
-            <Route path="/panel-hparanaense-teo" element={<LoginAdmin />} />
           
+            <Route path="/noticias" element={<NoticiasPage />} />
+            <Route path="/memes" element={<MemesPage />} />
+            <Route path="/parana" element={<ParanaPage />} />
+            
+          
+            <Route path="/noticia/:id" element={<NoticiaDetalle />} />
+            
+       
+            <Route path="/panel-hparanaense-teo" element={<LoginAdmin />} />
             <Route 
               path="/admin-dashboard" 
               element={
@@ -87,8 +79,8 @@ export default function App() {
                   color="bg-[#D82727]" 
                 />
                 <SocialButton 
-                  href="https://www.instagram.com/sincoherenciaok/" 
-                  label="@sincoherenciaok" 
+                  href="https://www.instagram.com/codigo_entrerriano/" 
+                  label="@codigo_entrerriano" 
                   color="bg-[#1860FA]" 
                 />
               </div>

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import logoHumor from '../assets/LOGO-HP.png';
 
 const BigHeader = () => {
-  // Función para obtener la fecha formateada
+ 
   const obtenerFechaActual = () => {
     const fecha = new Date();
     const opciones = { 

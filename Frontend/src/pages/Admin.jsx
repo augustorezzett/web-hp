@@ -159,13 +159,13 @@ const Admin = () => {
       <div className="flex gap-4 mb-8">
         <button 
           onClick={() => setActiveTab('noticia')}
-          className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all ${activeTab === 'noticia' ? 'bg-[#1860FA] text-white shadow-xl translate-y-[-2px]' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
+          className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all ${activeTab === 'noticia' ? 'bg-[#1860FA] text-white shadow-xl -translate-y-0.5' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
         >
           Publicaciones
         </button>
         <button 
           onClick={() => setActiveTab('publicidad')}
-          className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all ${activeTab === 'publicidad' ? 'bg-[#D82727] text-white shadow-xl translate-y-[-2px]' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
+          className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all ${activeTab === 'publicidad' ? 'bg-[#D82727] text-white shadow-xl -translate-y-0.5' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
         >
           Publicidades
         </button>
@@ -247,7 +247,7 @@ const Admin = () => {
               </h2>
             </div>
 
-            <form onSubmit={handleAdUpload} className="bg-slate-50 p-8 rounded-[2rem] border-2 border-dashed border-slate-200 space-y-6">
+            <form onSubmit={handleAdUpload} className="bg-slate-50 p-8 rounded-4xl border-2 border-dashed border-slate-200 space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-2">
                   <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest block ml-1">Subir Archivo</label>
@@ -281,11 +281,11 @@ const Admin = () => {
             <div className="space-y-6">
               <div className="flex items-center gap-4">
                 <span className="text-[10px] font-black text-slate-300 uppercase tracking-[0.4em]">Anuncios Activos</span>
-                <div className="h-px bg-slate-100 flex-grow"></div>
+                <div className="h-px bg-slate-100 grow"></div>
               </div>
 
               {adsList.length === 0 ? (
-                <div className="text-center py-20 bg-slate-50 rounded-[2rem] border border-slate-100">
+                <div className="text-center py-20 bg-slate-50 rounded-4xl border border-slate-100">
                    <p className="text-slate-400 font-black uppercase tracking-widest text-xs">La biblioteca está vacía</p>
                 </div>
               ) : (
@@ -298,7 +298,7 @@ const Admin = () => {
                         alt="Ad" 
                       />
                       
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col justify-end p-5">
+                      <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col justify-end p-5">
                         <p className="text-[9px] text-white/60 font-bold truncate mb-4">{ad.link_url}</p>
                         <button 
                           onClick={() => deleteAd(ad.id, ad.imagen_url)} 

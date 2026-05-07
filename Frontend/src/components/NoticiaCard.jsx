@@ -25,11 +25,11 @@ const NoticiaCard = ({ noticia }) => {
         </div>
 
         <div className="p-6 flex flex-col grow">
-          <h3 className="text-xl font-black text-slate-800 leading-tight group-hover:text-[#1860FA] transition-colors duration-300 break-words text-left">
+          <h3 className="text-xl font-black text-slate-800 leading-tight group-hover:text-[#1860FA] transition-colors duration-300 wrap-break-word text-left">
             {noticia.titulo}
           </h3>
           
-          <p className="text-slate-500 mt-3 text-sm leading-relaxed grow break-words text-left">
+          <p className="text-slate-500 mt-3 text-sm leading-relaxed grow wrap-break-word text-left">
             {noticia.subtitulo || "Sin subtítulo disponible"}
           </p>
           
