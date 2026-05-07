@@ -4,6 +4,16 @@ import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 import { supabase } from '../lib/supabaseClient'; 
 
+
+const generarSlug = (texto) => {
+  return texto.toString().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, "") 
+    .replace(/\s+/g, '-')           
+    .replace(/[^\w\-]+/g, '')       
+    .replace(/\-\-+/g, '-')         
+    .replace(/^-+|-+$/g, '');       
+};
+
 const Admin = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -23,7 +33,6 @@ const Admin = () => {
   const [adLink, setAdLink] = useState('');
   const [adsList, setAdsList] = useState([]);
 
-  // Cargar anuncios cuando se entra a la pestaña de publicidad
   useEffect(() => {
     if (activeTab === 'publicidad') {
       fetchAds();
@@ -44,7 +53,6 @@ const Admin = () => {
     return text.length;
   };
 
-  // --- Lógica de Noticias ---
   const handleEditorChange = (value) => setNoticia({ ...noticia, contenido: value });
   const handleChange = (e) => setNoticia({ ...noticia, [e.target.name]: e.target.value });
 
@@ -55,30 +63,30 @@ const Admin = () => {
     
     setLoading(true);
     try {
-      // 1. Procesar archivo de imagen de la noticia
       const fileExt = noticiaFile.name.split('.').pop();
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `noticias/${fileName}`;
 
-      // 2. Subir al Storage (se reutiliza el bucket 'publicidades' por practicidad)
       const { error: uploadError } = await supabase.storage
         .from('publicidades')
         .upload(filePath, noticiaFile);
 
       if (uploadError) throw uploadError;
 
-      // 3. Obtener URL Pública
       const { data: { publicUrl } } = supabase.storage
         .from('publicidades')
         .getPublicUrl(filePath);
 
-      // 4. Guardar en Base de Datos
+      
+      const slugGenerado = generarSlug(noticia.titulo);
+
       const { error } = await supabase.from('articles').insert([{
         titulo: noticia.titulo,
         subtitulo: noticia.subtitulo,
         contenido: noticia.contenido,
         categoria: noticia.categoria,
-        imagen_url: publicUrl
+        imagen_url: publicUrl,
+        slug: slugGenerado 
       }]);
 
       if (!error) {
@@ -90,7 +98,6 @@ const Admin = () => {
     } finally { setLoading(false); }
   };
 
-  // --- Lógica de Publicidades ---
   const handleAdUpload = async (e) => {
     e.preventDefault();
     if (!adFile) return alert("Seleccioná una imagen");
@@ -149,8 +156,6 @@ const Admin = () => {
 
   return (
     <section className="max-w-5xl mx-auto px-6 py-12">
-      
-      {/* Selector de Pestañas */}
       <div className="flex gap-4 mb-8">
         <button 
           onClick={() => setActiveTab('noticia')}
@@ -167,7 +172,6 @@ const Admin = () => {
       </div>
 
       <div className="bg-white rounded-[2.5rem] p-10 shadow-2xl border border-slate-50">
-        
         {activeTab === 'noticia' ? (
           <div className="animate-fade-in">
             <div className="mb-10">
@@ -209,7 +213,6 @@ const Admin = () => {
                   <option value="PARANA">PARANÁ</option>
                 </select>
                 
-                {/* SUBIDA DE ARCHIVO PARA LA NOTICIA DESDE LA PC */}
                 <div className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3 flex items-center">
                   <input 
                     type="file" 
@@ -231,13 +234,12 @@ const Admin = () => {
                 </div>
               </div>
 
-              <button type="submit" disabled={loading} className="w-full bg-[#1860FA] text-white font-black py-6 rounded-2xl hover:bg-blue-700 hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 mt-10 uppercase tracking-[0.2em] text-sm">
+              <button type="submit" disabled={loading} className="w-full bg-[#1860FA] text-white font-black py-6 rounded-2xl hover:bg-blue-700 hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 mt-10 uppercase tracking-[0.2em] text-sm cursor-pointer">
                 {loading ? "PROCESANDO..." : "PUBLICAR EN HUMOR PARANAENSE"}
               </button>
             </form>
           </div>
         ) : (
-          /* BIBLIOTECA DE PUBLICIDADES */
           <div className="animate-fade-in space-y-12">
             <div className="mb-10">
               <h2 className="text-3xl font-black inline-block tracking-tighter pb-2" style={{ color: '#D82727', borderBottom: '5px solid #1860FA' }}>
@@ -257,7 +259,7 @@ const Admin = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest block ml-1">URL de imagen(opcional)</label>
+                  <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest block ml-1">URL de imagen (opcional)</label>
                   <input 
                     type="url" 
                     value={adLink} 
@@ -270,7 +272,7 @@ const Admin = () => {
               <button 
                 type="submit" 
                 disabled={loading} 
-                className="w-full bg-[#D82727] text-white font-black py-5 rounded-2xl hover:bg-red-700 hover:shadow-xl transition-all disabled:bg-slate-200 uppercase tracking-widest text-xs"
+                className="w-full bg-[#D82727] text-white font-black py-5 rounded-2xl hover:bg-red-700 hover:shadow-xl transition-all disabled:bg-slate-200 uppercase tracking-widest text-xs cursor-pointer"
               >
                 {loading ? "SUBIENDO..." : "AÑADIR A PUBLICIDADES"}
               </button>
@@ -300,7 +302,7 @@ const Admin = () => {
                         <p className="text-[9px] text-white/60 font-bold truncate mb-4">{ad.link_url}</p>
                         <button 
                           onClick={() => deleteAd(ad.id, ad.imagen_url)} 
-                          className="w-full bg-white text-[#D82727] font-black py-3 rounded-xl text-[10px] uppercase tracking-widest hover:bg-red-50 transition-colors flex items-center justify-center gap-2 shadow-lg"
+                          className="w-full bg-white text-[#D82727] font-black py-3 rounded-xl text-[10px] uppercase tracking-widest hover:bg-red-50 transition-colors flex items-center justify-center gap-2 shadow-lg cursor-pointer"
                         >
                           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M6 18L18 6M6 6l12 12" />

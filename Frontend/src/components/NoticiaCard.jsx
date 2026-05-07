@@ -2,14 +2,17 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 const NoticiaCard = ({ noticia }) => {
+  const seccionUrl = noticia.categoria ? noticia.categoria.toLowerCase() : 'noticias';
+  const slugUrl = noticia.slug || noticia.id; 
+
   return (
-    <Link to={`/noticia/${noticia.id}`} className="block h-full">
+    <Link to={`/${seccionUrl}/${slugUrl}`} className="block h-full">
       <article className="group bg-white rounded-4xl overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 border border-slate-100 cursor-pointer flex flex-col h-full animate-fade-in-up">
         
         {/* Imagen */}
         <div className="relative overflow-hidden aspect-video">
           <img 
-            src={noticia.imagenUrl || 'https://via.placeholder.com/400x225'} 
+            src={noticia.imagen_url || 'https://via.placeholder.com/400x225'} 
             alt={noticia.titulo}
             className="object-cover w-full h-full group-hover:scale-110 transition-transform duration-700 ease-in-out"
           />
@@ -26,14 +29,13 @@ const NoticiaCard = ({ noticia }) => {
             {noticia.titulo}
           </h3>
           
-          {/* Subtítulo: Texto plano y completo, sin recortes ni HTML */}
           <p className="text-slate-500 mt-3 text-sm leading-relaxed grow break-words text-left">
             {noticia.subtitulo || "Sin subtítulo disponible"}
           </p>
           
           <div className="mt-6 pt-4 border-t border-slate-50 flex items-center justify-between">
             <span className="text-[10px] font-bold text-slate-400 uppercase">
-              {noticia.fechaCreacion ? new Date(noticia.fechaCreacion).toLocaleDateString() : 'Reciente'}
+              {noticia.fecha_creacion ? new Date(noticia.fecha_creacion).toLocaleDateString() : 'Reciente'}
             </span>
             
             <div className="text-[#1860FA] font-black text-xs flex items-center gap-1 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300">
