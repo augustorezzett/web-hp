@@ -1,7 +1,7 @@
 import React from 'react';
 
 const SkeletonCard = () => (
-  <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 animate-pulse">
+  <div className="bg-white rounded-4xl p-6 shadow-sm border border-slate-100 animate-pulse">
 
     <div className="bg-slate-200 aspect-video rounded-2xl mb-6"></div>
     

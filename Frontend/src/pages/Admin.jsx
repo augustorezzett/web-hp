@@ -19,16 +19,17 @@ const Admin = () => {
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('noticia'); 
   
-  // Estado para Noticias
+ 
   const [noticia, setNoticia] = useState({
     titulo: '',
     subtitulo: '',
     contenido: '',
-    categoria: ''
+    categoria: '',
+    principales: 0 
   });
   const [noticiaFile, setNoticiaFile] = useState(null);
 
-  // Estado para Publicidades
+  
   const [adFile, setAdFile] = useState(null);
   const [adLink, setAdLink] = useState('');
   const [adsList, setAdsList] = useState([]);
@@ -77,16 +78,17 @@ const Admin = () => {
         .from('publicidades')
         .getPublicUrl(filePath);
 
-      
       const slugGenerado = generarSlug(noticia.titulo);
 
+    
       const { error } = await supabase.from('articles').insert([{
         titulo: noticia.titulo,
         subtitulo: noticia.subtitulo,
         contenido: noticia.contenido,
         categoria: noticia.categoria,
         imagen_url: publicUrl,
-        slug: slugGenerado 
+        slug: slugGenerado,
+        principales: parseInt(noticia.principales) 
       }]);
 
       if (!error) {
@@ -199,28 +201,55 @@ const Admin = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <select 
-                  name="categoria" 
-                  required 
-                  className={`w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-5 outline-none cursor-pointer appearance-none transition-all ${!noticia.categoria ? 'font-medium text-slate-400' : 'font-black text-slate-700'}`} 
-                  onChange={handleChange} 
-                  value={noticia.categoria}
-                >
-                  <option value="" disabled hidden>Elegir sección...</option>
-                  <option value="NOTICIAS">NOTICIAS</option>
-                  <option value="MEMES">MEMES</option>
-                  <option value="PARANA">PARANÁ</option>
-                </select>
-                
-                <div className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3 flex items-center">
-                  <input 
-                    type="file" 
-                    accept="image/*" 
+             
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                   <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-2 block">Sección</label>
+                   <select 
+                    name="categoria" 
                     required 
-                    onChange={(e) => setNoticiaFile(e.target.files[0])} 
-                    className="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:bg-[#1860FA] file:text-white hover:file:bg-blue-700 cursor-pointer" 
-                  />
+                    className={`w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-5 outline-none cursor-pointer appearance-none transition-all ${!noticia.categoria ? 'font-medium text-slate-400' : 'font-black text-slate-700'}`} 
+                    onChange={handleChange} 
+                    value={noticia.categoria}
+                  >
+                    <option value="" disabled hidden>Elegir sección...</option>
+                    <option value="NOTICIAS">NOTICIAS</option>
+                    <option value="MEMES">MEMES</option>
+                    <option value="PARANA">PARANÁ</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-2 block">Orden Destacado</label>
+                  <select 
+                    name="principales" 
+                    className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-5 outline-none cursor-pointer appearance-none transition-all font-black text-slate-700" 
+                    onChange={handleChange} 
+                    value={noticia.principales}
+                  >
+                    <option value="0">Sin destacar (Normal)</option>
+                    <option value="1">Puesto 1 (Principal)</option>
+                    <option value="2">Puesto 2</option>
+                    <option value="3">Puesto 3</option>
+                    <option value="4">Puesto 4</option>
+                    <option value="5">Puesto 5</option>
+                    <option value="6">Puesto 6</option>
+                    <option value="7">Puesto 7</option>
+                    <option value="8">Puesto 8</option>
+                  </select>
+                </div>
+                
+                <div>
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-2 block">Imagen de Portada</label>
+                  <div className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3 flex items-center h-16.5">
+                    <input 
+                      type="file" 
+                      accept="image/*" 
+                      required 
+                      onChange={(e) => setNoticiaFile(e.target.files[0])} 
+                      className="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:bg-[#1860FA] file:text-white hover:file:bg-blue-700 cursor-pointer" 
+                    />
+                  </div>
                 </div>
               </div>
 

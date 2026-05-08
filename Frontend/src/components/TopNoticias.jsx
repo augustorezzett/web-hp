@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabaseClient"; 
 import NoticiaCard from "./NoticiaCard";
 
-export default function TopNoticias({ categoria = null }) {
+const TopNoticias = ({ categoria = null }) => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -13,15 +13,17 @@ export default function TopNoticias({ categoria = null }) {
         let query = supabase
           .from('articles')
           .select('*')
-       
-          .order('is_featured', { ascending: false }) 
-          .order('created_at', { ascending: false }) 
-          .limit(8); 
-
+          .gt('principales', 0); 
         
         if (categoria) {
-          query = query.eq('categoria', categoria);
+  
+          query = query.eq('categoria', categoria.toUpperCase());
         }
+
+    
+        query = query
+          .order('principales', { ascending: true }) 
+          .limit(8); 
 
         const { data, error } = await query;
         if (error) throw error;
@@ -48,8 +50,13 @@ export default function TopNoticias({ categoria = null }) {
           <NoticiaCard key={noticia.id} noticia={noticia} />
         ))
       ) : (
-        <p className="col-span-full text-center text-slate-400 italic">No hay noticias destacadas aquí.</p>
+        <div className="col-span-full text-center py-10">
+          <p className="text-slate-400 italic">No hay noticias destacadas en esta sección.</p>
+        </div>
       )}
     </div>
   );
-}
+};
+
+
+export default TopNoticias;

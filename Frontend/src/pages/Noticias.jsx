@@ -12,7 +12,7 @@ const Noticias = () => {
         </p>
       </header>
 
-      {/* El componente que filtra por categoría */}
+   
       <TopNoticias categoria="noticias" />
     </div>
   );

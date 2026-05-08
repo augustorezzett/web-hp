@@ -42,7 +42,7 @@ const Home = () => {
 
   return (
     <main>
-      {/* 2. El TopNoticias va aquí adentro, al principio del contenido */}
+    
       <section className="bg-slate-50 border-b border-slate-100">
         <div className="max-w-7xl mx-auto pt-10">
            <h2 className="px-6 text-xs font-black uppercase tracking-[0.4em] text-slate-400 italic">Top Noticias</h2>
