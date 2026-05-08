@@ -3,12 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 import { supabase } from '../lib/supabaseClient'; 
-
+import AdminPrincipales from '../components/AdminPrincipales';
 
 const generarSlug = (texto) => {
   return texto.toString().toLowerCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, "") 
-    .replace(/\s+/g, '-')           
+    .replace(/\s+/g, '-')          
     .replace(/[^\w\-]+/g, '')       
     .replace(/\-\-+/g, '-')         
     .replace(/^-+|-+$/g, '');       
@@ -17,19 +17,16 @@ const generarSlug = (texto) => {
 const Admin = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState('noticia'); 
+  const [activeTab, setActiveTab] = useState('principales'); 
   
- 
   const [noticia, setNoticia] = useState({
     titulo: '',
     subtitulo: '',
     contenido: '',
-    categoria: '',
-    principales: 0 
+    categoria: ''
   });
   const [noticiaFile, setNoticiaFile] = useState(null);
 
-  
   const [adFile, setAdFile] = useState(null);
   const [adLink, setAdLink] = useState('');
   const [adsList, setAdsList] = useState([]);
@@ -80,7 +77,6 @@ const Admin = () => {
 
       const slugGenerado = generarSlug(noticia.titulo);
 
-    
       const { error } = await supabase.from('articles').insert([{
         titulo: noticia.titulo,
         subtitulo: noticia.subtitulo,
@@ -88,11 +84,14 @@ const Admin = () => {
         categoria: noticia.categoria,
         imagen_url: publicUrl,
         slug: slugGenerado,
-        principales: parseInt(noticia.principales) 
+        orden_categoria: 0, // Nacen en 0, se ordenan desde el panel Drag & Drop
+        orden_home: 0
       }]);
 
       if (!error) {
         alert("¡Noticia publicada!");
+        setNoticia({ titulo: '', subtitulo: '', contenido: '', categoria: '' });
+        setNoticiaFile(null);
         navigate('/');
       } else throw error;
     } catch (error) {
@@ -158,7 +157,14 @@ const Admin = () => {
 
   return (
     <section className="max-w-5xl mx-auto px-6 py-12">
-      <div className="flex gap-4 mb-8">
+      {/* Pestañas de Navegación */}
+      <div className="flex flex-wrap gap-4 mb-8">
+        <button 
+          onClick={() => setActiveTab('principales')}
+          className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all ${activeTab === 'principales' ? 'bg-slate-800 text-white shadow-xl -translate-y-0.5' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
+        >
+          Principales
+        </button>
         <button 
           onClick={() => setActiveTab('noticia')}
           className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all ${activeTab === 'noticia' ? 'bg-[#1860FA] text-white shadow-xl -translate-y-0.5' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
@@ -174,7 +180,9 @@ const Admin = () => {
       </div>
 
       <div className="bg-white rounded-[2.5rem] p-10 shadow-2xl border border-slate-50">
-        {activeTab === 'noticia' ? (
+        
+        {/* VISTA 1: CREAR NOTICIA */}
+        {activeTab === 'noticia' && (
           <div className="animate-fade-in">
             <div className="mb-10">
               <h2 className="text-3xl font-black inline-block tracking-tighter pb-2" style={{ color: '#1860FA', borderBottom: '5px solid #D82727' }}>
@@ -201,8 +209,7 @@ const Admin = () => {
                 </div>
               </div>
 
-             
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-2 block">Sección</label>
                    <select 
@@ -219,26 +226,6 @@ const Admin = () => {
                   </select>
                 </div>
 
-                <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-2 block">Orden Destacado</label>
-                  <select 
-                    name="principales" 
-                    className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-5 outline-none cursor-pointer appearance-none transition-all font-black text-slate-700" 
-                    onChange={handleChange} 
-                    value={noticia.principales}
-                  >
-                    <option value="0">Sin destacar (Normal)</option>
-                    <option value="1">Puesto 1 (Principal)</option>
-                    <option value="2">Puesto 2</option>
-                    <option value="3">Puesto 3</option>
-                    <option value="4">Puesto 4</option>
-                    <option value="5">Puesto 5</option>
-                    <option value="6">Puesto 6</option>
-                    <option value="7">Puesto 7</option>
-                    <option value="8">Puesto 8</option>
-                  </select>
-                </div>
-                
                 <div>
                   <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-2 block">Imagen de Portada</label>
                   <div className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3 flex items-center h-16.5">
@@ -268,7 +255,10 @@ const Admin = () => {
               </button>
             </form>
           </div>
-        ) : (
+        )}
+
+        {/* VISTA 2: PUBLICIDADES */}
+        {activeTab === 'publicidad' && (
           <div className="animate-fade-in space-y-12">
             <div className="mb-10">
               <h2 className="text-3xl font-black inline-block tracking-tighter pb-2" style={{ color: '#D82727', borderBottom: '5px solid #1860FA' }}>
@@ -326,7 +316,6 @@ const Admin = () => {
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
                         alt="Ad" 
                       />
-                      
                       <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col justify-end p-5">
                         <p className="text-[9px] text-white/60 font-bold truncate mb-4">{ad.link_url}</p>
                         <button 
@@ -346,6 +335,19 @@ const Admin = () => {
             </div>
           </div>
         )}
+
+        {/* VISTA 3: PRINCIPALES (DRAG & DROP) */}
+        {activeTab === 'principales' && (
+          <div className="animate-fade-in">
+             <div className="mb-10">
+              <h2 className="text-3xl font-black inline-block tracking-tighter pb-2" style={{ color: '#0F172A', borderBottom: '5px solid #1860FA' }}>
+                GESTIÓN DE PORTADAS
+              </h2>
+            </div>
+            <AdminPrincipales />
+          </div>
+        )}
+
       </div>
     </section>
   );
