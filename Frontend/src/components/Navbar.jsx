@@ -37,16 +37,10 @@ const Navbar = () => {
   };
 
   return (
-    // El nav siempre es w-full para que la línea azul y el fondo blanco crucen toda la pantalla
     <nav className={`bg-white/95 backdrop-blur-md border-b-2 border-[#1860FA] sticky top-0 z-50 shadow-sm transition-all duration-500 w-full ${
       isScrolled ? 'h-20' : 'h-28'
     }`}>
-      
-      {/* Este es el contenedor que limita el ancho de los elementos.
-          Usamos max-w-5xl para que coincida exactamente con el ancho de tus noticias.
-      */}
       <div className="max-w-5xl mx-auto px-6 h-full">
-        
         <div className="flex items-end h-full relative pb-2">
           
           {isSearching ? (
@@ -65,7 +59,6 @@ const Navbar = () => {
             </form>
           ) : (
             <>
-              {/* Logo: limitado por el max-w-5xl del padre */}
               <Link 
                 to="/" 
                 className={`flex items-center gap-3 transition-all duration-500 transform absolute left-0 ${
@@ -83,7 +76,6 @@ const Navbar = () => {
                 </span>
               </Link>
 
-              {/* Menú: también contenido dentro del max-w-5xl */}
               <div className={`flex items-center transition-all duration-500 w-full ${
                 isScrolled ? 'justify-end' : 'justify-center'
               }`}>
@@ -95,21 +87,17 @@ const Navbar = () => {
                     { name: 'MEMES', path: '/memes' },
                     { name: 'PARANÁ', path: '/parana' }
                   ].map((item) => {
-                    const isActive = location.pathname === item.path && location.search === '';
                     return (
                       <Link 
                         key={item.path} 
                         to={item.path} 
                         className={`relative font-black transition-all duration-500 group ${
                           isScrolled ? 'text-sm px-2' : 'text-xl px-4'
-                        } ${
-                          isActive ? 'text-[#1860FA]' : 'text-slate-600 hover:text-[#1860FA]'
-                        }`}
+                        } text-slate-600 hover:text-[#1860FA]`}
                       >
                         {item.name}
-                        <span className={`absolute -bottom-2.5 left-0 h-1 bg-[#D82727] transition-all duration-300 ${
-                          isActive ? 'w-full' : 'w-0 group-hover:w-full'
-                        }`}></span>
+                        
+                        <span className="absolute -bottom-2.5 left-0 h-1 bg-[#D82727] transition-all duration-300 w-0 group-hover:w-full"></span>
                       </Link>
                     );
                   })}
