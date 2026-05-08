@@ -27,73 +27,72 @@ const SocialButton = ({ href, label, color }) => (
   </a>
 );
 
-
 export default function App() {
   return (
     <Router>
+      {/* Fondo de pantalla general: Gris claro #F8FAFC */}
       <div className="min-h-screen bg-[#F8FAFC] flex flex-col text-slate-900 font-sans selection:bg-[#1860FA]/10 selection:text-[#1860FA]">
         
-        <BigHeader />
-        <Navbar />
-        
-        <main className="grow w-full">
-          <Routes>
-           
-            <Route path="/" element={<Home />} />
-            
+        {/* Contenedor Central: 
+          Cambiamos max-w-7xl por max-w-5xl (1024px) para que los márgenes 
+          laterales grises sean más notorios y el contenido esté más centrado.
+        */}
+        <div className="w-full max-w-5xl mx-auto bg-white shadow-2xl flex flex-col min-h-screen">
           
-            <Route path="/noticias" element={<NoticiasPage />} />
-            <Route path="/memes" element={<MemesPage />} />
-            <Route path="/parana" element={<ParanaPage />} />
-            
+          <BigHeader />
+          <Navbar />
           
-            <Route path="/noticia/:id" element={<NoticiaDetalle />} />
-            
-       
-            <Route path="/panel-hparanaense-teo" element={<LoginAdmin />} />
-            <Route 
-              path="/admin-dashboard" 
-              element={
-                <ProtectedRoute>
-                  <Admin />
-                </ProtectedRoute>
-              } 
-            />
-          </Routes>
-        </main>
+          <main className="grow w-full">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/noticias" element={<NoticiasPage />} />
+              <Route path="/memes" element={<MemesPage />} />
+              <Route path="/parana" element={<ParanaPage />} />
+              <Route path="/noticia/:id" element={<NoticiaDetalle />} />
+              <Route path="/panel-hparanaense-teo" element={<LoginAdmin />} />
+              <Route 
+                path="/admin-dashboard" 
+                element={
+                  <ProtectedRoute>
+                    <Admin />
+                  </ProtectedRoute>
+                } 
+              />
+            </Routes>
+          </main>
 
-        <footer className="w-full py-16 bg-white border-t border-slate-200 mt-20">
-          <div className="max-w-6xl mx-auto px-6">
-            <div className="flex flex-col items-center text-center">
-              <div className="mb-12 pb-2 border-b-2 border-[#1860FA] inline-block px-8 relative">
-                <h2 className="font-black text-xs tracking-[0.4em] uppercase flex items-center justify-center gap-2">
-                  <span className="text-[#1860FA]">Seguinos en</span>
-                  <span className="text-[#D82727]">Instagram</span>
-                </h2>
-              </div>
+          <footer className="w-full py-16 bg-white border-t border-slate-100 mt-20">
+            <div className="max-w-6xl mx-auto px-6">
+              <div className="flex flex-col items-center text-center">
+                <div className="mb-12 pb-2 border-b-2 border-[#1860FA] inline-block px-8 relative">
+                  <h2 className="font-black text-xs tracking-[0.4em] uppercase flex items-center justify-center gap-2">
+                    <span className="text-[#1860FA]">Seguinos en</span>
+                    <span className="text-[#D82727]">Instagram</span>
+                  </h2>
+                </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
-                <SocialButton 
-                  href="https://www.instagram.com/humorparanaense.hp/" 
-                  label="@humorparanaense.hp" 
-                  color="bg-[#D82727]" 
-                />
-                <SocialButton 
-                  href="https://www.instagram.com/codigo_entrerriano/" 
-                  label="@codigo_entrerriano" 
-                  color="bg-[#1860FA]" 
-                />
-              </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
+                  <SocialButton 
+                    href="https://www.instagram.com/humorparanaense.hp/" 
+                    label="@humorparanaense.hp" 
+                    color="bg-[#D82727]" 
+                  />
+                  <SocialButton 
+                    href="https://www.instagram.com/codigo_entrerriano/" 
+                    label="@codigo_entrerriano" 
+                    color="bg-[#1860FA]" 
+                  />
+                </div>
 
-              <div className="mt-16 flex flex-col items-center gap-4 border-t border-slate-50 w-full pt-8">
-                <p className="text-slate-400 text-[10px] uppercase tracking-[0.3em] font-black">
-                  © 2026 <span className="text-slate-600">Humor Paranaense</span> • Todos los derechos reservados.
-                </p>
+                <div className="mt-16 flex flex-col items-center gap-4 border-t border-slate-50 w-full pt-8">
+                  <p className="text-slate-400 text-[10px] uppercase tracking-[0.3em] font-black">
+                    © 2026 <span className="text-slate-600">Humor Paranaense</span> • Todos los derechos reservados.
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
-        </footer>
-
+          </footer>
+        </div>
       </div>
     </Router>
   );

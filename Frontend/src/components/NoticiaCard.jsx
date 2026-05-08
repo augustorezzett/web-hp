@@ -24,10 +24,10 @@ const NoticiaCard = ({ noticia, size = 'default' }) => {
           </span>
         </div>
 
-        {/* Contenido Container: Reducimos padding vertical (py-4) */}
+        {/* Contenido Container */}
         <div className={`flex flex-col grow px-6 py-4 ${isBig ? 'lg:p-8' : ''}`}>
           
-          {/* Título: mb-2 para pegar más el subtítulo */}
+          {/* Título */}
           <h3 className={`font-black text-slate-800 leading-tight group-hover:text-[#1860FA] transition-colors duration-300 break-words text-left mb-2 ${
             isBig ? 'text-2xl md:text-4xl' : 'text-xl'
           }`}>
@@ -35,12 +35,13 @@ const NoticiaCard = ({ noticia, size = 'default' }) => {
           </h3>
           
           <div className="grow">
-            <p className="text-slate-500 text-sm leading-relaxed text-left line-clamp-4 overflow-hidden break-words">
+            {/* Reducido a line-clamp-3 para mayor compacidad */}
+            <p className="text-slate-500 text-sm leading-relaxed text-left line-clamp-3 overflow-hidden break-words">
               {noticia.subtitulo || "Sin subtítulo disponible"}
             </p>
           </div>
           
-          {/* Footer: mt-4 y pt-3 para reducir el espacio inferior */}
+          {/* Footer */}
           <div className="mt-4 pt-3 border-t border-slate-50 flex items-center justify-between">
             <span className="text-[10px] font-bold text-slate-400 uppercase">
               {noticia.fecha_creacion || noticia.created_at ? new Date(noticia.fecha_creacion || noticia.created_at).toLocaleDateString() : 'Reciente'}
