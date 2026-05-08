@@ -39,10 +39,9 @@ const Noticias = () => {
   if (queryBusqueda) {
     return (
       <div className="w-full max-w-7xl mx-auto px-6 py-10 animate-fade-in-up">
-        <header className="mb-12 border-b border-slate-100 pb-8">
-          <h2 className="text-3xl md:text-5xl font-black text-slate-800 tracking-tighter italic uppercase">
-            {/* "Resultados para:" en Azul #1860FA y el texto buscado en Rojo #D82727 */}
-            <span className="text-[#1860FA]">Resultados para:</span> <span className="text-[#D82727]">"{queryBusqueda}"</span>
+        <header className="mb-8 border-b border-slate-100 pb-4">
+          <h2 className="text-xl font-bold text-slate-500 uppercase tracking-tight">
+            Resultados para: <span className="text-[#D82727]">"{queryBusqueda}"</span>
           </h2>
         </header>
 
@@ -55,7 +54,7 @@ const Noticias = () => {
         ) : resultados.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
             {resultados.map((noticia) => (
-              <NoticiaCard key={noticia.id} noticia={noticia} />
+              <NoticiaCard key={noticia.id} noticia={noticia} showTag={false} />
             ))}
           </div>
         ) : (
@@ -68,17 +67,8 @@ const Noticias = () => {
   }
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-6 py-10 animate-fade-in-up">
-      <header className="mb-12 border-b border-slate-100 pb-8">
-        <h2 className="text-4xl md:text-6xl font-black text-slate-800 tracking-tighter italic uppercase">
-          Sección <span className="text-[#1860FA]">Noticias</span>
-        </h2>
-        <p className="text-slate-400 font-bold text-[10px] tracking-[0.3em] uppercase mt-2">
-          La actualidad de la región
-        </p>
-      </header>
-
-      <TopNoticias categoria="noticias" />
+    <div className="w-full max-w-7xl mx-auto animate-fade-in-up">
+      <TopNoticias categoria="noticias" showTag={false} />
     </div>
   );
 };

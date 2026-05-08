@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabaseClient"; 
 import NoticiaCard from "./NoticiaCard";
 
-const TopNoticias = ({ categoria = null }) => {
+const TopNoticias = ({ categoria = null, showTag = true }) => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -40,15 +40,12 @@ const TopNoticias = ({ categoria = null }) => {
   }, [categoria]);
 
   return (
-    /* Ajuste equilibrado: 
-       - pt-6: Margen superior moderado, evita que se sienta "asfixiado" contra el Navbar.
-       - pb-10: Mantiene la separación con la sección de abajo.
-    */
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-8 px-6 pt-6 pb-10">
       {loading ? (
         Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className={`h-96 bg-slate-100 animate-pulse rounded-4xl ${
-            i === 0 ? 'lg:col-span-4' : 'lg:col-span-2'
+          /* Mantenemos la altura coherente con la tarjeta principal */
+          <div key={i} className={`bg-slate-100 animate-pulse rounded-4xl ${
+            i === 0 ? 'lg:col-span-4 h-[500px]' : 'lg:col-span-2 h-96'
           }`}></div>
         ))
       ) : items.length > 0 ? (
@@ -59,6 +56,7 @@ const TopNoticias = ({ categoria = null }) => {
             <NoticiaCard 
               noticia={noticia} 
               size={index === 0 ? 'big' : 'default'} 
+              showTag={showTag} // Pasamos la prop aquí para que llegue a la tarjeta
             />
           </div>
         ))

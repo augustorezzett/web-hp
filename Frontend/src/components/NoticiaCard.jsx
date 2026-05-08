@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
-const NoticiaCard = ({ noticia, size = 'default' }) => {
+const NoticiaCard = ({ noticia, size = 'default', showTag = true }) => {
   const isBig = size === 'big';
   const seccionUrl = noticia.categoria ? noticia.categoria.toLowerCase() : 'noticias';
   const slugUrl = noticia.slug || noticia.id; 
@@ -12,16 +12,20 @@ const NoticiaCard = ({ noticia, size = 'default' }) => {
         
         {/* Imagen Container */}
         <div className={`relative overflow-hidden w-full ${
-          isBig ? 'aspect-[21/9]' : 'aspect-video'
+          isBig ? 'h-[300px] md:h-[450px]' : 'aspect-video'
         }`}>
           <img 
             src={noticia.imagen_url || 'https://via.placeholder.com/600x400'} 
             alt={noticia.titulo}
             className="object-cover w-full h-full group-hover:scale-110 transition-transform duration-700 ease-in-out"
           />
-          <span className="absolute top-4 left-4 bg-[#D82727] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-lg z-10">
-            {noticia.categoria}
-          </span>
+          
+          {/* Lógica de marcador: solo se muestra si showTag es true */}
+          {showTag && noticia.categoria && (
+            <span className="absolute top-4 left-4 bg-[#D82727] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-lg z-10">
+              {noticia.categoria}
+            </span>
+          )}
         </div>
 
         {/* Contenido Container */}
@@ -35,7 +39,6 @@ const NoticiaCard = ({ noticia, size = 'default' }) => {
           </h3>
           
           <div className="grow">
-            {/* Reducido a line-clamp-3 para mayor compacidad */}
             <p className="text-slate-500 text-sm leading-relaxed text-left line-clamp-3 overflow-hidden break-words">
               {noticia.subtitulo || "Sin subtítulo disponible"}
             </p>
