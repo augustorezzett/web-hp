@@ -63,7 +63,7 @@ const Home = () => {
           </div>
           
           <h3 className="text-lg md:text-xl font-black text-black tracking-tighter uppercase">
-            Más Noticias
+            Más Actualidad
           </h3>
         </div>
 
