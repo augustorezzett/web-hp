@@ -30,17 +30,14 @@ const SocialButton = ({ href, label, color }) => (
 export default function App() {
   return (
     <Router>
-      {/* Fondo de pantalla general: Gris claro #F8FAFC */}
       <div className="min-h-screen bg-[#F8FAFC] flex flex-col text-slate-900 font-sans selection:bg-[#1860FA]/10 selection:text-[#1860FA]">
         
-        {/* Contenedor Central: 
-          Cambiamos max-w-7xl por max-w-5xl (1024px) para que los márgenes 
-          laterales grises sean más notorios y el contenido esté más centrado.
-        */}
-        <div className="w-full max-w-5xl mx-auto bg-white shadow-2xl flex flex-col min-h-screen">
-          
-          <BigHeader />
-          <Navbar />
+        {/* ELEMENTOS DE ANCHO COMPLETO (Sin márgenes) */}
+        <BigHeader />
+        <Navbar />
+        
+        {/* CONTENEDOR CENTRAL (Con márgenes y fondo blanco) */}
+        <div className="w-full max-w-5xl mx-auto bg-white shadow-2xl flex flex-col grow min-h-screen border-x border-slate-100">
           
           <main className="grow w-full">
             <Routes>
@@ -92,6 +89,7 @@ export default function App() {
               </div>
             </div>
           </footer>
+
         </div>
       </div>
     </Router>
