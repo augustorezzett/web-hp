@@ -53,7 +53,7 @@ const Home = () => {
 
       <section className="w-full max-w-7xl mx-auto px-6 py-10 animate-fade-in-up">
         
-        {/* Título con punto animado tipo LIVE */}
+        {/* Título con punto animado tipo LIVE y estilo de fuente suavizado */}
         <div className="flex items-center mb-8">
           <div className="relative flex mr-4">
             {/* Punto base con animación de color */}
@@ -62,12 +62,12 @@ const Home = () => {
             <span className="absolute inline-flex h-full w-full rounded-full bg-[#D82727] opacity-75 animate-ping"></span>
           </div>
           
-          <h3 className="text-lg md:text-xl font-black text-black tracking-tighter uppercase">
+          <h3 className="text-lg md:text-xl font-bold text-slate-600 tracking-tighter uppercase">
             Más Actualidad
           </h3>
         </div>
 
-        {/* Estilo para la animación de color (puedes mover esto a tu index.css si prefieres) */}
+        {/* Estilo para la animación de color del punto LIVE */}
         <style dangerouslySetInnerHTML={{ __html: `
           @keyframes pulseColor {
             0%, 100% { background-color: #D82727; }
