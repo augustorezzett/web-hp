@@ -84,7 +84,7 @@ const Admin = () => {
         categoria: noticia.categoria,
         imagen_url: publicUrl,
         slug: slugGenerado,
-        orden_categoria: 0, // Nacen en 0, se ordenan desde el panel Drag & Drop
+        orden_categoria: 0, 
         orden_home: 0
       }]);
 
@@ -161,19 +161,19 @@ const Admin = () => {
       <div className="flex flex-wrap gap-4 mb-8">
         <button 
           onClick={() => setActiveTab('principales')}
-          className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all ${activeTab === 'principales' ? 'bg-slate-800 text-white shadow-xl -translate-y-0.5' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
+          className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all cursor-pointer ${activeTab === 'principales' ? 'bg-[#D82727] text-white shadow-xl -translate-y-0.5' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
         >
           Principales
         </button>
         <button 
           onClick={() => setActiveTab('noticia')}
-          className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all ${activeTab === 'noticia' ? 'bg-[#1860FA] text-white shadow-xl -translate-y-0.5' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
+          className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all cursor-pointer ${activeTab === 'noticia' ? 'bg-[#1860FA] text-white shadow-xl -translate-y-0.5' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
         >
           Publicaciones
         </button>
         <button 
           onClick={() => setActiveTab('publicidad')}
-          className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all ${activeTab === 'publicidad' ? 'bg-[#D82727] text-white shadow-xl -translate-y-0.5' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
+          className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all cursor-pointer ${activeTab === 'publicidad' ? 'bg-[#D82727] text-white shadow-xl -translate-y-0.5' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
         >
           Publicidades
         </button>
@@ -336,12 +336,12 @@ const Admin = () => {
           </div>
         )}
 
-        {/* VISTA 3: PRINCIPALES (DRAG & DROP) */}
+        {/* VISTA 3: PRINCIPALES */}
         {activeTab === 'principales' && (
           <div className="animate-fade-in">
              <div className="mb-10">
-              <h2 className="text-3xl font-black inline-block tracking-tighter pb-2" style={{ color: '#0F172A', borderBottom: '5px solid #1860FA' }}>
-                GESTIÓN DE PORTADAS
+              <h2 className="text-3xl font-black inline-block tracking-tighter pb-2" style={{ color: '#D82727', borderBottom: '5px solid #1860FA' }}>
+                GESTIÓN DE PRINCIPALES
               </h2>
             </div>
             <AdminPrincipales />

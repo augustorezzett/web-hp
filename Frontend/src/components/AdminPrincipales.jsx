@@ -2,67 +2,310 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabaseClient';
 
 const AdminPrincipales = () => {
-  const [noticiasHome, setNoticiasHome] = useState([]);
+  const [subTab, setSubTab] = useState('HOME');
+  const [draftMap, setDraftMap] = useState({});
+  const [noticiasRecientes, setNoticiasRecientes] = useState([]);
+  
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [hasChanges, setHasChanges] = useState(false);
 
   useEffect(() => {
-    fetchNoticiasHome();
-  }, []);
+    cargarPanel();
+  }, [subTab]);
 
-  const fetchNoticiasHome = async () => {
+  const cargarPanel = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from('articles')
-      .select('*')
-      .gt('orden_home', 0)
-      .order('orden_home', { ascending: true })
-      .limit(9); // Actualizado a 9
-
-    if (!error) setNoticiasHome(data || []);
-    setLoading(false);
-  };
-
-  const handleUpdateOrden = async (newList) => {
-    setLoading(true);
+    setHasChanges(false);
     try {
-      const updates = newList.map((noticia, index) => ({
-        id: noticia.id,
-        orden_home: index + 1
-      }));
+      const isHome = subTab === 'HOME';
+      const orderCol = isHome ? 'orden_home' : 'orden_categoria';
 
-      for (const update of updates) {
-        await supabase
-          .from('articles')
-          .update({ orden_home: update.orden_home })
-          .eq('id', update.id);
+      let queryTop = supabase.from('articles')
+        .select(`id, titulo, ${orderCol}, categoria, created_at`)
+        .gt(orderCol, 0)
+        .order(orderCol, { ascending: true })
+        .limit(9);
+
+      if (!isHome) {
+        queryTop = queryTop.eq('categoria', subTab);
       }
-      fetchNoticiasHome();
+
+      const { data: topData, error: topError } = await queryTop;
+      if (topError) throw topError;
+
+      const initialDraft = {};
+      for (let i = 1; i <= 9; i++) {
+        initialDraft[i] = null;
+      }
+      
+      if (topData) {
+        topData.forEach(art => {
+          const pos = art[orderCol];
+          if (pos >= 1 && pos <= 9) {
+            initialDraft[pos] = art;
+          }
+        });
+      }
+      setDraftMap(initialDraft);
+
+      let queryRecientes = supabase.from('articles')
+        .select(`id, titulo, ${orderCol}, categoria, created_at`)
+        .order('created_at', { ascending: false })
+        .limit(20);
+
+      if (!isHome) {
+        queryRecientes = queryRecientes.eq('categoria', subTab);
+      }
+
+      const { data: recientesData, error: recientesError } = await queryRecientes;
+      if (recientesError) throw recientesError;
+
+      setNoticiasRecientes(recientesData || []);
     } catch (error) {
-      console.error("Error actualizando orden:", error);
+      console.error("Error al cargar datos del panel:", error.message);
     } finally {
       setLoading(false);
     }
   };
 
+  const getPosicionBorrador = (idNoticia) => {
+    const entry = Object.entries(draftMap).find(([_, art]) => art?.id === idNoticia);
+    return entry ? parseInt(entry[0], 10) : 0;
+  };
+
+  const actualizarPosicionLocal = (idNoticia, nuevoOrden) => {
+    const numOrden = parseInt(nuevoOrden, 10);
+    
+    const art = Object.values(draftMap).find(n => n?.id === idNoticia) || 
+                noticiasRecientes.find(n => n.id === idNoticia);
+
+    if (!art) return;
+
+    const newDraft = { ...draftMap };
+
+    Object.keys(newDraft).forEach(key => {
+      if (newDraft[key]?.id === idNoticia) {
+        newDraft[key] = null;
+      }
+    });
+
+    if (numOrden > 0) {
+      newDraft[numOrden] = art;
+    }
+
+    setDraftMap(newDraft);
+    setHasChanges(true);
+  };
+
+  const guardarCambiosBD = async () => {
+    setSaving(true);
+    try {
+      const isHome = subTab === 'HOME';
+      const orderCol = isHome ? 'orden_home' : 'orden_categoria';
+
+      let resetQuery = supabase.from('articles').update({ [orderCol]: 0 }).gt(orderCol, 0);
+      if (!isHome) {
+        resetQuery = resetQuery.eq('categoria', subTab);
+      }
+      const { error: resetError } = await resetQuery;
+      if (resetError) throw resetError;
+
+      const updates = [];
+      for (let i = 1; i <= 9; i++) {
+        const art = draftMap[i];
+        if (art) {
+          const req = supabase.from('articles')
+            .update({ [orderCol]: i })
+            .eq('id', art.id);
+          updates.push(req);
+        }
+      }
+
+      await Promise.all(updates);
+
+      alert(`¡Top de ${subTab} guardado con éxito!`);
+      setHasChanges(false);
+      await cargarPanel();
+    } catch (error) {
+      console.error("Error al guardar en BD:", error);
+      alert("Hubo un error al guardar los cambios.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Intercepta el cambio de pestaña para prevenir pérdidas accidentales de datos
+  const handleTabChange = (nextTab) => {
+    if (nextTab === subTab) return;
+    if (hasChanges) {
+      const confirmar = window.confirm("Tenés cambios pendientes de guardar. ¿Estás seguro de que querés cambiar de pestaña y descartarlos?");
+      if (!confirmar) return;
+    }
+    setSubTab(nextTab);
+  };
+
   return (
-    <div className="space-y-6">
-      <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-        Gestionando las primeras 9 posiciones de la Home
-      </p>
-      {/* Aquí va tu lógica de Drag and Drop o lista de ordenamiento */}
-      <div className="grid grid-cols-1 gap-4">
-        {noticiasHome.map((noticia, index) => (
-          <div key={noticia.id} className="bg-slate-50 p-4 rounded-2xl flex items-center justify-between border border-slate-100">
-            <div className="flex items-center gap-4">
-              <span className="bg-[#1860FA] text-white w-8 h-8 rounded-full flex items-center justify-center font-black text-xs">
-                {index + 1}
-              </span>
-              <p className="font-bold text-slate-700 text-sm">{noticia.titulo}</p>
-            </div>
-          </div>
+    <div className="space-y-8">
+      
+      {/* NAVEGACIÓN INTERNA CON ALERTA DE CAMBIOS */}
+      <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex flex-wrap gap-2">
+        {['HOME', 'NOTICIAS', 'MEMES', 'PARANA'].map((tab) => (
+          <button
+            key={tab}
+            onClick={() => handleTabChange(tab)}
+            disabled={saving || loading}
+            className={`px-6 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase transition-all cursor-pointer ${
+              subTab === tab 
+                ? 'bg-[#0F172A] text-white shadow-md' 
+                : 'bg-white text-slate-500 hover:bg-slate-200 border border-slate-200'
+            }`}
+          >
+            {tab}
+          </button>
         ))}
       </div>
-      {loading && <p className="text-center text-xs font-black text-[#1860FA] animate-pulse">GUARDANDO CAMBIOS...</p>}
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        {/* COLUMNA IZQUIERDA: SLOTS 1 A 9 (BORRADOR) */}
+        <div className="space-y-4">
+          <div className="border-b border-slate-100 pb-3 flex justify-between items-center">
+            <h3 className="font-black text-xs uppercase tracking-widest text-slate-400">
+              Top {subTab} (1 - 9)
+            </h3>
+            {loading && <span className="text-[10px] font-black text-[#1860FA] animate-pulse">CARGANDO...</span>}
+          </div>
+
+          <div className="space-y-3">
+            {Array.from({ length: 9 }).map((_, index) => {
+              const topNum = index + 1;
+              const notaActual = draftMap[topNum];
+
+              return (
+                <div 
+                  key={topNum} 
+                  className={`p-4 rounded-2xl border flex items-center gap-4 transition-all ${
+                    notaActual ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-50 border-dashed border-slate-200'
+                  }`}
+                >
+                  <span className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs shrink-0 ${
+                    notaActual ? 'bg-[#D82727] text-white' : 'bg-slate-200 text-slate-500'
+                  }`}>
+                    {topNum}
+                  </span>
+                  
+                  <div className="grow overflow-hidden flex flex-col justify-center align-start">
+                    {notaActual ? (
+                      <>
+                        <div className="mb-1">
+                          <span className="text-[9px] font-black bg-slate-100 px-2 py-0.5 rounded text-slate-500 tracking-widest inline-block">
+                            {notaActual.categoria}
+                          </span>
+                        </div>
+                        <p className="font-bold text-xs text-slate-800 truncate">{notaActual.titulo}</p>
+                      </>
+                    ) : (
+                      <p className="text-xs font-bold text-slate-300 italic uppercase">Top disponible</p>
+                    )}
+                  </div>
+
+                  {notaActual && (
+                    <button 
+                      onClick={() => actualizarPosicionLocal(notaActual.id, 0)}
+                      disabled={saving}
+                      className="text-[10px] font-black text-[#D82727] hover:bg-red-50 p-2 rounded-lg shrink-0 cursor-pointer transition-colors"
+                      title="Quitar del Top"
+                    >
+                      QUITAR
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* COLUMNA DERECHA: ÚLTIMAS 20 NOTICIAS */}
+        <div className="space-y-4">
+          <div className="border-b border-slate-100 pb-3">
+            <h3 className="font-black text-xs uppercase tracking-widest text-slate-400">
+              Disponibles ({subTab === 'HOME' ? 'Generales' : subTab})
+            </h3>
+          </div>
+
+          <div className="space-y-3 max-h-[650px] overflow-y-auto pr-2">
+            {noticiasRecientes.map((noticia) => {
+              const posAsignada = getPosicionBorrador(noticia.id);
+
+              return (
+                <div 
+                  key={noticia.id} 
+                  className={`p-4 rounded-2xl border transition-all flex items-center justify-between gap-4 ${
+                    posAsignada > 0 ? 'bg-slate-50 border-slate-300' : 'bg-white border-slate-100 hover:border-slate-200'
+                  }`}
+                >
+                  <div className="grow overflow-hidden">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-[9px] font-black bg-slate-100 px-2 py-0.5 rounded text-slate-500 tracking-widest">
+                        {noticia.categoria}
+                      </span>
+                      {posAsignada > 0 && (
+                        <span className="text-[9px] font-black bg-[#D82727] text-white px-2 py-0.5 rounded tracking-widest">
+                          TOP {posAsignada}
+                        </span>
+                      )}
+                    </div>
+                    <p className="font-bold text-xs text-slate-700 truncate">{noticia.titulo}</p>
+                  </div>
+
+                  <div className="shrink-0 flex items-center gap-2">
+                    <label className="text-[9px] font-black text-slate-400 uppercase">Top:</label>
+                    <select
+                      value={posAsignada}
+                      onChange={(e) => actualizarPosicionLocal(noticia.id, e.target.value)}
+                      disabled={saving}
+                      className="bg-slate-50 border border-slate-200 font-black text-xs rounded-lg p-1.5 outline-none focus:border-[#D82727] cursor-pointer"
+                    >
+                      <option value="0">-</option>
+                      <option value="1">1</option>
+                      <option value="2">2</option>
+                      <option value="3">3</option>
+                      <option value="4">4</option>
+                      <option value="5">5</option>
+                      <option value="6">6</option>
+                      <option value="7">7</option>
+                      <option value="8">8</option>
+                      <option value="9">9</option>
+                    </select>
+                  </div>
+                </div>
+              );
+            })}
+
+            {noticiasRecientes.length === 0 && (
+              <p className="text-xs text-slate-400 text-center py-10 font-medium">No hay registros para esta sección.</p>
+            )}
+          </div>
+        </div>
+
+      </div>
+
+      {/* ACCIÓN DE GUARDADO ESTÁTICA Y SÓLIDA */}
+      <div className="pt-4 border-t border-slate-100">
+        <button
+          onClick={guardarCambiosBD}
+          disabled={!hasChanges || saving || loading}
+          className={`w-full font-black py-6 rounded-2xl transition-all duration-300 uppercase tracking-[0.2em] text-sm cursor-pointer ${
+            hasChanges 
+              ? 'bg-[#D82727] text-white hover:bg-red-700 hover:shadow-2xl hover:-translate-y-1' 
+              : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+          }`}
+        >
+          {saving ? 'PROCESANDO...' : hasChanges ? 'GUARDAR CAMBIOS EN PORTADA' : 'SIN CAMBIOS PENDIENTES'}
+        </button>
+      </div>
+
     </div>
   );
 };
