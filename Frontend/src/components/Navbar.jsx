@@ -37,8 +37,9 @@ const Navbar = () => {
   };
 
   return (
+    // Alturas más compactas: h-16 al scrollear, h-20 en estado inicial
     <nav className={`bg-white/95 backdrop-blur-md border-b-2 border-[#1860FA] sticky top-0 z-50 shadow-sm transition-all duration-500 w-full ${
-      isScrolled ? 'h-20' : 'h-28'
+      isScrolled ? 'h-16' : 'h-20'
     }`}>
       <div className="max-w-5xl mx-auto px-6 h-full">
         <div className="flex items-end h-full relative pb-2">
@@ -51,7 +52,7 @@ const Navbar = () => {
                 placeholder="Buscar..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-slate-100 border-none rounded-full px-6 py-3 text-base font-bold focus:ring-2 focus:ring-[#1860FA] outline-none text-black"
+                className="w-full bg-slate-100 border-none rounded-full px-6 py-2.5 text-base font-bold focus:ring-2 focus:ring-[#1860FA] outline-none text-black"
               />
               <button type="button" onClick={closeSearch} className="ml-4 text-slate-400 hover:text-[#D82727]">
                 <X size={24} />
@@ -68,7 +69,8 @@ const Navbar = () => {
                 <img 
                   src={logoHumorc} 
                   alt="Logo Nav" 
-                  className={`transition-all duration-500 ${isScrolled ? 'h-10' : 'h-12'} w-auto`} 
+                  // Logo ligeramente más pequeño para encajar en el nuevo navbar
+                  className={`transition-all duration-500 ${isScrolled ? 'h-8' : 'h-10'} w-auto`} 
                 />
                 <span className="hidden lg:inline-flex font-black text-lg tracking-tighter italic leading-none">
                   <span className="text-[#1860FA]">HUMOR</span>
@@ -80,7 +82,7 @@ const Navbar = () => {
                 isScrolled ? 'justify-end' : 'justify-center'
               }`}>
                 <div className={`flex items-center transition-all duration-500 ${
-                  isScrolled ? 'gap-6' : 'gap-12' 
+                  isScrolled ? 'gap-6' : 'gap-10' 
                 }`}>
                   {[
                     { name: 'NOTICIAS', path: '/noticias' },
@@ -91,12 +93,12 @@ const Navbar = () => {
                       <Link 
                         key={item.path} 
                         to={item.path} 
+                        // Texto bajado de text-xl a text-lg para mantener proporción
                         className={`relative font-black transition-all duration-500 group ${
-                          isScrolled ? 'text-sm px-2' : 'text-xl px-4'
+                          isScrolled ? 'text-sm px-2' : 'text-lg px-4'
                         } text-slate-600 hover:text-[#1860FA]`}
                       >
                         {item.name}
-                        
                         <span className="absolute -bottom-2.5 left-0 h-1 bg-[#D82727] transition-all duration-300 w-0 group-hover:w-full"></span>
                       </Link>
                     );
@@ -104,11 +106,12 @@ const Navbar = () => {
                   
                   <button 
                     onClick={() => setIsSearching(true)}
+                    // Padding del botón reducido (p-1.5 y p-2.5)
                     className={`bg-[#1860FA] rounded-full text-white hover:bg-blue-700 transition-all shadow-lg active:scale-90 flex items-center justify-center ${
-                      isScrolled ? 'p-2' : 'p-3'
+                      isScrolled ? 'p-1.5' : 'p-2.5'
                     }`}
                   >
-                    <Search size={isScrolled ? 18 : 24} strokeWidth={3} />
+                    <Search size={isScrolled ? 18 : 22} strokeWidth={3} />
                   </button>
                 </div>
               </div>
