@@ -12,7 +12,7 @@ const NoticiaCard = ({ noticia, size = 'default', showTag = true }) => {
         
         {/* Imagen Container */}
         <div className={`relative overflow-hidden w-full ${
-          isBig ? 'h-[300px] md:h-[450px]' : 'aspect-video'
+          isBig ? 'h-75 md:h-112.5' : 'aspect-video'
         }`}>
           <img 
             src={noticia.imagen_url || 'https://via.placeholder.com/600x400'} 
@@ -32,14 +32,14 @@ const NoticiaCard = ({ noticia, size = 'default', showTag = true }) => {
         <div className={`flex flex-col grow px-6 py-4 ${isBig ? 'lg:p-8' : ''}`}>
           
           {/* Título */}
-          <h3 className={`font-black text-slate-800 leading-tight group-hover:text-[#1860FA] transition-colors duration-300 break-words text-left mb-2 ${
+          <h3 className={`font-black text-slate-800 leading-tight group-hover:text-[#1860FA] transition-colors duration-300 wrap-break-word text-left mb-2 ${
             isBig ? 'text-2xl md:text-4xl' : 'text-xl'
           }`}>
             {noticia.titulo}
           </h3>
           
           <div className="grow">
-            <p className="text-slate-500 text-sm leading-relaxed text-left line-clamp-3 overflow-hidden break-words">
+            <p className="text-slate-500 text-sm leading-relaxed text-left line-clamp-3 overflow-hidden wrap-break-word">
               {noticia.subtitulo || "Sin subtítulo disponible"}
             </p>
           </div>

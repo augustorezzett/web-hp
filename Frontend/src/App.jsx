@@ -32,11 +32,11 @@ export default function App() {
     <Router>
       <div className="min-h-screen bg-[#F8FAFC] flex flex-col text-slate-900 font-sans selection:bg-[#1860FA]/10 selection:text-[#1860FA]">
         
-        {/* ELEMENTOS DE ANCHO COMPLETO (Sin márgenes) */}
+     
         <BigHeader />
         <Navbar />
         
-        {/* CONTENEDOR CENTRAL (Con márgenes y fondo blanco) */}
+     
         <div className="w-full max-w-5xl mx-auto bg-white shadow-2xl flex flex-col grow min-h-screen border-x border-slate-100">
           
           <main className="grow w-full">
@@ -45,7 +45,7 @@ export default function App() {
               <Route path="/noticias" element={<NoticiasPage />} />
               <Route path="/memes" element={<MemesPage />} />
               <Route path="/parana" element={<ParanaPage />} />
-              <Route path="/noticia/:id" element={<NoticiaDetalle />} />
+               <Route path="/:seccion/:slug" element={<NoticiaDetalle />} />
               <Route path="/panel-hparanaense-teo" element={<LoginAdmin />} />
               <Route 
                 path="/admin-dashboard" 

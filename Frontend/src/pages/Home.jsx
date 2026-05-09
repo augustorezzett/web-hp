@@ -53,12 +53,9 @@ const Home = () => {
 
       <section className="w-full max-w-7xl mx-auto px-6 py-10 animate-fade-in-up">
         
-        {/* Título con punto animado tipo LIVE y estilo de fuente suavizado */}
         <div className="flex items-center mb-8">
           <div className="relative flex mr-4">
-            {/* Punto base con animación de color */}
             <span className="h-3 w-3 rounded-full bg-[#D82727] animate-[pulseColor_3s_infinite]"></span>
-            {/* Onda expansiva (efecto live) */}
             <span className="absolute inline-flex h-full w-full rounded-full bg-[#D82727] opacity-75 animate-ping"></span>
           </div>
           
@@ -67,7 +64,6 @@ const Home = () => {
           </h3>
         </div>
 
-        {/* Estilo para la animación de color del punto LIVE */}
         <style dangerouslySetInnerHTML={{ __html: `
           @keyframes pulseColor {
             0%, 100% { background-color: #D82727; }
@@ -84,6 +80,8 @@ const Home = () => {
             </>
           ) : noticias.length > 0 ? (
             noticias.map((noticia) => (
+             
+           
               <NoticiaCard key={noticia.id} noticia={noticia} />
             ))
           ) : (
