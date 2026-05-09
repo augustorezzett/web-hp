@@ -4,12 +4,13 @@ const WidgetClima = () => {
   const [clima, setClima] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const interpretarClima = (codigo) => {
-    if (codigo === 0) return { texto: 'Despejado', icono: '☀️' };
-    if (codigo >= 1 && codigo <= 3) return { texto: 'Nublado', icono: '⛅' };
+  // Recibe isDay para evaluar qué ícono mostrar
+  const interpretarClima = (codigo, isDay) => {
+    if (codigo === 0) return { texto: 'Despejado', icono: isDay ? '☀️' : '🌙' };
+    if (codigo >= 1 && codigo <= 3) return { texto: 'Nublado', icono: isDay ? '⛅' : '☁️' };
     if (codigo >= 45 && codigo <= 48) return { texto: 'Niebla', icono: '🌫️' };
     if (codigo >= 51 && codigo <= 67) return { texto: 'Lluvia', icono: '🌧️' };
-    if (codigo >= 80 && codigo <= 82) return { texto: 'Chaparrones', icono: '🌦️' };
+    if (codigo >= 80 && codigo <= 82) return { texto: 'Chubascos', icono: '🌦️' };
     if (codigo >= 95) return { texto: 'Tormenta', icono: '⛈️' };
     return { texto: 'Variable', icono: '☁️' };
   };
@@ -17,12 +18,15 @@ const WidgetClima = () => {
   useEffect(() => {
     const obtenerClima = async () => {
       try {
-        const url = 'https://api.open-meteo.com/v1/forecast?latitude=-31.7327&longitude=-60.5289&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America/Argentina/Buenos_Aires';
+        // Se agregó 'is_day' a la lista de parámetros current
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=-31.7327&longitude=-60.5289&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America/Argentina/Buenos_Aires';
         const respuesta = await fetch(url);
         const datos = await respuesta.json();
 
         if (datos.current) {
-          const estado = interpretarClima(datos.current.weather_code);
+          // Evaluamos si es de día (1) o de noche (0)
+          const isDay = datos.current.is_day === 1;
+          const estado = interpretarClima(datos.current.weather_code, isDay);
           
           setClima({
             temperatura: parseInt(Math.round(datos.current.temperature_2m), 10),
@@ -61,7 +65,6 @@ const WidgetClima = () => {
         {clima.texto} | Paraná, ER
       </div>
       
-      {/* Contenedor reorganizado con los nuevos requerimientos de layout */}
       <div className="w-full mt-3 pt-2 border-t border-white/20 flex flex-col gap-1.5 text-[10px] font-bold uppercase tracking-widest opacity-80 px-2 text-center">
         <div>
           Mín {clima.min}° / Máx {clima.max}°
