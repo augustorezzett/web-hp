@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient'; 
+import Interacciones from '../components/Interacciones'; // Importamos el nuevo componente
 
 const NoticiaDetalle = () => {
   const { seccion, slug } = useParams();
@@ -121,7 +122,6 @@ const NoticiaDetalle = () => {
                   dangerouslySetInnerHTML={{ __html: b.valor }}
                 />
               );
-            
             case 'image':
               if (!b.url) return null;
               return (
@@ -134,7 +134,6 @@ const NoticiaDetalle = () => {
                   )}
                 </figure>
               );
-            
             case 'youtube':
               const ytId = b.url?.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^&?]+)/)?.[1];
               return ytId ? (
@@ -142,7 +141,6 @@ const NoticiaDetalle = () => {
                   <iframe src={`https://www.youtube.com/embed/${ytId}`} className="absolute top-0 left-0 w-full h-full" allowFullScreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
                 </div>
               ) : null;
-            
             case 'instagram':
               if(!b.url) return null;
               const igUrl = b.url.split('?')[0].replace(/\/$/, '') + '/embed';
@@ -151,7 +149,6 @@ const NoticiaDetalle = () => {
                   <iframe src={igUrl} className="w-full max-w-md h-[600px] border border-slate-200 rounded-2xl shadow-sm bg-white" scrolling="no" allowTransparency="true" allowFullScreen></iframe>
                 </div>
               );
-
             case 'related':
               if (!b.articleId) return null;
               return (
@@ -170,7 +167,6 @@ const NoticiaDetalle = () => {
                   </Link>
                 </div>
               );
-
             default:
               return null;
           }
@@ -255,35 +251,11 @@ const NoticiaDetalle = () => {
               <button onClick={() => setMostrarOpcionesCompartir(false)} className={claseBotonCircular}>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
-              
-              {/* WhatsApp */}
-              <a href={`https://api.whatsapp.com/send?text=${currentTitle}%20${currentUrl}`} target="_blank" rel="noopener noreferrer" className={claseBotonCircular}>
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12.013 0A12.013 12.013 0 000 12.013c0 2.122.553 4.195 1.603 6.014L.103 24l6.14-1.614A11.965 11.965 0 0012.013 24c6.628 0 12.013-5.385 12.013-12.014S18.641 0 12.013 0zm0 20.015a9.98 9.98 0 01-5.093-1.39l-.364-.216-3.784.99 1.01-3.684-.236-.376A9.977 9.977 0 012.03 12.013c0-5.508 4.474-9.982 9.983-9.982 5.508 0 9.982 4.474 9.982 9.982 0 5.509-4.474 9.983-9.982 9.983zm5.422-7.426c-.297-.149-1.758-.87-2.03-.97-.272-.1-.47-.149-.669.15-.198.298-.767.97-1.164 1.169-.198.199-.396.223-.693.075-1.255-.626-2.39-1.475-3.27-2.909-.272-.446-.347-.644-.198-.94.1-.198.297-.346.446-.544.148-.198.198-.346.297-.544.099-.198.05-.396-.025-.545-.074-.149-.669-1.613-.916-2.207-.242-.58-.487-.5-.669-.51h-.57c-.198 0-.52.074-.792.371-.272.298-1.04 1.016-1.04 2.479 0 1.463 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.084 1.758-.718 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
-                </svg>
-              </a>
-
-              {/* Telegram */}
-              <a href={`https://t.me/share/url?url=${currentUrl}&text=${currentTitle}`} target="_blank" rel="noopener noreferrer" className={claseBotonCircular}>
-                <svg className="w-4 h-4 pl-0.5" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm5.56 8.16l-1.92 9c-.14.61-.5.76-1.02.47l-2.81-2.07-1.35 1.3c-.15.15-.28.28-.58.28l.2-2.88 5.25-4.74c.23-.2-.05-.31-.35-.11L8.47 13.5l-2.79-.87c-.6-.19-.61-.6.13-.9l10.9-4.2c.5-.19.95.11.85.63z" />
-                </svg>
-              </a>
-
-              {/* Facebook */}
-              <a href={`https://www.facebook.com/sharer/sharer.php?u=${currentUrl}`} target="_blank" rel="noopener noreferrer" className={claseBotonCircular}>
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
-              </a>
-
-              {/* X / Twitter */}
-              <a href={`https://twitter.com/intent/tweet?url=${currentUrl}&text=${currentTitle}`} target="_blank" rel="noopener noreferrer" className={claseBotonCircular}>
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
-              </a>
-
-              {/* Copiar */}
-              <button onClick={copiarEnlace} className={claseBotonCircular}>
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
-              </button>
+              <a href={`https://api.whatsapp.com/send?text=${currentTitle}%20${currentUrl}`} target="_blank" rel="noopener noreferrer" className={claseBotonCircular}><svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.013 0A12.013 12.013 0 000 12.013c0 2.122.553 4.195 1.603 6.014L.103 24l6.14-1.614A11.965 11.965 0 0012.013 24c6.628 0 12.013-5.385 12.013-12.014S18.641 0 12.013 0zm0 20.015a9.98 9.98 0 01-5.093-1.39l-.364-.216-3.784.99 1.01-3.684-.236-.376A9.977 9.977 0 012.03 12.013c0-5.508 4.474-9.982 9.983-9.982 5.508 0 9.982 4.474 9.982 9.982 0 5.509-4.474 9.983-9.982 9.983zm5.422-7.426c-.297-.149-1.758-.87-2.03-.97-.272-.1-.47-.149-.669.15-.198.298-.767.97-1.164 1.169-.198.199-.396.223-.693.075-1.255-.626-2.39-1.475-3.27-2.909-.272-.446-.347-.644-.198-.94.1-.198.297-.346.446-.544.148-.198.198-.346.297-.544.099-.198.05-.396-.025-.545-.074-.149-.669-1.613-.916-2.207-.242-.58-.487-.5-.669-.51h-.57c-.198 0-.52.074-.792.371-.272.298-1.04 1.016-1.04 2.479 0 1.463 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.084 1.758-.718 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/></svg></a>
+              <a href={`https://t.me/share/url?url=${currentUrl}&text=${currentTitle}`} target="_blank" rel="noopener noreferrer" className={claseBotonCircular}><svg className="w-4 h-4 pl-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm5.56 8.16l-1.92 9c-.14.61-.5.76-1.02.47l-2.81-2.07-1.35 1.3c-.15.15-.28.28-.58.28l.2-2.88 5.25-4.74c.23-.2-.05-.31-.35-.11L8.47 13.5l-2.79-.87c-.6-.19-.61-.6.13-.9l10.9-4.2c.5-.19.95.11.85.63z" /></svg></a>
+              <a href={`https://www.facebook.com/sharer/sharer.php?u=${currentUrl}`} target="_blank" rel="noopener noreferrer" className={claseBotonCircular}><svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg></a>
+              <a href={`https://twitter.com/intent/tweet?url=${currentUrl}&text=${currentTitle}`} target="_blank" rel="noopener noreferrer" className={claseBotonCircular}><svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg></a>
+              <button onClick={copiarEnlace} className={claseBotonCircular}><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg></button>
             </div>
           </div>
 
@@ -310,6 +282,9 @@ const NoticiaDetalle = () => {
               </div>
             </div>
           )}
+
+          {/* SECCIÓN DE INTERACCIONES (LIKES Y COMENTARIOS) */}
+          <Interacciones articleId={noticia.id} />
 
         </div>
 
