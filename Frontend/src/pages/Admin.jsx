@@ -402,7 +402,6 @@ const Admin = () => {
                     <input type="url" placeholder="https://ejemplo.com" value={adTargetUrl} onChange={(e) => setAdTargetUrl(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#1860FA]" />
                   </div>
                   <div className="flex gap-2 pt-2">
-                    {/* Botón Guardar en Rojo */}
                     <button type="submit" className="grow bg-[#D82727] text-white font-black py-2.5 rounded-lg text-[10px] uppercase tracking-widest hover:bg-red-700 transition-colors shadow-sm cursor-pointer">Guardar</button>
                     <button type="button" onClick={() => setSelectedSlot(null)} className="bg-slate-200 text-slate-600 font-black px-4 py-2.5 rounded-lg text-[10px] uppercase tracking-widest hover:bg-slate-300 transition-colors cursor-pointer">Cerrar</button>
                   </div>
@@ -427,6 +426,13 @@ const Admin = () => {
         
         {activeTab === 'noticia' && (
           <div className="animate-fade-in">
+            {/* TÍTULO CENTRADO PARA PUBLICACIONES */}
+            <div className="relative flex justify-center items-center border-b border-slate-100 pb-6 mb-8">
+              <h2 className="text-3xl font-black inline-block tracking-tighter text-slate-800 border-b-[4px] border-[#1860FA] pb-2 text-center">
+                GESTIÓN DE PUBLICACIONES
+              </h2>
+            </div>
+
             <div className="flex gap-2 mb-8 border-b border-slate-100 pb-4">
               <button onClick={() => setNoticiaSubTab('crear')} className={`px-5 py-2 font-black text-[10px] tracking-widest uppercase rounded-xl transition-all shadow-sm cursor-pointer ${noticiaSubTab === 'crear' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700'}`}>
                 {modoEdicionId ? 'EDITANDO NOTICIA' : 'CREAR NOTICIA'}
@@ -659,7 +665,6 @@ const Admin = () => {
                   </div>
                 </div>
 
-                {/* Botón Publicar en Rojo */}
                 <button type="submit" disabled={loading} className="w-full bg-[#D82727] text-white font-black py-5 rounded-2xl hover:bg-red-700 transition-all mt-10 uppercase tracking-[0.2em] text-sm shadow-xl cursor-pointer">
                   {loading ? "PROCESANDO..." : modoEdicionId ? "GUARDAR EDICIÓN" : "PUBLICAR EN HUMOR PARANAENSE"}
                 </button>
