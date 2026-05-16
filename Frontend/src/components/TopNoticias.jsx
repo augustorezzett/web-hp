@@ -5,36 +5,49 @@ import WidgetClima from "./WidgetClima";
 
 const TopNoticias = ({ categoria = null, showTag = true }) => {
   const [items, setItems] = useState([]);
-  const [ads, setAds] = useState([]);
+  const [ads, setAds] = useState({}); 
+  const [brokenAds, setBrokenAds] = useState({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        let query = supabase.from('articles').select('*');
+        let queryNoticias = supabase.from('articles').select('*');
+        const adUbicacion = categoria ? categoria.toLowerCase() : 'top';
+
         if (categoria) {
-          query = query.eq('categoria', categoria.toUpperCase())
+          queryNoticias = queryNoticias.eq('categoria', categoria.toUpperCase())
             .gt('orden_categoria', 0)
             .order('orden_categoria', { ascending: true })
             .limit(9);
         } else {
-          query = query.gt('orden_home', 0)
+          queryNoticias = queryNoticias.gt('orden_home', 0)
             .order('orden_home', { ascending: true })
             .limit(9);
         }
-        const { data: articlesData, error: articlesError } = await query;
-        if (articlesError) throw articlesError;
+        
+        const [resNoticias, resAds] = await Promise.all([
+          queryNoticias,
+          supabase.from('ads')
+            .select('*')
+            .eq('activo', true)
+            .eq('ubicacion', adUbicacion)
+            .eq('es_banner', false) 
+        ]);
 
-        const { data: adsData } = await supabase
-          .from('ads')
-          .select('*')
-          .eq('activo', true)
-          .order('created_at', { ascending: false })
-          .limit(4);
+        if (resNoticias.error) throw resNoticias.error;
 
-        setItems(articlesData || []);
-        setAds(adsData || []);
+        const adsMap = {};
+        if (resAds.data) {
+          resAds.data.forEach(ad => {
+            adsMap[Number(ad.slot_index)] = ad;
+          });
+        }
+
+        setItems(resNoticias.data || []);
+        setAds(adsMap);
+        setBrokenAds({});
       } catch (err) {
         console.error("Error cargando datos:", err.message);
       } finally {
@@ -45,9 +58,13 @@ const TopNoticias = ({ categoria = null, showTag = true }) => {
     fetchData();
   }, [categoria]);
 
+  const handleImageError = (idx) => {
+    setBrokenAds(prev => ({ ...prev, [idx]: true }));
+  };
+
   if (loading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-8 px-6 pt-6 pb-10">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-8 px-6 pt-6 pb-2">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className={`bg-slate-100 animate-pulse rounded-4xl ${i === 0 ? 'lg:col-span-4 h-[450px]' : 'lg:col-span-2 h-96'}`}></div>
         ))}
@@ -56,39 +73,54 @@ const TopNoticias = ({ categoria = null, showTag = true }) => {
   }
 
   const BloquePublicidad = ({ indicesAds }) => (
-    <div className="lg:col-span-2 flex flex-col gap-4 h-full">
-      {indicesAds.map(idx => ads[idx] && (
-        <a 
-          key={ads[idx].id} 
-          href={ads[idx].link_url} 
-          target="_blank" 
-          rel="noopener noreferrer"
-          className="flex-1 block w-full h-48 rounded-2xl overflow-hidden border border-slate-100 hover:opacity-90 transition-opacity shadow-sm"
-        >
-          <img src={ads[idx].imagen_url} alt="Publicidad" className="w-full h-full object-cover" />
-        </a>
-      ))}
-      {ads.length === 0 && (
-        <div className="flex-1 w-full bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 flex items-center justify-center font-black text-[10px] text-slate-300">
-          PUBLICIDAD
-        </div>
-      )}
+    <div className="lg:col-span-2 flex flex-col gap-6">
+      {indicesAds.map(idx => {
+        if (!ads[idx] || brokenAds[idx]) {
+          return (
+            <div 
+              key={`empty-${idx}`} 
+              className="w-full h-[280px] shrink-0 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 flex items-center justify-center font-black text-[10px] text-slate-400 tracking-widest uppercase p-4 text-center"
+            >
+              {brokenAds[idx] 
+                ? `Imagen Rota / URL vieja (Slot ${idx + 1})` 
+                : `Ranura ${idx + 1}`}
+            </div>
+          );
+        }
+
+        return (
+          <a 
+            key={ads[idx].id} 
+            href={ads[idx].link_url} 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="block w-full h-[280px] shrink-0 rounded-2xl overflow-hidden border border-slate-100 hover:opacity-90 transition-opacity shadow-sm bg-slate-50"
+          >
+            <img 
+              src={ads[idx].imagen_url} 
+              alt={`Publicidad Slot ${idx + 1}`} 
+              className="w-full h-full object-cover"
+              onError={() => handleImageError(idx)}
+            />
+          </a>
+        );
+      })}
     </div>
   );
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-8 px-6 pt-6 pb-10">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-8 px-6 pt-6 pb-2">
       
       {/* FILA 1 */}
       <div className="lg:col-span-4">
-        <NoticiaCard noticia={items[0]} size="big" showTag={showTag} />
+        {items[0] && <NoticiaCard noticia={items[0]} size="big" showTag={showTag} />}
       </div>
       <div className="lg:col-span-2 flex flex-col gap-8">
         <div className="h-49"><WidgetClima /></div>
         <div className="flex-1">{items[1] && <NoticiaCard noticia={items[1]} showTag={showTag} />}</div>
       </div>
 
-      {/* FILA 2: Publicidad Derecha */}
+      {/* FILA 2: Publicidad Derecha (Slots 0 y 1) */}
       {items[2] && <div className="lg:col-span-2"><NoticiaCard noticia={items[2]} showTag={showTag} /></div>}
       {items[3] && <div className="lg:col-span-2"><NoticiaCard noticia={items[3]} showTag={showTag} /></div>}
       <BloquePublicidad indicesAds={[0, 1]} />
@@ -98,7 +130,7 @@ const TopNoticias = ({ categoria = null, showTag = true }) => {
       {items[5] && <div className="lg:col-span-2"><NoticiaCard noticia={items[5]} showTag={showTag} /></div>}
       {items[6] && <div className="lg:col-span-2"><NoticiaCard noticia={items[6]} showTag={showTag} /></div>}
 
-      {/* FILA 4: Publicidad Izquierda */}
+      {/* FILA 4: Publicidad Izquierda (Slots 2 y 3) */}
       <BloquePublicidad indicesAds={[2, 3]} />
       {items[7] && <div className="lg:col-span-2"><NoticiaCard noticia={items[7]} showTag={showTag} /></div>}
       {items[8] && <div className="lg:col-span-2"><NoticiaCard noticia={items[8]} showTag={showTag} /></div>}

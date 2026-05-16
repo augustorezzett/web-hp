@@ -20,6 +20,7 @@ const Admin = () => {
   
   const [activeTab, setActiveTab] = useState('principales'); 
   const [noticiaSubTab, setNoticiaSubTab] = useState('crear');
+  const [activeAdTab, setActiveAdTab] = useState('home'); // Por defecto ahora es 'home'
   
   const [listaNoticias, setListaNoticias] = useState([]);
   const [modoEdicionId, setModoEdicionId] = useState(null);
@@ -36,9 +37,10 @@ const Admin = () => {
   const [bloques, setBloques] = useState([{ id: Date.now(), type: 'text', valor: '' }]);
   const [resultadosBusqueda, setResultadosBusqueda] = useState({});
 
-  const [adFile, setAdFile] = useState(null);
-  const [adLink, setAdLink] = useState('');
   const [adsList, setAdsList] = useState([]);
+  const [selectedSlot, setSelectedSlot] = useState(null); 
+  const [adFile, setAdFile] = useState(null);
+  const [adTargetUrl, setAdTargetUrl] = useState(''); 
 
   useEffect(() => {
     if (activeTab === 'publicidad') fetchAds();
@@ -46,8 +48,10 @@ const Admin = () => {
   }, [activeTab, noticiaSubTab]);
 
   const fetchAds = async () => {
-    const { data } = await supabase.from('ads').select('*').order('created_at', { ascending: false });
+    setLoading(true);
+    const { data } = await supabase.from('ads').select('*');
     setAdsList(data || []);
+    setLoading(false);
   };
 
   const fetchNoticias = async (searchTerm = '') => {
@@ -188,7 +192,6 @@ const Admin = () => {
       if (portadaMethod === 'file' && noticiaFile) {
         const fileExt = noticiaFile.name.split('.').pop();
         const filePath = `portadas/${Math.random()}.${fileExt}`;
-        // Cambiado a publicaciones
         const { error: uploadError } = await supabase.storage.from('publicaciones').upload(filePath, noticiaFile);
         if (uploadError) throw uploadError;
         urlPortadaFinal = supabase.storage.from('publicaciones').getPublicUrl(filePath).data.publicUrl;
@@ -209,7 +212,6 @@ const Admin = () => {
           base.epigrafe = b.epigrafe;
           if (b.method === 'file' && b.file) {
             const filePath = `cuerpo/${Math.random()}.${b.file.name.split('.').pop()}`;
-            // Cambiado a publicaciones
             await supabase.storage.from('publicaciones').upload(filePath, b.file);
             base.url = supabase.storage.from('publicaciones').getPublicUrl(filePath).data.publicUrl;
           } else {
@@ -255,38 +257,162 @@ const Admin = () => {
 
   const handleAdUpload = async (e) => {
     e.preventDefault();
-    if (!adFile) return alert("Seleccioná imagen");
+    if (!adFile) return alert("Seleccioná un archivo de imagen");
+    if (!selectedSlot) return alert("Ningún slot seleccionado");
+
     setLoading(true);
     try {
-      const filePath = `anuncios/${Math.random()}.${adFile.name.split('.').pop()}`;
-      await supabase.storage.from('publicidades').upload(filePath, adFile);
-      const publicUrl = supabase.storage.from('publicidades').getPublicUrl(filePath).data.publicUrl;
-      await supabase.from('ads').insert([{ imagen_url: publicUrl, link_url: adLink || '#', activo: true }]);
-      alert("Publicidad cargada");
-      setAdFile(null); setAdLink(''); fetchAds();
-    } catch (err) { alert("Error al subir"); } finally { setLoading(false); }
+      const filePath = `media/${Math.random()}.${adFile.name.split('.').pop()}`;
+      const { error: storageError } = await supabase.storage.from('sponsors').upload(filePath, adFile);
+      if (storageError) throw storageError;
+
+      const publicUrl = supabase.storage.from('sponsors').getPublicUrl(filePath).data.publicUrl;
+
+      const { data: existingAd } = await supabase
+        .from('ads')
+        .select('id')
+        .eq('ubicacion', selectedSlot.ubicacion)
+        .eq('slot_index', selectedSlot.slot_index)
+        .eq('es_banner', selectedSlot.es_banner)
+        .maybeSingle();
+
+      const adPayload = {
+        imagen_url: publicUrl,
+        link_url: adTargetUrl.trim() || '#',
+        activo: true,
+        ubicacion: selectedSlot.ubicacion,
+        slot_index: selectedSlot.slot_index,
+        es_banner: selectedSlot.es_banner
+      };
+
+      if (existingAd) {
+        await supabase.from('ads').update(adPayload).eq('id', existingAd.id);
+      } else {
+        await supabase.from('ads').insert([adPayload]);
+      }
+
+      alert("Publicidad guardada exitosamente en el nuevo almacenamiento.");
+      setAdFile(null);
+      setAdTargetUrl('');
+      setSelectedSlot(null);
+      fetchAds();
+    } catch (err) {
+      console.error(err);
+      alert("Error al subir publicidad");
+    } finally { setLoading(false); }
   };
 
   const deleteAd = async (id, url) => {
-    if (!confirm("¿Eliminar anuncio?")) return;
+    if (!confirm("¿Eliminar anuncio de este slot?")) return;
     setLoading(true);
     try {
-      await supabase.storage.from('publicidades').remove([`anuncios/${url.split('/').pop()}`]);
+      const fileName = url.split('/').pop();
+      if (fileName) {
+        let bucketName = 'sponsors';
+        let fullPath = `media/${fileName}`;
+        
+        if (url.includes('/public/publicidades/')) {
+          bucketName = 'publicidades';
+          fullPath = `anuncios/${fileName}`;
+        }
+        
+        await supabase.storage.from(bucketName).remove([fullPath]);
+      }
       await supabase.from('ads').delete().eq('id', id);
       fetchAds();
-    } catch (error) { alert("Error"); } finally { setLoading(false); }
+    } catch (error) {
+      console.error(error);
+      alert("Error al eliminar");
+    } finally { setLoading(false); }
   };
 
-  const textModules = {
-    toolbar: [
-      [{ 'header': [2, 3, false] }],
-      ['bold', 'italic', 'underline', 'strike'],
-      [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-      ['link', 'clean']
-    ],
-  };
+  const renderSlotsContainer = (ubicacion, cantidadSlots, tieneBanner = false) => {
+    const slotsMap = [];
+    
+    for (let i = 0; i < cantidadSlots; i++) {
+      const match = adsList.find(a => a.ubicacion === ubicacion && a.slot_index === i && !a.es_banner);
+      slotsMap.push({ slot_index: i, es_banner: false, data: match });
+    }
 
-  const textFormats = ['header', 'bold', 'italic', 'underline', 'strike', 'list', 'bullet', 'link'];
+    if (tieneBanner) {
+      const matchBanner = adsList.find(a => a.ubicacion === ubicacion && a.es_banner);
+      slotsMap.push({ slot_index: 0, es_banner: true, data: matchBanner });
+    }
+
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {slotsMap.map((slot, idx) => {
+          const isSelected = selectedSlot?.ubicacion === ubicacion && selectedSlot?.slot_index === slot.slot_index && selectedSlot?.es_banner === slot.es_banner;
+          
+          return (
+            <div 
+              key={idx} 
+              className={`p-5 rounded-3xl border transition-all ${slot.es_banner ? 'md:col-span-3 bg-slate-50/50' : 'bg-white'} ${isSelected ? 'border-[#1860FA] ring-2 ring-[#1860FA]/10' : 'border-slate-100'}`}
+            >
+              <div className="flex justify-between items-center mb-3">
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  {slot.es_banner ? '⚠️ Banner Horizontal' : `Ranura / Slot ${slot.slot_index + 1}`}
+                </span>
+                {slot.data && (
+                  <button 
+                    type="button" 
+                    onClick={() => deleteAd(slot.data.id, slot.data.imagen_url)}
+                    className="text-[9px] font-black tracking-wider uppercase text-[#D82727] hover:underline cursor-pointer"
+                  >
+                    Quitar
+                  </button>
+                )}
+              </div>
+
+              {slot.data ? (
+                <div className="space-y-2">
+                  <div className={`w-full overflow-hidden rounded-xl border border-slate-100 bg-slate-50 ${slot.es_banner ? 'h-24' : 'aspect-video'}`}>
+                    <img src={slot.data.imagen_url} className="w-full h-full object-cover" alt="Anuncio" />
+                  </div>
+                  <p className="text-[11px] font-bold text-slate-400 truncate">Destino: <span className="text-slate-600 font-medium">{slot.data.link_url}</span></p>
+                  <button 
+                    type="button"
+                    onClick={() => setSelectedSlot({ ubicacion, slot_index: slot.slot_index, es_banner: slot.es_banner })}
+                    className="w-full bg-slate-100 text-slate-700 font-bold py-2 rounded-xl text-[10px] uppercase hover:bg-slate-200 transition-colors cursor-pointer"
+                  >
+                    Reemplazar Imagen
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center border border-dashed border-slate-200 rounded-xl p-6 bg-slate-50/50">
+                  <span className="text-xs font-bold text-slate-400 italic mb-3">Vacío / Sin publicidad</span>
+                  <button 
+                    type="button"
+                    onClick={() => setSelectedSlot({ ubicacion, slot_index: slot.slot_index, es_banner: slot.es_banner })}
+                    className="bg-[#1860FA] text-white font-black px-4 py-2 rounded-xl text-[10px] uppercase tracking-wider hover:bg-blue-700 transition-colors cursor-pointer"
+                  >
+                    Cargar Espacio
+                  </button>
+                </div>
+              )}
+
+              {isSelected && (
+                <form onSubmit={handleAdUpload} className="mt-4 pt-4 border-t border-slate-200 space-y-3 animate-fade-in text-left">
+                  <div>
+                    <label className="text-[9px] font-black uppercase text-slate-400 block mb-1">Archivo de Imagen</label>
+                    <input type="file" accept="image/*" required onChange={(e) => setAdFile(e.target.files[0])} className="w-full text-xs text-slate-500 bg-white rounded-lg border border-slate-200 p-1.5 cursor-pointer" />
+                  </div>
+                  <div>
+                    <label className="text-[9px] font-black uppercase text-slate-400 block mb-1">Enlace de Redirección (Link)</label>
+                    <input type="url" placeholder="https://ejemplo.com" value={adTargetUrl} onChange={(e) => setAdTargetUrl(e.target.value)} className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#1860FA]" />
+                  </div>
+                  <div className="flex gap-2 pt-1">
+                    <button type="submit" className="grow bg-[#0F172A] text-white font-black py-2 rounded-lg text-[9px] uppercase tracking-widest hover:bg-slate-800 transition-colors pointer-events-auto cursor-pointer">Guardar</button>
+                    <button type="button" onClick={() => setSelectedSlot(null)} className="bg-slate-200 text-slate-600 font-black px-3 py-2 rounded-lg text-[9px] uppercase tracking-widest hover:bg-slate-300 transition-colors cursor-pointer">Cerrar</button>
+                  </div>
+                </form>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
 
   return (
     <section className="max-w-5xl mx-auto px-6 py-12">
@@ -300,7 +426,6 @@ const Admin = () => {
         
         {activeTab === 'noticia' && (
           <div className="animate-fade-in">
-            
             <div className="flex gap-2 mb-8 border-b border-slate-100 pb-4">
               <button onClick={() => setNoticiaSubTab('crear')} className={`px-4 py-2 font-black text-[10px] tracking-widest uppercase rounded-lg transition-all ${noticiaSubTab === 'crear' ? 'bg-[#1860FA] text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}>
                 {modoEdicionId ? 'EDITANDO NOTICIA' : 'CREAR NOTICIA'}
@@ -407,7 +532,7 @@ const Admin = () => {
                         {portadaMethod === 'file' ? (
                           <input type="file" accept="image/*" onChange={(e) => setNoticiaFile(e.target.files[0])} className="w-full text-xs cursor-pointer" />
                         ) : (
-                          <input type="url" value={portadaUrl} onChange={(e) => setPortadaUrl(e.target.value)} placeholder="https://..." className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 outline-none focus:border-[#1860FA] text-sm" />
+                          <input type="url" value={portadaUrl} onChange={(e) => setPortadaUrl(e.target.value)} placeholder="https://..." className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm" />
                         )}
                       </div>
                       <input 
@@ -542,34 +667,69 @@ const Admin = () => {
         )}
 
         {activeTab === 'publicidad' && (
-          <div className="animate-fade-in space-y-12">
-            <h2 className="text-3xl font-black inline-block tracking-tighter pb-2" style={{ color: '#D82727', borderBottom: '5px solid #1860FA' }}>GESTIÓN DE PUBLICIDADES</h2>
-            <form onSubmit={handleAdUpload} className="bg-slate-50 p-8 rounded-4xl border-2 border-dashed border-slate-200 space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div><label className="text-[10px] font-black uppercase text-slate-400 tracking-widest block ml-1 mb-2">Subir Archivo</label><input type="file" accept="image/*" onChange={(e) => setAdFile(e.target.files[0])} className="w-full text-xs text-slate-500 bg-white rounded-2xl border border-slate-100 p-2 cursor-pointer" /></div>
-                <div><label className="text-[10px] font-black uppercase text-slate-400 tracking-widest block ml-1 mb-2">URL de imagen (opcional)</label><input type="url" value={adLink} onChange={(e) => setAdLink(e.target.value)} className="w-full bg-white border border-slate-100 rounded-2xl px-6 py-4 outline-none text-sm font-bold focus:border-[#D82727]" /></div>
-              </div>
-              <button type="submit" disabled={loading} className="w-full bg-[#D82727] text-white font-black py-5 rounded-2xl hover:bg-red-700 uppercase tracking-widest text-xs cursor-pointer">{loading ? "SUBIENDO..." : "AÑADIR A PUBLICIDADES"}</button>
-            </form>
-            <div className="space-y-6">
-              <div className="flex items-center gap-4"><span className="text-[10px] font-black text-slate-300 uppercase tracking-[0.4em]">Anuncios Activos</span><div className="h-px bg-slate-100 grow"></div></div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                {adsList.map((ad) => (
-                  <div key={ad.id} className="group relative aspect-square rounded-3xl overflow-hidden border border-slate-100 bg-slate-50">
-                    <img src={ad.imagen_url} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="Ad" />
-                    <div className="absolute inset-0 bg-linear-to-t from-black/90 to-transparent opacity-0 group-hover:opacity-100 transition-all flex flex-col justify-end p-5">
-                      <button onClick={() => deleteAd(ad.id, ad.imagen_url)} className="w-full bg-white text-[#D82727] font-black py-3 rounded-xl text-[10px] uppercase cursor-pointer">Eliminar</button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+          <div className="animate-fade-in space-y-8">
+            <div className="flex justify-between items-center border-b border-slate-100 pb-4">
+              <h2 className="text-2xl font-black tracking-tighter uppercase text-slate-800">Control de Publicidades</h2>
+              {loading && <span className="text-xs font-black text-[#1860FA] animate-pulse">SINCRONIZANDO CON SUPABASE...</span>}
+            </div>
+
+            <div className="flex flex-wrap gap-1.5 bg-slate-50 p-1.5 rounded-2xl border border-slate-100">
+              {/* Actualizadas las subpestañas */}
+              {['home', 'noticias', 'memes', 'parana', 'publicaciones'].map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => { setActiveAdTab(tab); setSelectedSlot(null); }}
+                  className={`px-5 py-2.5 rounded-xl font-black text-[10px] tracking-widest uppercase transition-all cursor-pointer ${activeAdTab === tab ? 'bg-white text-slate-900 shadow-sm font-black' : 'text-slate-400 hover:text-slate-700'}`}
+                >
+                  {tab === 'home' ? '🚀 Home' : tab === 'publicaciones' ? '📝 Publicaciones' : tab}
+                </button>
+              ))}
+            </div>
+
+            <div className="pt-2">
+              {/* Mapeo estandarizado de contenedores */}
+              {activeAdTab === 'home' && (
+                <div className="space-y-4">
+                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Distribución: 4 Ranuras Estándar + 1 Banner Horizontal Inferior</p>
+                  {renderSlotsContainer('home', 4, true)}
+                </div>
+              )}
+
+              {activeAdTab === 'noticias' && (
+                <div className="space-y-4">
+                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Distribución: 4 Ranuras Estándar + 1 Banner Horizontal Inferior</p>
+                  {renderSlotsContainer('noticias', 4, true)}
+                </div>
+              )}
+
+              {activeAdTab === 'memes' && (
+                <div className="space-y-4">
+                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Distribución: 4 Ranuras Estándar + 1 Banner Horizontal Inferior</p>
+                  {renderSlotsContainer('memes', 4, true)}
+                </div>
+              )}
+
+              {activeAdTab === 'parana' && (
+                <div className="space-y-4">
+                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Distribución: 4 Ranuras Estándar + 1 Banner Horizontal Inferior</p>
+                  {renderSlotsContainer('parana', 4, true)}
+                </div>
+              )}
+
+              {activeAdTab === 'publicaciones' && (
+                <div className="space-y-4">
+                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Distribución: 6 Ranuras Estándar + 1 Banner Horizontal Inferior</p>
+                  {renderSlotsContainer('noticia_detalle', 6, true)}
+                </div>
+              )}
             </div>
           </div>
         )}
 
         {activeTab === 'principales' && (
           <div className="animate-fade-in">
-             <div className="mb-10"><h2 className="text-3xl font-black inline-block tracking-tighter pb-2" style={{ color: '#D82727', borderBottom: '5px solid #1860FA' }}>GESTIÓN DE PRINCIPALES</h2></div>
+            <div className="mb-10"><h2 className="text-3xl font-black inline-block tracking-tighter pb-2" style={{ color: '#D82727', borderBottom: '5px solid #1860FA' }}>GESTIÓN DE PRINCIPALES</h2></div>
             <AdminPrincipales />
           </div>
         )}

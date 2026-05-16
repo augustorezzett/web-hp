@@ -16,14 +16,14 @@ const SocialButton = ({ href, label, color }) => (
     href={href}
     target="_blank"
     rel="noopener noreferrer"
-    className={`flex items-center justify-center gap-3 ${color} hover:bg-slate-900 text-white font-black py-4 px-8 rounded-2xl transition-all duration-300 transform hover:-translate-y-1 hover:shadow-xl w-full group`}
+    className={`flex items-center justify-center gap-3 ${color} hover:bg-slate-900 text-white font-black py-3.5 px-6 rounded-2xl transition-all duration-300 transform hover:-translate-y-1 hover:shadow-xl w-full group`}
   >
-    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="group-hover:scale-110 transition-transform">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="group-hover:scale-110 transition-transform">
       <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
       <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
       <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
     </svg>
-    <span className="tracking-tight text-base">{label}</span>
+    <span className="tracking-tight text-sm md:text-base">{label}</span>
   </a>
 );
 
@@ -32,11 +32,9 @@ export default function App() {
     <Router>
       <div className="min-h-screen bg-[#F8FAFC] flex flex-col text-slate-900 font-sans selection:bg-[#1860FA]/10 selection:text-[#1860FA]">
         
-     
         <BigHeader />
         <Navbar />
         
-     
         <div className="w-full max-w-5xl mx-auto bg-white shadow-2xl flex flex-col grow min-h-screen border-x border-slate-100">
           
           <main className="grow w-full">
@@ -45,7 +43,7 @@ export default function App() {
               <Route path="/noticias" element={<NoticiasPage />} />
               <Route path="/memes" element={<MemesPage />} />
               <Route path="/parana" element={<ParanaPage />} />
-               <Route path="/:seccion/:slug" element={<NoticiaDetalle />} />
+              <Route path="/:seccion/:slug" element={<NoticiaDetalle />} />
               <Route path="/panel-hparanaense-teo" element={<LoginAdmin />} />
               <Route 
                 path="/admin-dashboard" 
@@ -58,17 +56,21 @@ export default function App() {
             </Routes>
           </main>
 
-          <footer className="w-full py-16 bg-white border-t border-slate-100 mt-20">
+          {/* FOOTER AJUSTADO AL MÁXIMO DE COMPACTACIÓN */}
+          <footer className="w-full pt-6 pb-4 bg-white border-t border-slate-100 mt-6">
             <div className="max-w-6xl mx-auto px-6">
               <div className="flex flex-col items-center text-center">
-                <div className="mb-12 pb-2 border-b-2 border-[#1860FA] inline-block px-8 relative">
+                
+                {/* Encabezado */}
+                <div className="mb-6 pb-2 border-b-2 border-[#1860FA] inline-block px-8 relative">
                   <h2 className="font-black text-xs tracking-[0.4em] uppercase flex items-center justify-center gap-2">
                     <span className="text-[#1860FA]">Seguinos en</span>
                     <span className="text-[#D82727]">Instagram</span>
                   </h2>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
+                {/* Botones de Redes */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
                   <SocialButton 
                     href="https://www.instagram.com/humorparanaense.hp/" 
                     label="@humorparanaense.hp" 
@@ -81,11 +83,13 @@ export default function App() {
                   />
                 </div>
 
-                <div className="mt-16 flex flex-col items-center gap-4 border-t border-slate-50 w-full pt-8">
+                {/* Bloque de Copyright ultra compacto */}
+                <div className="mt-5 flex flex-col items-center gap-2 border-t border-slate-50 w-full pt-2.5">
                   <p className="text-slate-400 text-[10px] uppercase tracking-[0.3em] font-black">
                     © 2026 <span className="text-slate-600">Humor Paranaense</span> • Todos los derechos reservados.
                   </p>
                 </div>
+
               </div>
             </div>
           </footer>

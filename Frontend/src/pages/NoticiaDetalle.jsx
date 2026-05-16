@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient'; 
 import Interacciones from '../components/Interacciones';
+import NoticiaCard from '../components/NoticiaCard';
 
-// Imágenes de respaldo en código vectorial (no dependen de links externos)
 const fallbackImg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='450' viewBox='0 0 800 450'%3E%3Crect width='800' height='450' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='24px' font-weight='bold' fill='%2394a3b8'%3EIMAGEN NO DISPONIBLE%3C/text%3E%3C/svg%3E";
 const fallbackImgSmall = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Crect width='150' height='150' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14px' font-weight='bold' fill='%2394a3b8'%3ESIN FOTO%3C/text%3E%3C/svg%3E";
 
@@ -11,76 +11,112 @@ const NoticiaDetalle = () => {
   const { seccion, slug } = useParams();
   
   const [noticia, setNoticia] = useState(null);
-  const [noticiasRelacionadas, setNoticiasRelacionadas] = useState([]);
-  const [anuncios, setAnuncios] = useState([]); 
+  const [ads, setAds] = useState({}); 
+  const [bannerAd, setBannerAd] = useState(null);
+  const [brokenAds, setBrokenAds] = useState({});
+  const [brokenBanner, setBrokenBanner] = useState(false);
+  
+  const [masActualidad, setMasActualidad] = useState([]);
+  const [actualidadPage, setActualidadPage] = useState(0);
+  const [animatingActualidad, setAnimatingActualidad] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [adIndex, setAdIndex] = useState(0);
   const [mostrarOpcionesCompartirTop, setMostrarOpcionesCompartirTop] = useState(false);
-
-  useEffect(() => {
-    const fetchAnuncios = async () => {
-      const { data, error } = await supabase.from('ads').select('*').eq('activo', true);
-      if (!error && data) setAnuncios(data);
-    };
-    fetchAnuncios();
-  }, []);
-
-  useEffect(() => {
-    if (anuncios.length > 0) {
-      const intervaloAd = setInterval(() => {
-        setAdIndex((prevIndex) => (prevIndex + 1) % anuncios.length);
-      }, 8000);
-      return () => clearInterval(intervaloAd);
-    }
-  }, [anuncios]);
-
-  const getVisibleAds = () => {
-    if (anuncios.length === 0) return [];
-    const ads = [];
-    for (let i = 0; i < 3; i++) {
-      ads.push(anuncios[(adIndex + i) % anuncios.length]);
-    }
-    return ads;
-  };
+  const [showScrollTop, setShowScrollTop] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
 
-    const fetchDatos = async () => {
+    const fetchDatosSincronizados = async () => {
       setLoading(true);
       
-      let { data: articulo } = await supabase
-        .from('articles') 
-        .select('*')
-        .eq('slug', slug) 
-        .maybeSingle(); 
+      const pArticulo = supabase.from('articles').select('*').eq('slug', slug).maybeSingle();
+      const pAds = supabase.from('ads').select('*').eq('activo', true).eq('ubicacion', 'noticia_detalle');
+      const pActualidad = supabase.from('articles').select('*').neq('slug', slug).order('id', { ascending: false }).limit(12);
+
+      const [resArticulo, resAds, resActualidad] = await Promise.all([pArticulo, pAds, pActualidad]);
+
+      let articulo = resArticulo.data;
 
       if (!articulo && !isNaN(slug)) {
-        const { data: retryArticulo } = await supabase
-          .from('articles')
-          .select('*')
-          .eq('id', parseInt(slug))
-          .maybeSingle();
+        const { data: retryArticulo } = await supabase.from('articles').select('*').eq('id', parseInt(slug)).maybeSingle();
         if (retryArticulo) articulo = retryArticulo;
       }
 
-      if (articulo) {
-        setNoticia(articulo);
-        const { data: relacionadas } = await supabase
-          .from('articles')
-          .select('*')
-          .neq('id', articulo.id) 
-          .order('id', { ascending: false })
-          .limit(6);
-        if (relacionadas) setNoticiasRelacionadas(relacionadas);
-      } else {
-        console.error("No se encontró la noticia");
+      if (articulo) setNoticia(articulo);
+      else console.error("No se encontró la noticia");
+
+      // Mapeo estructurado de publicidades (Slots y Banner)
+      if (resAds.data) {
+        const adsMap = {};
+        let banner = null;
+        resAds.data.forEach(ad => {
+          if (ad.es_banner) {
+            banner = ad;
+          } else {
+            adsMap[Number(ad.slot_index)] = ad;
+          }
+        });
+        setAds(adsMap);
+        setBannerAd(banner);
       }
+      setBrokenAds({});
+      setBrokenBanner(false);
+
+      if (resActualidad.data) setMasActualidad(resActualidad.data);
+
       setLoading(false);
     };
 
-    if (slug) fetchDatos();
-  }, [seccion, slug]);
+    if (slug) fetchDatosSincronizados();
+  }, [slug]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const totalScrollable = document.documentElement.scrollHeight - window.innerHeight;
+      if (window.scrollY >= totalScrollable - 100) {
+        setShowScrollTop(true);
+      } else {
+        setShowScrollTop(false);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  };
+
+  const animatePageChange = (nextPage) => {
+    setAnimatingActualidad(true);
+    setTimeout(() => {
+      setActualidadPage(nextPage);
+      setAnimatingActualidad(false);
+    }, 250);
+  };
+
+  const nextActualidad = () => {
+    const totalPages = Math.ceil(masActualidad.length / 3);
+    if (totalPages <= 1) return;
+    const nextPage = (actualidadPage + 1) % totalPages;
+    animatePageChange(nextPage);
+  };
+
+  const prevActualidad = () => {
+    const totalPages = Math.ceil(masActualidad.length / 3);
+    if (totalPages <= 1) return;
+    const nextPage = (actualidadPage - 1 + totalPages) % totalPages;
+    animatePageChange(nextPage);
+  };
+
+  const getVisibleActualidad = () => {
+    const start = actualidadPage * 3;
+    return masActualidad.slice(start, start + 3);
+  };
 
   const copiarEnlace = async () => {
     try {
@@ -196,149 +232,277 @@ const NoticiaDetalle = () => {
     );
   };
 
+  const handleImageError = (idx) => setBrokenAds(prev => ({ ...prev, [idx]: true }));
+
+  const renderSidebarAds = (startIdx, endIdx) => {
+    const slots = [];
+    for (let i = startIdx; i <= endIdx; i++) slots.push(i);
+
+    return slots.map(idx => {
+      if (!ads[idx] || brokenAds[idx]) {
+        return (
+          <div 
+            key={`empty-${idx}`} 
+            className="w-full aspect-square bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 flex items-center justify-center font-black text-[10px] text-slate-400 tracking-widest uppercase p-4 text-center"
+          >
+            {brokenAds[idx] ? `Imagen Rota (Slot ${idx + 1})` : `Ranura ${idx + 1}`}
+          </div>
+        );
+      }
+
+      return (
+        <a 
+          key={ads[idx].id}
+          href={ads[idx].link_url} 
+          target="_blank" 
+          rel="noopener noreferrer" 
+          className="block w-full overflow-hidden rounded-2xl border border-slate-100 hover:-translate-y-1 transition-transform duration-500 bg-slate-100"
+        >
+          <img 
+            src={ads[idx].imagen_url} 
+            alt={`Publicidad ${idx + 1}`} 
+            className="w-full h-auto object-cover aspect-square" 
+            onError={() => handleImageError(idx)}
+          />
+        </a>
+      );
+    });
+  };
+
   if (loading) return <div className="flex justify-center py-20 font-black text-slate-400 animate-pulse">CARGANDO NOTICIA...</div>;
   if (!noticia) return <div className="text-center py-20 font-bold text-slate-500">Noticia no encontrada.</div>;
 
   return (
-    <article className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-12 animate-fade-in-up">
-      <Link 
-        to="/" 
-        className="group flex items-center gap-2 text-[#1860FA] font-black text-[10px] tracking-[0.3em] uppercase mb-6 hover:-translate-x-1 transition-transform duration-300 w-fit"
-      >
-        <span>←</span> VOLVER AL INICIO
-      </Link>
-      
-      <header className="mb-4 w-full">
-        <div className="flex items-center gap-3 mb-6">
-          <span className="bg-[#D82727] text-white text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest shadow-sm">
-            {noticia.categoria || "SIN CATEGORÍA"}
-          </span>
-        </div>
-
-        <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tighter leading-[1.05] mb-6 max-w-4xl text-black">
-          {noticia.titulo}
-        </h1>
-
-        {noticia.subtitulo && (
-          <p className="text-xl md:text-2xl text-slate-600 leading-relaxed font-medium mb-6 max-w-4xl">
-            {noticia.subtitulo}
-          </p>
-        )}
-
-        <div className="flex items-center gap-4 text-slate-400 font-bold text-[11px] uppercase tracking-widest border-t border-slate-100 pt-4 mt-2 max-w-4xl">
-          <span>
-            {new Date(noticia.fecha_creacion || noticia.created_at).toLocaleDateString('es-AR', {
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric'
-            })}
-          </span>
-          <span className="w-1 h-1 bg-slate-300 rounded-full"></span>
-          <span>Humor Paranaense</span>
-        </div>
-      </header>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 relative">
-        <div className="lg:col-span-8 min-w-0 overflow-hidden">
-          
-          <div className="mb-6 relative group flex flex-col items-start w-full">
-            <img 
-              src={noticia.imagen_url || fallbackImg} 
-              className="w-full aspect-video object-cover rounded-lg shadow-lg bg-slate-50"
-              alt={noticia.titulo}
-              onError={(e) => { e.target.onerror = null; e.target.src = fallbackImg; }}
-            />
-            {noticia.epigrafe_portada && (
-              <span className="text-[13px] text-slate-500 italic mt-4 text-left font-medium border-l-[1.5px] border-slate-200 pl-3 w-full">
-                {noticia.epigrafe_portada}
-              </span>
-            )}
+    <>
+      <article className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-0 mb-0 block animate-fade-in-up">
+        <Link 
+          to="/" 
+          className="group flex items-center gap-2 text-[#1860FA] font-black text-[10px] tracking-[0.3em] uppercase mb-6 hover:-translate-x-1 transition-transform duration-300 w-fit"
+        >
+          <span>←</span> VOLVER AL INICIO
+        </Link>
+        
+        <header className="mb-4 w-full">
+          <div className="flex items-center gap-3 mb-6">
+            <span className="bg-[#D82727] text-white text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest shadow-sm">
+              {noticia.categoria || "SIN CATEGORÍA"}
+            </span>
           </div>
 
-          <div className="flex items-center mb-10 pl-4 border-l-[1.5px] border-slate-200 h-8">
-            <div className={`flex items-center gap-3 transition-all duration-500 ${mostrarOpcionesCompartirTop ? 'opacity-0 pointer-events-none absolute' : 'opacity-100 relative'}`}>
-              <button onClick={() => setMostrarOpcionesCompartirTop(true)} className={claseBotonCircular}>
-                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                </svg>
-              </button>
-              <span className="text-[#1860FA] text-sm font-bold cursor-pointer" onClick={() => setMostrarOpcionesCompartirTop(true)}>Compartir</span>
-            </div>
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tighter leading-[1.05] mb-6 max-w-4xl text-black">
+            {noticia.titulo}
+          </h1>
 
-            <div className={`flex items-center gap-2 transition-all duration-500 ${mostrarOpcionesCompartirTop ? 'opacity-100 relative' : 'opacity-0 pointer-events-none absolute'}`}>
-              <button onClick={() => setMostrarOpcionesCompartirTop(false)} className={claseBotonCircular}>
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-              </button>
-              
-              <a href={`https://api.whatsapp.com/send?text=${currentTitle}%20${currentUrl}`} target="_blank" rel="noopener noreferrer" className={claseBotonCircular} title="WhatsApp">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12.013 0A12.013 12.013 0 000 12.013c0 2.122.553 4.195 1.603 6.014L.103 24l6.14-1.614A11.965 11.965 0 0012.013 24c6.628 0 12.013-5.385 12.013-12.014S18.641 0 12.013 0zm0 20.015a9.98 9.98 0 01-5.093-1.39l-.364-.216-3.784.99 1.01-3.684-.236-.376A9.977 9.977 0 012.03 12.013c0-5.508 4.474-9.982 9.983-9.982 5.508 0 9.982 4.474 9.982 9.982 0 5.509-4.474 9.983-9.982 9.983zm5.422-7.426c-.297-.149-1.758-.87-2.03-.97-.272-.1-.47-.149-.669.15-.198.298-.767.97-1.164 1.169-.198.199-.396.223-.693.075-1.255-.626-2.39-1.475-3.27-2.909-.272-.446-.347-.644-.198-.94.1-.198.297-.346.446-.544.148-.198.198-.346.297-.544.099-.198.05-.396-.025-.545-.074-.149-.669-1.613-.916-2.207-.242-.58-.487-.5-.669-.51h-.57c-.198 0-.52.074-.792.371-.272.298-1.04 1.016-1.04 2.479 0 1.463 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.084 1.758-.718 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
-                </svg>
-              </a>
-              <a href={`https://t.me/share/url?url=${currentUrl}&text=${currentTitle}`} target="_blank" rel="noopener noreferrer" className={claseBotonCircular} title="Telegram">
-                <svg className="w-4 h-4 pl-0.5" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm5.56 8.16l-1.92 9c-.14.61-.5.76-1.02.47l-2.81-2.07-1.35 1.3c-.15.15-.28.28-.58.28l.2-2.88 5.25-4.74c.23-.2-.05-.31-.35-.11L8.47 13.5l-2.79-.87c-.6-.19-.61-.6.13-.9l10.9-4.2c.5-.19.95.11.85.63z" />
-                </svg>
-              </a>
-              <a href={`https://www.facebook.com/sharer/sharer.php?u=${currentUrl}`} target="_blank" rel="noopener noreferrer" className={claseBotonCircular} title="Facebook">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
-              </a>
-              <a href={`https://twitter.com/intent/tweet?url=${currentUrl}&text=${currentTitle}`} target="_blank" rel="noopener noreferrer" className={claseBotonCircular} title="X (Twitter)">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
-              </a>
-              <button onClick={copiarEnlace} className={claseBotonCircular} title="Copiar Enlace">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
-              </button>
-            </div>
-          </div>
-
-          {/* CUERPO DE LA NOTICIA */}
-          {renderContenido()}
-          
-          {/* ETIQUETAS (TAGS) */}
-          {Array.isArray(noticia.etiquetas) && noticia.etiquetas.length > 0 && (
-            <div className="mb-12 w-full text-left">
-              <div className="mb-6 border-b border-slate-200 flex justify-start">
-                <h3 className="text-xl font-black text-slate-800 border-b-[3px] border-[#1860FA] pb-2 mb-[-2px]">
-                  Temas de la nota
-                </h3>
-              </div>
-              <div className="flex flex-wrap gap-3 justify-start">
-                {noticia.etiquetas.map((tag, idx) => (
-                  <Link 
-                    to={`/busqueda?q=${tag}`}
-                    key={idx} 
-                    className="px-5 py-2 rounded-full border-[2px] border-[#1860FA] text-[#1860FA] font-bold text-sm hover:bg-[#1860FA] hover:text-white transition-colors duration-300 cursor-pointer"
-                  >
-                    {tag}
-                  </Link>
-                ))}
-              </div>
-            </div>
+          {noticia.subtitulo && (
+            <p className="text-xl md:text-2xl text-slate-600 leading-relaxed font-medium mb-6 max-w-4xl">
+              {noticia.subtitulo}
+            </p>
           )}
 
-          {/* SECCIÓN DE COMENTARIOS */}
-          <Interacciones articleId={noticia.id} />
+          <div className="flex items-center gap-4 text-slate-400 font-bold text-[11px] uppercase tracking-widest border-t border-slate-100 pt-4 mt-2 max-w-4xl">
+            <span>
+              {new Date(noticia.fecha_creacion || noticia.created_at).toLocaleDateString('es-AR', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+              })}
+            </span>
+            <span className="w-1 h-1 bg-slate-300 rounded-full"></span>
+            <span>Humor Paranaense</span>
+          </div>
+        </header>
 
+        {/* GRILLA PRINCIPAL: CUERPO TEXTUAL + PUBLICIDADES SUPERIORES (Slots 0, 1, 2) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 relative">
+          <div className="lg:col-span-8 min-w-0 overflow-hidden">
+            
+            <div className="mb-6 relative group flex flex-col items-start w-full">
+              <img 
+                src={noticia.imagen_url || fallbackImg} 
+                className="w-full aspect-video object-cover rounded-lg shadow-lg bg-slate-50"
+                alt={noticia.titulo}
+                onError={(e) => { e.target.onerror = null; e.target.src = fallbackImg; }}
+              />
+              {noticia.epigrafe_portada && (
+                <span className="text-[13px] text-slate-500 italic mt-4 text-left font-medium border-l-[1.5px] border-slate-200 pl-3 w-full">
+                  {noticia.epigrafe_portada}
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center mb-10 pl-4 border-l-[1.5px] border-slate-200 h-8">
+              <div className={`flex items-center gap-3 transition-all duration-500 ${mostrarOpcionesCompartirTop ? 'opacity-0 pointer-events-none absolute' : 'opacity-100 relative'}`}>
+                <button onClick={() => setMostrarOpcionesCompartirTop(true)} className={claseBotonCircular}>
+                  <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                  </svg>
+                </button>
+                <span className="text-[#1860FA] text-sm font-bold cursor-pointer" onClick={() => setMostrarOpcionesCompartirTop(true)}>Compartir</span>
+              </div>
+
+              <div className={`flex items-center gap-2 transition-all duration-500 ${mostrarOpcionesCompartirTop ? 'opacity-100 relative' : 'opacity-0 pointer-events-none absolute'}`}>
+                <button onClick={() => setMostrarOpcionesCompartirTop(false)} className={claseBotonCircular}>
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+                
+                <a href={`https://api.whatsapp.com/send?text=${currentTitle}%20${currentUrl}`} target="_blank" rel="noopener noreferrer" className={claseBotonCircular} title="WhatsApp">
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12.013 0A12.013 12.013 0 000 12.013c0 2.122.553 4.195 1.603 6.014L.103 24l6.14-1.614A11.965 11.965 0 0012.013 24c6.628 0 12.013-5.385 12.013-12.014S18.641 0 12.013 0zm0 20.015a9.98 9.98 0 01-5.093-1.39l-.364-.216-3.784.99 1.01-3.684-.236-.376A9.977 9.977 0 012.03 12.013c0-5.508 4.474-9.982 9.983-9.982 5.508 0 9.982 4.474 9.982 9.982 0 5.509-4.474 9.983-9.982 9.983zm5.422-7.426c-.297-.149-1.758-.87-2.03-.97-.272-.1-.47-.149-.669.15-.198.298-.767.97-1.164 1.169-.198.199-.396.223-.693.075-1.255-.626-2.39-1.475-3.27-2.909-.272-.446-.347-.644-.198-.94.1-.198.297-.346.446-.544.148-.198.198-.346.297-.544.099-.198.05-.396-.025-.545-.074-.149-.669-1.613-.916-2.207-.242-.58-.487-.5-.669-.51h-.57c-.198 0-.52.074-.792.371-.272.298-1.04 1.016-1.04 2.479 0 1.463 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.084 1.758-.718 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+                  </svg>
+                </a>
+                <a href={`https://t.me/share/url?url=${currentUrl}&text=${currentTitle}`} target="_blank" rel="noopener noreferrer" className={claseBotonCircular} title="Telegram">
+                  <svg className="w-4 h-4 pl-0.5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm5.56 8.16l-1.92 9c-.14.61-.5.76-1.02.47l-2.81-2.07-1.35 1.3c-.15.15-.28.28-.58.28l.2-2.88 5.25-4.74c.23-.2-.05-.31-.35-.11L8.47 13.5l-2.79-.87c-.6-.19-.61-.6.13-.9l10.9-4.2c.5-.19.95.11.85.63z" />
+                  </svg>
+                </a>
+                <a href={`https://www.facebook.com/sharer/sharer.php?u=${currentUrl}`} target="_blank" rel="noopener noreferrer" className={claseBotonCircular} title="Facebook">
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
+                </a>
+                <a href={`https://twitter.com/intent/tweet?url=${currentUrl}&text=${currentTitle}`} target="_blank" rel="noopener noreferrer" className={claseBotonCircular} title="X (Twitter)">
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 2.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+                </a>
+                <button onClick={copiarEnlace} className={claseBotonCircular} title="Copiar Enlace">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
+                </button>
+              </div>
+            </div>
+
+            {/* CONTENIDO TEXTUAL DE LA NOTICIA */}
+            {renderContenido()}
+
+          </div>
+
+          {/* COLUMNA DE PUBLICIDADES SUPERIORES (Slots 0 al 2) */}
+          <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-slate-200 lg:pl-8 pt-8 lg:pt-0">
+            <div className="sticky top-32 flex flex-col space-y-6">
+              {renderSidebarAds(0, 2)}
+            </div>
+          </aside>
         </div>
 
-        <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-slate-200 lg:pl-8 pt-8 lg:pt-0">
-          <div className="sticky top-32 flex flex-col space-y-6">
-            {getVisibleAds().map((ad, index) => (
-              <a 
-                key={`${ad.id}-${index}`}
-                href={ad.link_url} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="block w-full overflow-hidden rounded-2xl border border-slate-100 hover:-translate-y-1 transition-all duration-500"
-              >
-                <img src={ad.imagen_url} alt="Publicidad" className="w-full h-auto object-cover aspect-square" />
-              </a>
-            ))}
+        {/* SECCIÓN INFERIOR: ETIQUETAS, COMENTARIOS Y BANNER HORIZONTAL */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 mt-10">
+          <div className="lg:col-span-8">
+            
+            {/* ETIQUETAS (TAGS) */}
+            {Array.isArray(noticia.etiquetas) && noticia.etiquetas.length > 0 && (
+              <div className="mb-12 w-full text-left">
+                <div className="mb-6 border-b border-slate-200 flex justify-start">
+                  <h3 className="text-xl font-black text-slate-800 border-b-[3px] border-[#1860FA] pb-2 mb-[-2px]">
+                    Temas de la nota
+                  </h3>
+                </div>
+                <div className="flex flex-wrap gap-3 justify-start">
+                  {noticia.etiquetas.map((tag, idx) => (
+                    <Link 
+                      to={`/busqueda?q=${tag}`}
+                      key={idx} 
+                      className="px-5 py-2 rounded-full border-[2px] border-[#1860FA] text-[#1860FA] font-bold text-sm hover:bg-[#1860FA] hover:text-white transition-colors duration-300 cursor-pointer"
+                    >
+                      {tag}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* COMENTARIOS */}
+            <Interacciones articleId={noticia.id} />
+            
+            {/* BANNER PUBLICITARIO HORIZONTAL */}
+            <div className="mt-8 w-full">
+              <div className="w-full h-24 sm:h-28 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-center overflow-hidden hover:shadow-sm transition-shadow duration-300">
+                {(!bannerAd || brokenBanner) ? (
+                  <span className="text-[10px] font-black text-slate-400 tracking-widest uppercase">
+                    {brokenBanner ? 'Banner Roto / URL vieja' : 'Banner Horizontal'}
+                  </span>
+                ) : (
+                  <a href={bannerAd.link_url} target="_blank" rel="noopener noreferrer" className="w-full h-full block">
+                    <img 
+                      src={bannerAd.imagen_url} 
+                      alt="Publicidad Horizontal" 
+                      className="w-full h-full object-cover" 
+                      onError={() => setBrokenBanner(true)}
+                    />
+                  </a>
+                )}
+              </div>
+            </div>
+            
           </div>
-        </aside>
-      </div>
-    </article>
+
+          {/* SEGUNDA TANDA DE PUBLICIDADES INDEPENDIENTES (Slots 3 al 5) */}
+          <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-slate-200 lg:pl-8 pt-8 lg:pt-0">
+            <div className="sticky top-32 flex flex-col space-y-6">
+              {renderSidebarAds(3, 5)}
+            </div>
+          </aside>
+        </div>
+
+        {/* SECCIÓN MÁS ACTUALIDAD COMPACTA */}
+        {masActualidad.length > 0 && (
+          <section className="w-full mt-6 pb-0 mb-0 block relative">
+            <style dangerouslySetInnerHTML={{ __html: `
+              @keyframes pulseColor {
+                0%, 100% { background-color: #D82727; }
+                50% { background-color: #1860FA; }
+              }
+            `}} />
+
+            <div className="flex items-center mb-3">
+              <div className="relative flex mr-4">
+                <span className="h-3 w-3 rounded-full bg-[#D82727] animate-[pulseColor_3s_infinite]"></span>
+                <span className="absolute inline-flex h-full w-full rounded-full bg-[#D82727] opacity-75 animate-ping"></span>
+              </div>
+              <h3 className="text-lg md:text-xl font-bold text-slate-800 tracking-tighter uppercase">
+                Más Actualidad
+              </h3>
+            </div>
+
+            <div className="relative w-full flex items-center px-12">
+              <button 
+                onClick={prevActualidad}
+                className="absolute left-0 z-20 w-9 h-9 rounded-xl border border-slate-200 bg-white/90 shadow-sm flex items-center justify-center text-slate-600 hover:bg-[#1860FA] hover:text-white hover:border-[#1860FA] transition-all duration-200 cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+
+              <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full transition-all duration-300 ${animatingActualidad ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}>
+                {getVisibleActualidad().map((art) => (
+                  <NoticiaCard key={art.id} noticia={art} />
+                ))}
+              </div>
+
+              <button 
+                onClick={nextActualidad}
+                className="absolute right-0 z-20 w-9 h-9 rounded-xl border border-slate-200 bg-white/90 shadow-sm flex items-center justify-center text-slate-600 hover:bg-[#1860FA] hover:text-white hover:border-[#1860FA] transition-all duration-200 cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </section>
+        )}
+      </article>
+
+      {/* BOTÓN FLOTANTE VOLVER ARRIBA EXTREMO DERECHO EXTERIOR */}
+      <button
+        onClick={scrollToTop}
+        className={`fixed bottom-8 right-2 md:right-4 xl:right-6 z-50 flex items-center justify-center w-12 h-12 rounded-full bg-[#1860FA] text-white shadow-xl transition-all duration-300 hover:scale-110 cursor-pointer ${
+          showScrollTop 
+            ? 'opacity-60 hover:opacity-100 translate-y-0 scale-100' 
+            : 'opacity-0 translate-y-4 scale-75 pointer-events-none'
+        }`}
+        title="Volver arriba"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+        </svg>
+      </button>
+    </>
   );
 };
 

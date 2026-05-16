@@ -6,21 +6,35 @@ import { supabase } from '../lib/supabaseClient';
 
 const Home = () => {
   const [noticias, setNoticias] = useState([]);
+  const [bannerTop, setBannerTop] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const cargarNoticias = async () => {
+  const cargarDatos = async () => {
     setLoading(true); 
     try {
-      const { data, error } = await supabase
+      const pNoticias = supabase
         .from('articles') 
         .select('*')
         .eq('orden_home', 0) 
         .order('id', { ascending: false }) 
         .limit(12);
 
-      if (error) throw error;
-      setNoticias(data); 
+      const pBanner = supabase
+        .from('ads')
+        .select('*')
+        .eq('ubicacion', 'top')
+        .eq('es_banner', true)
+        .eq('activo', true)
+        .maybeSingle();
+
+      const [resNoticias, resBanner] = await Promise.all([pNoticias, pBanner]);
+
+      if (resNoticias.error) throw resNoticias.error;
+      
+      setNoticias(resNoticias.data || []); 
+      if (resBanner.data) setBannerTop(resBanner.data);
+      
       setError(null); 
     } catch (error) {
       console.error("Error cargando desde Supabase:", error.message);
@@ -31,23 +45,36 @@ const Home = () => {
   };
 
   useEffect(() => {
-    cargarNoticias();
+    cargarDatos();
   }, []);
 
   if (error) {
     return (
       <div className="w-full text-center py-20">
         <p className="text-[#D82727] font-black uppercase tracking-widest">{error}</p>
-        <button onClick={cargarNoticias} className="mt-4 text-slate-600 underline cursor-pointer">Reintentar</button>
+        <button onClick={cargarDatos} className="mt-4 text-slate-600 underline cursor-pointer">Reintentar</button>
       </div>
     );
   }
 
   return (
     <main>
-      <section className="bg-slate-50 border-b border-slate-100">
+      <section className="bg-slate-50 border-b border-slate-100 pb-6">
         <div className="max-w-7xl mx-auto pt-0"> 
            <TopNoticias /> 
+        </div>
+
+        {/* BANNER HORIZONTAL (Ubicación: TOP) */}
+        <div className="max-w-7xl mx-auto px-6 mt-6 animate-fade-in-up">
+          <div className="w-full h-24 sm:h-28 bg-white rounded-xl border border-slate-200 flex items-center justify-center overflow-hidden hover:shadow-sm transition-shadow duration-300">
+            {bannerTop ? (
+              <a href={bannerTop.link_url} target="_blank" rel="noopener noreferrer" className="w-full h-full block">
+                <img src={bannerTop.imagen_url} alt="Publicidad Top" className="w-full h-full object-cover" />
+              </a>
+            ) : (
+              <span className="text-[10px] font-black text-slate-300 tracking-widest uppercase">Espacio Publicitario</span>
+            )}
+          </div>
         </div>
       </section>
 
@@ -59,7 +86,7 @@ const Home = () => {
             <span className="absolute inline-flex h-full w-full rounded-full bg-[#D82727] opacity-75 animate-ping"></span>
           </div>
           
-          <h3 className="text-lg md:text-xl font-bold text-slate-600 tracking-tighter uppercase">
+          <h3 className="text-lg md:text-xl font-bold text-slate-800 tracking-tighter uppercase">
             Más Actualidad
           </h3>
         </div>
@@ -80,8 +107,6 @@ const Home = () => {
             </>
           ) : noticias.length > 0 ? (
             noticias.map((noticia) => (
-             
-           
               <NoticiaCard key={noticia.id} noticia={noticia} />
             ))
           ) : (
