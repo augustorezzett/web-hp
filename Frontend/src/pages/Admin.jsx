@@ -20,7 +20,7 @@ const Admin = () => {
   
   const [activeTab, setActiveTab] = useState('principales'); 
   const [noticiaSubTab, setNoticiaSubTab] = useState('crear');
-  const [activeAdTab, setActiveAdTab] = useState('home'); // Por defecto ahora es 'home'
+  const [activeAdTab, setActiveAdTab] = useState('home'); 
   
   const [listaNoticias, setListaNoticias] = useState([]);
   const [modoEdicionId, setModoEdicionId] = useState(null);
@@ -347,17 +347,17 @@ const Admin = () => {
           return (
             <div 
               key={idx} 
-              className={`p-5 rounded-3xl border transition-all ${slot.es_banner ? 'md:col-span-3 bg-slate-50/50' : 'bg-white'} ${isSelected ? 'border-[#1860FA] ring-2 ring-[#1860FA]/10' : 'border-slate-100'}`}
+              className={`p-5 rounded-3xl border transition-all ${slot.es_banner ? 'md:col-span-3 bg-slate-50' : 'bg-white'} ${isSelected ? 'border-[#1860FA] ring-2 ring-[#1860FA]/10' : 'border-slate-200'}`}
             >
               <div className="flex justify-between items-center mb-3">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                  {slot.es_banner ? '⚠️ Banner Horizontal' : `Ranura / Slot ${slot.slot_index + 1}`}
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+                  {slot.es_banner ? 'Banner Horizontal' : `Ranura / Slot ${slot.slot_index + 1}`}
                 </span>
                 {slot.data && (
                   <button 
                     type="button" 
                     onClick={() => deleteAd(slot.data.id, slot.data.imagen_url)}
-                    className="text-[9px] font-black tracking-wider uppercase text-[#D82727] hover:underline cursor-pointer"
+                    className="text-[9px] font-black tracking-wider uppercase text-[#D82727] hover:bg-red-50 px-2 py-1 rounded transition-colors cursor-pointer"
                   >
                     Quitar
                   </button>
@@ -365,26 +365,26 @@ const Admin = () => {
               </div>
 
               {slot.data ? (
-                <div className="space-y-2">
-                  <div className={`w-full overflow-hidden rounded-xl border border-slate-100 bg-slate-50 ${slot.es_banner ? 'h-24' : 'aspect-video'}`}>
+                <div className="space-y-3">
+                  <div className={`w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100 ${slot.es_banner ? 'h-24' : 'aspect-video'}`}>
                     <img src={slot.data.imagen_url} className="w-full h-full object-cover" alt="Anuncio" />
                   </div>
-                  <p className="text-[11px] font-bold text-slate-400 truncate">Destino: <span className="text-slate-600 font-medium">{slot.data.link_url}</span></p>
+                  <p className="text-[11px] font-bold text-slate-500 truncate">Destino: <span className="text-slate-800">{slot.data.link_url}</span></p>
                   <button 
                     type="button"
                     onClick={() => setSelectedSlot({ ubicacion, slot_index: slot.slot_index, es_banner: slot.es_banner })}
-                    className="w-full bg-slate-100 text-slate-700 font-bold py-2 rounded-xl text-[10px] uppercase hover:bg-slate-200 transition-colors cursor-pointer"
+                    className="w-full bg-slate-800 text-white font-bold py-2.5 rounded-xl text-[10px] uppercase hover:bg-slate-700 transition-colors cursor-pointer"
                   >
                     Reemplazar Imagen
                   </button>
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center border border-dashed border-slate-200 rounded-xl p-6 bg-slate-50/50">
-                  <span className="text-xs font-bold text-slate-400 italic mb-3">Vacío / Sin publicidad</span>
+                <div className="flex flex-col items-center justify-center border border-dashed border-slate-300 rounded-xl p-6 bg-slate-50">
+                  <span className="text-xs font-bold text-slate-400 italic mb-4">Vacío / Sin publicidad</span>
                   <button 
                     type="button"
                     onClick={() => setSelectedSlot({ ubicacion, slot_index: slot.slot_index, es_banner: slot.es_banner })}
-                    className="bg-[#1860FA] text-white font-black px-4 py-2 rounded-xl text-[10px] uppercase tracking-wider hover:bg-blue-700 transition-colors cursor-pointer"
+                    className="bg-[#1860FA] text-white font-black px-5 py-2.5 rounded-xl text-[10px] uppercase tracking-wider hover:bg-blue-700 transition-colors shadow-sm cursor-pointer"
                   >
                     Cargar Espacio
                   </button>
@@ -392,18 +392,19 @@ const Admin = () => {
               )}
 
               {isSelected && (
-                <form onSubmit={handleAdUpload} className="mt-4 pt-4 border-t border-slate-200 space-y-3 animate-fade-in text-left">
+                <form onSubmit={handleAdUpload} className="mt-5 pt-5 border-t border-slate-200 space-y-4 animate-fade-in text-left">
                   <div>
-                    <label className="text-[9px] font-black uppercase text-slate-400 block mb-1">Archivo de Imagen</label>
-                    <input type="file" accept="image/*" required onChange={(e) => setAdFile(e.target.files[0])} className="w-full text-xs text-slate-500 bg-white rounded-lg border border-slate-200 p-1.5 cursor-pointer" />
+                    <label className="text-[9px] font-black uppercase text-slate-500 block mb-1.5">Archivo de Imagen</label>
+                    <input type="file" accept="image/*" required onChange={(e) => setAdFile(e.target.files[0])} className="w-full text-xs text-slate-600 bg-slate-50 rounded-lg border border-slate-200 p-2 cursor-pointer outline-none focus:border-[#1860FA]" />
                   </div>
                   <div>
-                    <label className="text-[9px] font-black uppercase text-slate-400 block mb-1">Enlace de Redirección (Link)</label>
-                    <input type="url" placeholder="https://ejemplo.com" value={adTargetUrl} onChange={(e) => setAdTargetUrl(e.target.value)} className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#1860FA]" />
+                    <label className="text-[9px] font-black uppercase text-slate-500 block mb-1.5">Enlace de Redirección (Link)</label>
+                    <input type="url" placeholder="https://ejemplo.com" value={adTargetUrl} onChange={(e) => setAdTargetUrl(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#1860FA]" />
                   </div>
-                  <div className="flex gap-2 pt-1">
-                    <button type="submit" className="grow bg-[#0F172A] text-white font-black py-2 rounded-lg text-[9px] uppercase tracking-widest hover:bg-slate-800 transition-colors pointer-events-auto cursor-pointer">Guardar</button>
-                    <button type="button" onClick={() => setSelectedSlot(null)} className="bg-slate-200 text-slate-600 font-black px-3 py-2 rounded-lg text-[9px] uppercase tracking-widest hover:bg-slate-300 transition-colors cursor-pointer">Cerrar</button>
+                  <div className="flex gap-2 pt-2">
+                    {/* Botón Guardar en Rojo */}
+                    <button type="submit" className="grow bg-[#D82727] text-white font-black py-2.5 rounded-lg text-[10px] uppercase tracking-widest hover:bg-red-700 transition-colors shadow-sm cursor-pointer">Guardar</button>
+                    <button type="button" onClick={() => setSelectedSlot(null)} className="bg-slate-200 text-slate-600 font-black px-4 py-2.5 rounded-lg text-[10px] uppercase tracking-widest hover:bg-slate-300 transition-colors cursor-pointer">Cerrar</button>
                   </div>
                 </form>
               )}
@@ -416,25 +417,25 @@ const Admin = () => {
 
   return (
     <section className="max-w-5xl mx-auto px-6 py-12">
-      <div className="flex flex-wrap gap-4 mb-8">
-        <button onClick={() => setActiveTab('principales')} className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all cursor-pointer ${activeTab === 'principales' ? 'bg-[#D82727] text-white shadow-xl -translate-y-0.5' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}>Principales</button>
-        <button onClick={() => { setActiveTab('noticia'); if(modoEdicionId) resetEditor(); }} className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all cursor-pointer ${activeTab === 'noticia' ? 'bg-[#1860FA] text-white shadow-xl -translate-y-0.5' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}>Publicaciones</button>
-        <button onClick={() => setActiveTab('publicidad')} className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all cursor-pointer ${activeTab === 'publicidad' ? 'bg-[#D82727] text-white shadow-xl -translate-y-0.5' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}>Publicidades</button>
+      <div className="flex flex-wrap gap-3 mb-10 border-b border-slate-200 pb-4">
+        <button onClick={() => setActiveTab('principales')} className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all cursor-pointer ${activeTab === 'principales' ? 'bg-[#1860FA] text-white shadow-md transform -translate-y-0.5' : 'bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700'}`}>PRINCIPALES</button>
+        <button onClick={() => { setActiveTab('noticia'); if(modoEdicionId) resetEditor(); }} className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all cursor-pointer ${activeTab === 'noticia' ? 'bg-[#1860FA] text-white shadow-md transform -translate-y-0.5' : 'bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700'}`}>PUBLICACIONES</button>
+        <button onClick={() => setActiveTab('publicidad')} className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all cursor-pointer ${activeTab === 'publicidad' ? 'bg-[#1860FA] text-white shadow-md transform -translate-y-0.5' : 'bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700'}`}>PUBLICIDADES</button>
       </div>
 
-      <div className="bg-white rounded-[2.5rem] p-10 shadow-2xl border border-slate-50">
+      <div className="bg-white rounded-[2.5rem] p-10 shadow-xl border border-slate-100">
         
         {activeTab === 'noticia' && (
           <div className="animate-fade-in">
             <div className="flex gap-2 mb-8 border-b border-slate-100 pb-4">
-              <button onClick={() => setNoticiaSubTab('crear')} className={`px-4 py-2 font-black text-[10px] tracking-widest uppercase rounded-lg transition-all ${noticiaSubTab === 'crear' ? 'bg-[#1860FA] text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}>
+              <button onClick={() => setNoticiaSubTab('crear')} className={`px-5 py-2 font-black text-[10px] tracking-widest uppercase rounded-xl transition-all shadow-sm cursor-pointer ${noticiaSubTab === 'crear' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700'}`}>
                 {modoEdicionId ? 'EDITANDO NOTICIA' : 'CREAR NOTICIA'}
               </button>
-              <button onClick={() => setNoticiaSubTab('gestionar')} className={`px-4 py-2 font-black text-[10px] tracking-widest uppercase rounded-lg transition-all ${noticiaSubTab === 'gestionar' ? 'bg-[#1860FA] text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}>
+              <button onClick={() => setNoticiaSubTab('gestionar')} className={`px-5 py-2 font-black text-[10px] tracking-widest uppercase rounded-xl transition-all shadow-sm cursor-pointer ${noticiaSubTab === 'gestionar' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700'}`}>
                 GESTIONAR EXISTENTES
               </button>
               {modoEdicionId && (
-                <button onClick={resetEditor} className="px-4 py-2 font-black text-[10px] tracking-widest uppercase rounded-lg text-[#D82727] hover:bg-red-50 ml-auto cursor-pointer">
+                <button onClick={resetEditor} className="px-5 py-2 font-black text-[10px] tracking-widest uppercase rounded-xl text-[#D82727] hover:bg-red-50 ml-auto transition-colors cursor-pointer border border-transparent hover:border-red-100">
                   CANCELAR EDICIÓN
                 </button>
               )}
@@ -443,22 +444,22 @@ const Admin = () => {
             {noticiaSubTab === 'gestionar' && (
               <div className="space-y-4">
                 <div className="flex justify-between items-center mb-6">
-                  <h3 className="font-black text-xs uppercase tracking-widest text-slate-400">Archivo de Noticias</h3>
+                  <h3 className="font-black text-xs uppercase tracking-widest text-slate-500">Archivo de Noticias</h3>
                   {loading && <span className="text-[10px] font-black text-[#1860FA] animate-pulse">CARGANDO...</span>}
                 </div>
 
-                <div className="flex gap-2 mb-4">
+                <div className="flex gap-3 mb-6">
                   <input
                     type="text"
                     value={busquedaGestion}
                     onChange={(e) => setBusquedaGestion(e.target.value)}
                     onKeyDown={handleBuscarGestion}
                     placeholder="Buscar noticia por título..."
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-[#1860FA] transition-colors"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-5 py-3 text-sm outline-none focus:border-[#1860FA] transition-colors"
                   />
                   <button
                     onClick={() => fetchNoticias(busquedaGestion)}
-                    className="bg-[#0F172A] text-white px-6 rounded-xl text-xs font-black tracking-widest uppercase cursor-pointer hover:bg-slate-800 transition-colors"
+                    className="bg-slate-800 text-white px-6 rounded-xl text-xs font-black tracking-widest uppercase cursor-pointer hover:bg-slate-700 transition-colors shadow-sm"
                   >
                     Buscar
                   </button>
@@ -474,19 +475,19 @@ const Admin = () => {
 
                 <div className="space-y-3 max-h-[600px] overflow-y-auto pr-2">
                   {listaNoticias.map(n => (
-                    <div key={n.id} className="p-4 rounded-xl border border-slate-100 flex justify-between items-center bg-slate-50 hover:border-slate-300 transition-colors">
+                    <div key={n.id} className="p-4 rounded-xl border border-slate-200 flex justify-between items-center bg-slate-50 hover:border-slate-300 transition-colors">
                       <div className="overflow-hidden pr-4 flex flex-col justify-center">
-                        <span className="text-[9px] font-black bg-[#1860FA] text-white px-2 py-0.5 rounded tracking-widest mr-2 inline-block w-fit mb-1">{n.categoria}</span>
-                        <span className="font-bold text-xs text-slate-800 truncate block">{n.titulo}</span>
+                        <span className="text-[9px] font-black bg-slate-800 text-white px-2 py-0.5 rounded tracking-widest mr-2 inline-block w-fit mb-1.5">{n.categoria}</span>
+                        <span className="font-bold text-sm text-slate-800 truncate block">{n.titulo}</span>
                       </div>
                       <div className="flex gap-2 shrink-0">
-                        <button onClick={() => cargarParaEditar(n.id)} className="bg-slate-800 text-white text-[9px] font-black px-3 py-1.5 rounded hover:bg-slate-700 uppercase tracking-widest cursor-pointer">Editar</button>
-                        <button onClick={() => borrarNoticia(n.id)} className="bg-[#D82727] text-white text-[9px] font-black px-3 py-1.5 rounded hover:bg-red-700 uppercase tracking-widest cursor-pointer">Borrar</button>
+                        <button onClick={() => cargarParaEditar(n.id)} className="bg-slate-800 text-white text-[9px] font-black px-4 py-2 rounded-lg hover:bg-slate-700 uppercase tracking-widest cursor-pointer shadow-sm transition-colors">Editar</button>
+                        <button onClick={() => borrarNoticia(n.id)} className="bg-[#D82727] text-white text-[9px] font-black px-4 py-2 rounded-lg hover:bg-red-700 uppercase tracking-widest cursor-pointer shadow-sm transition-colors">Borrar</button>
                       </div>
                     </div>
                   ))}
                   {listaNoticias.length === 0 && !loading && (
-                    <div className="text-center py-10 text-slate-400 font-bold text-xs uppercase">No se encontraron resultados</div>
+                    <div className="text-center py-10 text-slate-400 font-bold text-xs uppercase tracking-widest">No se encontraron resultados</div>
                   )}
                 </div>
               </div>
@@ -497,42 +498,42 @@ const Admin = () => {
                 <div className="grid grid-cols-1 gap-8">
                   <div>
                     <div className="flex justify-between mb-2">
-                      <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Título ({noticia.titulo.length})</label>
+                      <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Título ({noticia.titulo.length})</label>
                     </div>
-                    <input type="text" name="titulo" value={noticia.titulo} onChange={handleChange} className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-5 outline-none focus:border-[#1860FA] font-black text-xl text-slate-800" required />
+                    <input type="text" name="titulo" value={noticia.titulo} onChange={handleChange} className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-6 py-4 outline-none focus:border-[#1860FA] font-black text-xl text-slate-800 transition-colors" required />
                   </div>
                   <div>
                     <div className="flex justify-between mb-2">
-                      <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Subtítulo ({noticia.subtitulo.length})</label>
+                      <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Subtítulo ({noticia.subtitulo.length})</label>
                     </div>
-                    <textarea name="subtitulo" value={noticia.subtitulo} onChange={handleChange} rows="2" className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 outline-none focus:border-[#1860FA] font-medium text-slate-600 resize-none" />
+                    <textarea name="subtitulo" value={noticia.subtitulo} onChange={handleChange} rows="2" className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-6 py-4 outline-none focus:border-[#1860FA] font-medium text-slate-700 resize-none transition-colors" />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-2 block">Sección</label>
-                    <select name="categoria" required value={noticia.categoria} onChange={handleChange} className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-5 outline-none font-black text-slate-700">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-2 mb-2 block">Sección</label>
+                    <select name="categoria" required value={noticia.categoria} onChange={handleChange} className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-6 py-4 outline-none focus:border-[#1860FA] font-black text-slate-700 transition-colors cursor-pointer">
                       <option value="" disabled hidden>Elegir sección...</option>
                       <option value="NOTICIAS">NOTICIAS</option>
                       <option value="MEMES">MEMES</option>
                       <option value="PARANA">PARANÁ</option>
                     </select>
                   </div>
-                  <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4">
-                    <div className="flex justify-between items-center mb-3">
-                      <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Imagen de Portada</label>
-                      <div className="flex gap-2">
-                        <button type="button" onClick={() => setPortadaMethod('file')} className={`text-[9px] font-black uppercase tracking-widest px-3 py-1 rounded cursor-pointer ${portadaMethod === 'file' ? 'bg-[#1860FA] text-white' : 'bg-slate-200 text-slate-500'}`}>Archivo</button>
-                        <button type="button" onClick={() => setPortadaMethod('url')} className={`text-[9px] font-black uppercase tracking-widest px-3 py-1 rounded cursor-pointer ${portadaMethod === 'url' ? 'bg-[#1860FA] text-white' : 'bg-slate-200 text-slate-500'}`}>URL</button>
+                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5">
+                    <div className="flex justify-between items-center mb-4">
+                      <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Imagen de Portada</label>
+                      <div className="flex gap-1.5 bg-slate-200 p-1 rounded-lg">
+                        <button type="button" onClick={() => setPortadaMethod('file')} className={`text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded cursor-pointer transition-colors ${portadaMethod === 'file' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>Archivo</button>
+                        <button type="button" onClick={() => setPortadaMethod('url')} className={`text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded cursor-pointer transition-colors ${portadaMethod === 'url' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>URL</button>
                       </div>
                     </div>
-                    <div className="flex flex-col gap-2">
+                    <div className="flex flex-col gap-3">
                       <div className="h-12 flex items-center">
                         {portadaMethod === 'file' ? (
-                          <input type="file" accept="image/*" onChange={(e) => setNoticiaFile(e.target.files[0])} className="w-full text-xs cursor-pointer" />
+                          <input type="file" accept="image/*" onChange={(e) => setNoticiaFile(e.target.files[0])} className="w-full text-xs text-slate-600 bg-white border border-slate-200 p-2.5 rounded-xl cursor-pointer outline-none focus:border-[#1860FA]" />
                         ) : (
-                          <input type="url" value={portadaUrl} onChange={(e) => setPortadaUrl(e.target.value)} placeholder="https://..." className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm" />
+                          <input type="url" value={portadaUrl} onChange={(e) => setPortadaUrl(e.target.value)} placeholder="https://..." className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-[#1860FA] transition-colors" />
                         )}
                       </div>
                       <input 
@@ -541,87 +542,87 @@ const Admin = () => {
                         value={noticia.epigrafe_portada} 
                         onChange={handleChange} 
                         placeholder="Epígrafe o pie de foto (opcional)" 
-                        className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm italic outline-none focus:border-[#1860FA]" 
+                        className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm italic outline-none focus:border-[#1860FA] transition-colors" 
                       />
                     </div>
                   </div>
                 </div>
 
                 <div className="pt-8 border-t border-slate-100">
-                  <div className="mb-6 flex flex-wrap gap-2 justify-center bg-slate-800 p-3 rounded-2xl shadow-inner">
-                    <span className="text-[10px] font-black text-white/50 uppercase tracking-widest mr-4 self-center hidden md:block">Añadir bloque:</span>
-                    <button type="button" onClick={() => agregarBloque('text')} className="px-4 py-2 bg-white text-slate-800 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 cursor-pointer">+ Texto</button>
-                    <button type="button" onClick={() => agregarBloque('image')} className="px-4 py-2 bg-white text-[#1860FA] rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 cursor-pointer">+ Imagen</button>
-                    <button type="button" onClick={() => agregarBloque('youtube')} className="px-4 py-2 bg-white text-[#D82727] rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 cursor-pointer">+ YouTube</button>
-                    <button type="button" onClick={() => agregarBloque('instagram')} className="px-4 py-2 bg-white text-pink-600 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 cursor-pointer">+ Instagram</button>
-                    <button type="button" onClick={() => agregarBloque('related')} className="px-4 py-2 bg-white text-emerald-600 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 cursor-pointer">+ Relacionado</button>
+                  <div className="mb-6 flex flex-wrap gap-3 justify-center bg-slate-50 border border-slate-200 p-4 rounded-2xl shadow-sm">
+                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2 self-center hidden md:block">Añadir bloque:</span>
+                    <button type="button" onClick={() => agregarBloque('text')} className="px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-100 hover:text-[#1860FA] transition-colors shadow-sm cursor-pointer">+ Texto</button>
+                    <button type="button" onClick={() => agregarBloque('image')} className="px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-100 hover:text-[#1860FA] transition-colors shadow-sm cursor-pointer">+ Imagen</button>
+                    <button type="button" onClick={() => agregarBloque('youtube')} className="px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-100 hover:text-[#1860FA] transition-colors shadow-sm cursor-pointer">+ YouTube</button>
+                    <button type="button" onClick={() => agregarBloque('instagram')} className="px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-100 hover:text-[#1860FA] transition-colors shadow-sm cursor-pointer">+ Instagram</button>
+                    <button type="button" onClick={() => agregarBloque('related')} className="px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-100 hover:text-[#1860FA] transition-colors shadow-sm cursor-pointer">+ Relacionado</button>
                   </div>
 
                   <div className="space-y-6">
                     {bloques.map((b, index) => (
-                      <div key={b.id} className="bg-slate-50 border border-slate-200 rounded-2xl p-5 relative shadow-sm hover:shadow-md transition-shadow">
-                        <div className="flex justify-between items-center mb-4 pb-2 border-b border-slate-200">
-                          <span className="text-[10px] font-black uppercase tracking-widest text-slate-500 bg-white px-3 py-1 rounded shadow-sm border border-slate-100">
+                      <div key={b.id} className="bg-white border border-slate-200 rounded-2xl p-6 relative shadow-sm hover:shadow-md transition-shadow">
+                        <div className="flex justify-between items-center mb-5 pb-3 border-b border-slate-100">
+                          <span className="text-[10px] font-black uppercase tracking-widest text-slate-500 bg-slate-50 px-3 py-1 rounded shadow-sm border border-slate-200">
                             {b.type.toUpperCase()} {b.type === 'text' && `(${(b.valor || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim().length})`}
                           </span>
                           <div className="flex gap-2">
-                            <button type="button" onClick={() => moverBloque(index, 'up')} disabled={index === 0} className="text-xs text-slate-400 font-bold hover:text-slate-800 disabled:opacity-20 cursor-pointer">▲</button>
-                            <button type="button" onClick={() => moverBloque(index, 'down')} disabled={index === bloques.length - 1} className="text-xs text-slate-400 font-bold hover:text-slate-800 disabled:opacity-20 cursor-pointer">▼</button>
-                            <button type="button" onClick={() => eliminarBloque(b.id)} className="text-[10px] font-black text-[#D82727] ml-2 cursor-pointer hover:underline">BORRAR</button>
+                            <button type="button" onClick={() => moverBloque(index, 'up')} disabled={index === 0} className="text-xs text-slate-400 font-bold hover:text-slate-800 disabled:opacity-20 cursor-pointer p-1">▲</button>
+                            <button type="button" onClick={() => moverBloque(index, 'down')} disabled={index === bloques.length - 1} className="text-xs text-slate-400 font-bold hover:text-slate-800 disabled:opacity-20 cursor-pointer p-1">▼</button>
+                            <button type="button" onClick={() => eliminarBloque(b.id)} className="text-[10px] font-black text-[#D82727] ml-3 cursor-pointer hover:bg-red-50 px-2 py-1 rounded transition-colors">BORRAR</button>
                           </div>
                         </div>
 
                         {b.type === 'text' && (
-                          <div className="bg-white rounded-xl overflow-hidden border border-slate-100 h-44 mb-10">
-                            <ReactQuill theme="snow" value={b.valor} onChange={(v) => updateBloque(b.id, { valor: v })} modules={{toolbar:[[{'header':[2,3,false]}],['bold','italic','underline'],[{'list':'ordered'},{'list':'bullet'}],['link','clean']]}} className="h-full" />
+                          <div className="bg-slate-50 rounded-xl overflow-hidden border border-slate-200 h-44 mb-10">
+                            <ReactQuill theme="snow" value={b.valor} onChange={(v) => updateBloque(b.id, { valor: v })} modules={{toolbar:[[{'header':[2,3,false]}],['bold','italic','underline'],[{'list':'ordered'},{'list':'bullet'}],['link','clean']]}} className="h-full border-none" />
                           </div>
                         )}
 
                         {b.type === 'image' && (
                           <div className="space-y-4">
-                            <div className="flex gap-2 mb-2">
-                              <button type="button" onClick={() => updateBloque(b.id, { method: 'file' })} className={`text-[9px] font-black uppercase px-3 py-1 rounded cursor-pointer ${b.method === 'file' ? 'bg-[#1860FA] text-white' : 'bg-slate-200 text-slate-600'}`}>Archivo</button>
-                              <button type="button" onClick={() => updateBloque(b.id, { method: 'url' })} className={`text-[9px] font-black uppercase px-3 py-1 rounded cursor-pointer ${b.method === 'url' ? 'bg-[#1860FA] text-white' : 'bg-slate-200 text-slate-600'}`}>URL</button>
+                            <div className="flex gap-1.5 bg-slate-100 p-1 rounded-lg w-fit mb-3">
+                              <button type="button" onClick={() => updateBloque(b.id, { method: 'file' })} className={`text-[9px] font-black uppercase px-3 py-1.5 rounded cursor-pointer transition-colors ${b.method === 'file' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>Archivo</button>
+                              <button type="button" onClick={() => updateBloque(b.id, { method: 'url' })} className={`text-[9px] font-black uppercase px-3 py-1.5 rounded cursor-pointer transition-colors ${b.method === 'url' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>URL</button>
                             </div>
                             {b.method === 'file' ? (
-                              <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files[0]; if(f) updateBloque(b.id, { file: f, preview: URL.createObjectURL(f) }); }} className="w-full text-xs bg-white border border-slate-200 p-2 rounded-xl cursor-pointer" />
+                              <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files[0]; if(f) updateBloque(b.id, { file: f, preview: URL.createObjectURL(f) }); }} className="w-full text-xs text-slate-600 bg-slate-50 border border-slate-200 p-2.5 rounded-xl cursor-pointer outline-none focus:border-[#1860FA]" />
                             ) : (
-                              <input type="url" value={b.url || ''} onChange={(e) => updateBloque(b.id, { url: e.target.value })} placeholder="URL de la imagen" className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm focus:border-[#1860FA] outline-none" />
+                              <input type="url" value={b.url || ''} onChange={(e) => updateBloque(b.id, { url: e.target.value })} placeholder="URL de la imagen" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-[#1860FA] outline-none transition-colors" />
                             )}
                             {(b.preview || b.url) && (
-                              <img src={b.method === 'file' ? b.preview : b.url} className="h-32 object-contain bg-white rounded-xl border border-slate-100 p-1" alt="preview" />
+                              <img src={b.method === 'file' ? b.preview : b.url} className="h-32 object-contain bg-slate-50 rounded-xl border border-slate-200 p-1 shadow-sm mt-2" alt="preview" />
                             )}
-                            <input type="text" value={b.epigrafe || ''} onChange={(e) => updateBloque(b.id, { epigrafe: e.target.value })} placeholder="Epígrafe o pie de foto (opcional)" className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm italic outline-none focus:border-[#1860FA]" />
+                            <input type="text" value={b.epigrafe || ''} onChange={(e) => updateBloque(b.id, { epigrafe: e.target.value })} placeholder="Epígrafe o pie de foto (opcional)" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm italic outline-none focus:border-[#1860FA] transition-colors mt-2" />
                           </div>
                         )}
 
                         {(b.type === 'youtube' || b.type === 'instagram') && (
                           <div>
-                            <input type="url" value={b.url || ''} onChange={(e) => updateBloque(b.id, { url: e.target.value })} placeholder={`Pegar enlace de ${b.type}`} className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-[#D82727]" />
+                            <input type="url" value={b.url || ''} onChange={(e) => updateBloque(b.id, { url: e.target.value })} placeholder={`Pegar enlace`} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-[#1860FA] transition-colors" />
                           </div>
                         )}
 
                         {b.type === 'related' && (
-                          <div className="space-y-2">
+                          <div className="space-y-3">
                             {b.articleId ? (
-                              <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-xl flex justify-between items-center">
+                              <div className="bg-slate-50 border border-slate-200 p-5 rounded-xl flex justify-between items-center shadow-sm">
                                 <div>
-                                  <span className="text-[10px] font-black text-emerald-600 block uppercase tracking-widest">Noticia Vinculada</span>
+                                  <span className="text-[10px] font-black text-slate-500 block uppercase tracking-widest mb-1">Noticia Vinculada</span>
                                   <p className="text-sm font-bold text-slate-800">{b.articleTitle}</p>
                                 </div>
-                                <button type="button" onClick={() => updateBloque(b.id, { articleId: null, articleTitle: '', articleImage: '' })} className="text-[10px] font-black text-[#D82727] bg-white px-3 py-1 rounded shadow-sm border border-red-100 cursor-pointer">CAMBIAR</button>
+                                <button type="button" onClick={() => updateBloque(b.id, { articleId: null, articleTitle: '', articleImage: '' })} className="text-[10px] font-black text-[#D82727] bg-white px-3 py-1.5 rounded shadow-sm border border-slate-200 cursor-pointer hover:bg-red-50 transition-colors">CAMBIAR</button>
                               </div>
                             ) : (
                               <>
                                 <div className="flex gap-2">
-                                  <input type="text" value={b.busqueda || ''} onChange={(e) => updateBloque(b.id, { busqueda: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), buscarNoticiaRelacionada(b.id, b.busqueda))} placeholder="Buscar noticia por título..." className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm outline-none focus:border-[#1860FA]" />
-                                  <button type="button" onClick={() => buscarNoticiaRelacionada(b.id, b.busqueda)} className="bg-[#0F172A] text-white px-4 rounded-xl text-xs font-black tracking-widest uppercase cursor-pointer">Buscar</button>
+                                  <input type="text" value={b.busqueda || ''} onChange={(e) => updateBloque(b.id, { busqueda: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), buscarNoticiaRelacionada(b.id, b.busqueda))} placeholder="Buscar noticia por título..." className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-[#1860FA] transition-colors" />
+                                  <button type="button" onClick={() => buscarNoticiaRelacionada(b.id, b.busqueda)} className="bg-slate-800 text-white px-5 rounded-xl text-xs font-black tracking-widest uppercase cursor-pointer hover:bg-slate-700 transition-colors shadow-sm">Buscar</button>
                                 </div>
                                 {resultadosBusqueda[b.id] && (
-                                  <div className="bg-white border border-slate-200 rounded-xl overflow-hidden mt-2">
-                                    {resultadosBusqueda[b.id].length === 0 ? <p className="text-xs p-3 text-slate-400 font-bold">Sin resultados</p> : resultadosBusqueda[b.id].map(res => (
-                                      <div key={res.id} onClick={() => updateBloque(b.id, { articleId: res.id, articleTitle: res.titulo, articleImage: res.imagen_url })} className="p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100 text-xs font-bold text-slate-700">
-                                        <span className="text-[9px] text-[#1860FA] mr-2 tracking-widest">{res.categoria}</span> {res.titulo}
+                                  <div className="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden mt-3 shadow-sm">
+                                    {resultadosBusqueda[b.id].length === 0 ? <p className="text-xs p-4 text-slate-400 font-bold text-center">Sin resultados</p> : resultadosBusqueda[b.id].map(res => (
+                                      <div key={res.id} onClick={() => updateBloque(b.id, { articleId: res.id, articleTitle: res.titulo, articleImage: res.imagen_url })} className="p-4 hover:bg-slate-100 cursor-pointer border-b border-slate-200 text-xs font-bold text-slate-700 transition-colors">
+                                        <span className="text-[9px] text-white bg-slate-800 px-2 py-0.5 rounded mr-2 tracking-widest">{res.categoria}</span> {res.titulo}
                                       </div>
                                     ))}
                                   </div>
@@ -637,13 +638,13 @@ const Admin = () => {
                 </div>
 
                 <div className="pt-8 border-t border-slate-100">
-                  <div className="bg-slate-50 border border-slate-100 rounded-2xl p-5">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3 block">Etiquetas (Tags)</label>
-                    <div className="flex flex-wrap gap-2 mb-3">
+                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 shadow-sm">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-3 block">Etiquetas (Tags)</label>
+                    <div className="flex flex-wrap gap-2 mb-4">
                       {etiquetas.map(tag => (
-                        <span key={tag} className="bg-[#1860FA] text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-lg flex items-center gap-2 shadow-sm">
+                        <span key={tag} className="bg-slate-800 text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-lg flex items-center gap-2 shadow-sm">
                           {tag}
-                          <button type="button" onClick={() => removeTag(tag)} className="hover:text-red-300 font-bold text-sm leading-none cursor-pointer">×</button>
+                          <button type="button" onClick={() => removeTag(tag)} className="hover:text-red-400 font-bold text-sm leading-none cursor-pointer transition-colors">×</button>
                         </span>
                       ))}
                     </div>
@@ -653,12 +654,13 @@ const Admin = () => {
                       onChange={(e) => setTagInput(e.target.value)}
                       onKeyDown={handleTagKeyDown}
                       placeholder="Escribí una etiqueta y presioná Enter o coma (,)"
-                      className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-[#1860FA] text-sm transition-colors"
+                      className="w-full bg-white border border-slate-200 rounded-xl px-5 py-3 outline-none focus:border-[#1860FA] text-sm transition-colors shadow-sm"
                     />
                   </div>
                 </div>
 
-                <button type="submit" disabled={loading} className="w-full bg-[#1860FA] text-white font-black py-6 rounded-2xl hover:bg-blue-700 hover:-translate-y-1 transition-all mt-10 uppercase tracking-[0.2em] text-sm shadow-xl cursor-pointer">
+                {/* Botón Publicar en Rojo */}
+                <button type="submit" disabled={loading} className="w-full bg-[#D82727] text-white font-black py-5 rounded-2xl hover:bg-red-700 transition-all mt-10 uppercase tracking-[0.2em] text-sm shadow-xl cursor-pointer">
                   {loading ? "PROCESANDO..." : modoEdicionId ? "GUARDAR EDICIÓN" : "PUBLICAR EN HUMOR PARANAENSE"}
                 </button>
               </form>
@@ -668,58 +670,58 @@ const Admin = () => {
 
         {activeTab === 'publicidad' && (
           <div className="animate-fade-in space-y-8">
-            <div className="flex justify-between items-center border-b border-slate-100 pb-4">
-              <h2 className="text-2xl font-black tracking-tighter uppercase text-slate-800">Control de Publicidades</h2>
-              {loading && <span className="text-xs font-black text-[#1860FA] animate-pulse">SINCRONIZANDO CON SUPABASE...</span>}
+            <div className="relative flex justify-center items-center border-b border-slate-100 pb-6">
+              <h2 className="text-3xl font-black inline-block tracking-tighter text-slate-800 border-b-[4px] border-[#1860FA] pb-2 text-center">
+                GESTIÓN DE PUBLICIDADES
+              </h2>
+              {loading && <span className="absolute right-0 text-xs font-black text-[#1860FA] animate-pulse">SINCRONIZANDO...</span>}
             </div>
 
-            <div className="flex flex-wrap gap-1.5 bg-slate-50 p-1.5 rounded-2xl border border-slate-100">
-              {/* Actualizadas las subpestañas */}
+            <div className="flex flex-wrap gap-2 bg-slate-50 p-2 rounded-2xl border border-slate-200 shadow-inner">
               {['home', 'noticias', 'memes', 'parana', 'publicaciones'].map((tab) => (
                 <button
                   key={tab}
                   type="button"
                   onClick={() => { setActiveAdTab(tab); setSelectedSlot(null); }}
-                  className={`px-5 py-2.5 rounded-xl font-black text-[10px] tracking-widest uppercase transition-all cursor-pointer ${activeAdTab === tab ? 'bg-white text-slate-900 shadow-sm font-black' : 'text-slate-400 hover:text-slate-700'}`}
+                  className={`px-6 py-2.5 rounded-xl font-black text-[10px] tracking-widest uppercase transition-all shadow-sm cursor-pointer ${activeAdTab === tab ? 'bg-slate-800 text-white' : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-100 hover:text-slate-700'}`}
                 >
-                  {tab === 'home' ? '🚀 Home' : tab === 'publicaciones' ? '📝 Publicaciones' : tab}
+                  {tab.toUpperCase()}
                 </button>
               ))}
             </div>
 
-            <div className="pt-2">
-              {/* Mapeo estandarizado de contenedores */}
+            <div className="pt-4">
               {activeAdTab === 'home' && (
-                <div className="space-y-4">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Distribución: 4 Ranuras Estándar + 1 Banner Horizontal Inferior</p>
+                <div className="space-y-5">
+                  <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50 p-3 rounded-lg border border-slate-200 inline-block">Distribución: 4 Ranuras Estándar + 1 Banner Horizontal Inferior</p>
                   {renderSlotsContainer('home', 4, true)}
                 </div>
               )}
 
               {activeAdTab === 'noticias' && (
-                <div className="space-y-4">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Distribución: 4 Ranuras Estándar + 1 Banner Horizontal Inferior</p>
+                <div className="space-y-5">
+                  <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50 p-3 rounded-lg border border-slate-200 inline-block">Distribución: 4 Ranuras Estándar + 1 Banner Horizontal Inferior</p>
                   {renderSlotsContainer('noticias', 4, true)}
                 </div>
               )}
 
               {activeAdTab === 'memes' && (
-                <div className="space-y-4">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Distribución: 4 Ranuras Estándar + 1 Banner Horizontal Inferior</p>
+                <div className="space-y-5">
+                  <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50 p-3 rounded-lg border border-slate-200 inline-block">Distribución: 4 Ranuras Estándar + 1 Banner Horizontal Inferior</p>
                   {renderSlotsContainer('memes', 4, true)}
                 </div>
               )}
 
               {activeAdTab === 'parana' && (
-                <div className="space-y-4">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Distribución: 4 Ranuras Estándar + 1 Banner Horizontal Inferior</p>
+                <div className="space-y-5">
+                  <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50 p-3 rounded-lg border border-slate-200 inline-block">Distribución: 4 Ranuras Estándar + 1 Banner Horizontal Inferior</p>
                   {renderSlotsContainer('parana', 4, true)}
                 </div>
               )}
 
               {activeAdTab === 'publicaciones' && (
-                <div className="space-y-4">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Distribución: 6 Ranuras Estándar + 1 Banner Horizontal Inferior</p>
+                <div className="space-y-5">
+                  <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50 p-3 rounded-lg border border-slate-200 inline-block">Distribución: 6 Ranuras Estándar + 1 Banner Horizontal Inferior</p>
                   {renderSlotsContainer('noticia_detalle', 6, true)}
                 </div>
               )}
@@ -729,7 +731,11 @@ const Admin = () => {
 
         {activeTab === 'principales' && (
           <div className="animate-fade-in">
-            <div className="mb-10"><h2 className="text-3xl font-black inline-block tracking-tighter pb-2" style={{ color: '#D82727', borderBottom: '5px solid #1860FA' }}>GESTIÓN DE PRINCIPALES</h2></div>
+            <div className="relative flex justify-center items-center border-b border-slate-100 pb-6 mb-8">
+              <h2 className="text-3xl font-black inline-block tracking-tighter text-slate-800 border-b-[4px] border-[#1860FA] pb-2 text-center">
+                GESTIÓN DE PRINCIPALES
+              </h2>
+            </div>
             <AdminPrincipales />
           </div>
         )}

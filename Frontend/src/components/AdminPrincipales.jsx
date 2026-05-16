@@ -135,7 +135,6 @@ const AdminPrincipales = () => {
     }
   };
 
-  // Intercepta el cambio de pestaña para prevenir pérdidas accidentales de datos
   const handleTabChange = (nextTab) => {
     if (nextTab === subTab) return;
     if (hasChanges) {
@@ -291,7 +290,7 @@ const AdminPrincipales = () => {
 
       </div>
 
-      {/* ACCIÓN DE GUARDADO ESTÁTICA Y SÓLIDA */}
+      {/* ACCIÓN DE GUARDADO ESTÁTICA Y SÓLIDA EN ROJO */}
       <div className="pt-4 border-t border-slate-100">
         <button
           onClick={guardarCambiosBD}
