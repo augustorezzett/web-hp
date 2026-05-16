@@ -187,10 +187,11 @@ const Admin = () => {
 
       if (portadaMethod === 'file' && noticiaFile) {
         const fileExt = noticiaFile.name.split('.').pop();
-        const filePath = `noticias/${Math.random()}.${fileExt}`;
-        const { error: uploadError } = await supabase.storage.from('publicidades').upload(filePath, noticiaFile);
+        const filePath = `portadas/${Math.random()}.${fileExt}`;
+        // Cambiado a publicaciones
+        const { error: uploadError } = await supabase.storage.from('publicaciones').upload(filePath, noticiaFile);
         if (uploadError) throw uploadError;
-        urlPortadaFinal = supabase.storage.from('publicidades').getPublicUrl(filePath).data.publicUrl;
+        urlPortadaFinal = supabase.storage.from('publicaciones').getPublicUrl(filePath).data.publicUrl;
       }
 
       const bloquesLimpios = await Promise.all(bloques.map(async (b) => {
@@ -207,9 +208,10 @@ const Admin = () => {
         if (b.type === 'image') {
           base.epigrafe = b.epigrafe;
           if (b.method === 'file' && b.file) {
-            const filePath = `noticias/${Math.random()}.${b.file.name.split('.').pop()}`;
-            await supabase.storage.from('publicidades').upload(filePath, b.file);
-            base.url = supabase.storage.from('publicidades').getPublicUrl(filePath).data.publicUrl;
+            const filePath = `cuerpo/${Math.random()}.${b.file.name.split('.').pop()}`;
+            // Cambiado a publicaciones
+            await supabase.storage.from('publicaciones').upload(filePath, b.file);
+            base.url = supabase.storage.from('publicaciones').getPublicUrl(filePath).data.publicUrl;
           } else {
             base.url = b.url;
           }
