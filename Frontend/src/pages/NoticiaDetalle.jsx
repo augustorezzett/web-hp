@@ -41,7 +41,7 @@ const NoticiaDetalle = () => {
       const pArticulo = supabase.from('articles').select('*').eq('slug', slug).maybeSingle();
       const pAds = supabase.from('ads').select('*').eq('activo', true).eq('ubicacion', 'noticia_detalle');
       const pConfig = supabase.from('ad_config').select('aleatorio').eq('ubicacion', 'noticia_detalle').maybeSingle();
-      const pActualidad = supabase.from('articles').select('*').neq('slug', slug).order('id', { ascending: false }).limit(12);
+      const pActualidad = supabase.from('articles').select('*').neq('slug', slug).order('id', { ascending: false }).limit(9);
 
       const [resArticulo, resAds, resConfig, resActualidad] = await Promise.all([pArticulo, pAds, pConfig, pActualidad]);
 
@@ -94,12 +94,7 @@ const NoticiaDetalle = () => {
 
   useEffect(() => {
     const handleScroll = () => {
-      const totalScrollable = document.documentElement.scrollHeight - window.innerHeight;
-      if (window.scrollY >= totalScrollable - 100) {
-        setShowScrollTop(true);
-      } else {
-        setShowScrollTop(false);
-      }
+      setShowScrollTop(window.scrollY > 400);
     };
 
     window.addEventListener('scroll', handleScroll);
@@ -261,7 +256,6 @@ const NoticiaDetalle = () => {
     for (let i = startIdx; i <= endIdx; i++) slots.push(i);
 
     return slots.map(idx => {
-      // Bloque invisible para el frontend público si no hay anuncio
       if (!ads[idx] || brokenAds[idx]) {
         return (
           <div 
@@ -333,7 +327,6 @@ const NoticiaDetalle = () => {
           </div>
         </header>
 
-        {/* GRILLA PRINCIPAL: CUERPO TEXTUAL + PUBLICIDADES SUPERIORES (Slots 0, 1, 2) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 relative">
           <div className="lg:col-span-8 min-w-0 overflow-hidden">
             
@@ -388,12 +381,10 @@ const NoticiaDetalle = () => {
               </div>
             </div>
 
-            {/* CONTENIDO TEXTUAL DE LA NOTICIA */}
             {renderContenido()}
 
           </div>
 
-          {/* COLUMNA DE PUBLICIDADES SUPERIORES (Slots 0 al 2) */}
           <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-slate-200 lg:pl-8 pt-8 lg:pt-0">
             <div className="sticky top-32 flex flex-col space-y-6">
               {renderSidebarAds(0, 2)}
@@ -401,11 +392,9 @@ const NoticiaDetalle = () => {
           </aside>
         </div>
 
-        {/* SECCIÓN INFERIOR: ETIQUETAS, COMENTARIOS Y BANNER HORIZONTAL */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 mt-10">
           <div className="lg:col-span-8">
             
-            {/* ETIQUETAS (TAGS) */}
             {Array.isArray(noticia.etiquetas) && noticia.etiquetas.length > 0 && (
               <div className="mb-12 w-full text-left">
                 <div className="mb-6 border-b border-slate-200 flex justify-start">
@@ -427,10 +416,8 @@ const NoticiaDetalle = () => {
               </div>
             )}
 
-            {/* COMENTARIOS */}
             <Interacciones articleId={noticia.id} />
             
-            {/* BANNER PUBLICITARIO HORIZONTAL */}
             <div className="mt-8 w-full">
               {(!bannerAd || brokenBanner) ? (
                 <div className="w-full h-24 sm:h-28 bg-transparent"></div>
@@ -450,7 +437,6 @@ const NoticiaDetalle = () => {
             
           </div>
 
-          {/* SEGUNDA TANDA DE PUBLICIDADES INDEPENDIENTES (Slots 3 y 4) */}
           <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-slate-200 lg:pl-8 pt-8 lg:pt-0">
             <div className="sticky top-32 flex flex-col space-y-6">
               {renderSidebarAds(3, 4)}
@@ -458,7 +444,6 @@ const NoticiaDetalle = () => {
           </aside>
         </div>
 
-        {/* SECCIÓN MÁS ACTUALIDAD COMPACTA */}
         {masActualidad.length > 0 && (
           <section className="w-full mt-6 pb-0 mb-0 block relative">
             <style dangerouslySetInnerHTML={{ __html: `
@@ -507,10 +492,9 @@ const NoticiaDetalle = () => {
         )}
       </article>
 
-      {/* BOTÓN FLOTANTE VOLVER ARRIBA EXTREMO DERECHO EXTERIOR */}
       <button
         onClick={scrollToTop}
-        className={`fixed bottom-8 right-2 md:right-4 xl:right-6 z-50 flex items-center justify-center w-12 h-12 rounded-full bg-[#1860FA] text-white shadow-xl transition-all duration-300 hover:scale-110 cursor-pointer ${
+        className={`fixed bottom-8 right-6 md:right-10 xl:right-16 z-50 flex items-center justify-center w-12 h-12 rounded-full bg-[#1860FA] text-white shadow-xl transition-all duration-300 hover:scale-110 cursor-pointer ${
           showScrollTop 
             ? 'opacity-60 hover:opacity-100 translate-y-0 scale-100' 
             : 'opacity-0 translate-y-4 scale-75 pointer-events-none'
