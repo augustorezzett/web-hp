@@ -385,7 +385,7 @@ const Admin = () => {
           onClick={() => toggleRandom(ubicacion)}
           className={`px-4 py-2 font-black text-[10px] tracking-widest uppercase rounded-lg transition-all shadow-sm cursor-pointer border ${isRandom ? 'bg-[#1860FA] text-white border-[#1860FA]' : 'bg-white text-slate-500 border-slate-300 hover:bg-slate-100'}`}
         >
-          {isRandom ? '⚡ ORDEN: ALEATORIO' : '📌 ORDEN: FIJO'}
+          {isRandom ? 'ORDEN: ALEATORIO' : 'ORDEN: FIJO'}
         </button>
       </div>
     );
