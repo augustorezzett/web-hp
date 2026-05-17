@@ -284,7 +284,7 @@ const NoticiaDetalle = () => {
     });
   };
 
-  if (loading) return <div className="flex justify-center py-20 font-black text-slate-400 animate-pulse">CARGANDO NOTICIA...</div>;
+  if (loading) return <div className="flex justify-center py-20 font-black text-slate-400 animate-pulse">CARGANDO NOTA...</div>;
   if (!noticia) return <div className="text-center py-20 font-bold text-slate-500">Noticia no encontrada.</div>;
 
   return (
