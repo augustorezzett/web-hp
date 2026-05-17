@@ -38,6 +38,7 @@ const Admin = () => {
   const [resultadosBusqueda, setResultadosBusqueda] = useState({});
 
   const [adsList, setAdsList] = useState([]);
+  const [adConfigMap, setAdConfigMap] = useState({});
   const [selectedSlot, setSelectedSlot] = useState(null); 
   const [adFile, setAdFile] = useState(null);
   const [adTargetUrl, setAdTargetUrl] = useState(''); 
@@ -49,9 +50,35 @@ const Admin = () => {
 
   const fetchAds = async () => {
     setLoading(true);
-    const { data } = await supabase.from('ads').select('*');
-    setAdsList(data || []);
+    const [resAds, resConfig] = await Promise.all([
+      supabase.from('ads').select('*'),
+      supabase.from('ad_config').select('*')
+    ]);
+    
+    setAdsList(resAds.data || []);
+    
+    if (resConfig.data) {
+      const configMap = {};
+      resConfig.data.forEach(c => configMap[c.ubicacion] = c.aleatorio);
+      setAdConfigMap(configMap);
+    }
     setLoading(false);
+  };
+
+  const toggleRandom = async (ubicacion) => {
+    const currentState = adConfigMap[ubicacion] || false;
+    const newState = !currentState;
+    
+    setAdConfigMap(prev => ({ ...prev, [ubicacion]: newState }));
+    
+    try {
+      const { error } = await supabase.from('ad_config').upsert({ ubicacion, aleatorio: newState });
+      if (error) throw error;
+    } catch (err) {
+      console.error("Error al actualizar configuración:", err.message);
+      setAdConfigMap(prev => ({ ...prev, [ubicacion]: currentState }));
+      alert("Error al actualizar el modo de orden.");
+    }
   };
 
   const fetchNoticias = async (searchTerm = '') => {
@@ -326,6 +353,21 @@ const Admin = () => {
     } finally { setLoading(false); }
   };
 
+  const renderHeaderPublicidad = (ubicacion, descripcion) => {
+    const isRandom = adConfigMap[ubicacion] || false;
+    return (
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{descripcion}</p>
+        <button 
+          onClick={() => toggleRandom(ubicacion)}
+          className={`px-4 py-2 font-black text-[10px] tracking-widest uppercase rounded-lg transition-all shadow-sm cursor-pointer border ${isRandom ? 'bg-[#1860FA] text-white border-[#1860FA]' : 'bg-white text-slate-500 border-slate-300 hover:bg-slate-100'}`}
+        >
+          {isRandom ? '⚡ ORDEN: ALEATORIO' : '📌 ORDEN: FIJO'}
+        </button>
+      </div>
+    );
+  };
+
   const renderSlotsContainer = (ubicacion, cantidadSlots, tieneBanner = false) => {
     const slotsMap = [];
     
@@ -426,7 +468,6 @@ const Admin = () => {
         
         {activeTab === 'noticia' && (
           <div className="animate-fade-in">
-            {/* TÍTULO CENTRADO PARA PUBLICACIONES */}
             <div className="relative flex justify-center items-center border-b border-slate-100 pb-6 mb-8">
               <h2 className="text-3xl font-black inline-block tracking-tighter text-slate-800 border-b-[4px] border-[#1860FA] pb-2 text-center">
                 GESTIÓN DE PUBLICACIONES
@@ -698,36 +739,36 @@ const Admin = () => {
             <div className="pt-4">
               {activeAdTab === 'home' && (
                 <div className="space-y-5">
-                  <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50 p-3 rounded-lg border border-slate-200 inline-block">Distribución: 4 Ranuras Estándar + 1 Banner Horizontal Inferior</p>
+                  {renderHeaderPublicidad('home', 'Distribución: 4 Ranuras Estándar + 1 Banner Horizontal Inferior')}
                   {renderSlotsContainer('home', 4, true)}
                 </div>
               )}
 
               {activeAdTab === 'noticias' && (
                 <div className="space-y-5">
-                  <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50 p-3 rounded-lg border border-slate-200 inline-block">Distribución: 4 Ranuras Estándar + 1 Banner Horizontal Inferior</p>
+                  {renderHeaderPublicidad('noticias', 'Distribución: 4 Ranuras Estándar + 1 Banner Horizontal Inferior')}
                   {renderSlotsContainer('noticias', 4, true)}
                 </div>
               )}
 
               {activeAdTab === 'memes' && (
                 <div className="space-y-5">
-                  <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50 p-3 rounded-lg border border-slate-200 inline-block">Distribución: 4 Ranuras Estándar + 1 Banner Horizontal Inferior</p>
+                  {renderHeaderPublicidad('memes', 'Distribución: 4 Ranuras Estándar + 1 Banner Horizontal Inferior')}
                   {renderSlotsContainer('memes', 4, true)}
                 </div>
               )}
 
               {activeAdTab === 'parana' && (
                 <div className="space-y-5">
-                  <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50 p-3 rounded-lg border border-slate-200 inline-block">Distribución: 4 Ranuras Estándar + 1 Banner Horizontal Inferior</p>
+                  {renderHeaderPublicidad('parana', 'Distribución: 4 Ranuras Estándar + 1 Banner Horizontal Inferior')}
                   {renderSlotsContainer('parana', 4, true)}
                 </div>
               )}
 
               {activeAdTab === 'publicaciones' && (
                 <div className="space-y-5">
-                  <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50 p-3 rounded-lg border border-slate-200 inline-block">Distribución: 6 Ranuras Estándar + 1 Banner Horizontal Inferior</p>
-                  {renderSlotsContainer('noticia_detalle', 6, true)}
+                  {renderHeaderPublicidad('noticia_detalle', 'Distribución: 5 Ranuras Estándar + 1 Banner Horizontal Inferior')}
+                  {renderSlotsContainer('noticia_detalle', 5, true)}
                 </div>
               )}
             </div>

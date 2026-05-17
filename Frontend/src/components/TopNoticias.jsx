@@ -3,6 +3,15 @@ import { supabase } from "../lib/supabaseClient";
 import NoticiaCard from "./NoticiaCard";
 import WidgetClima from "./WidgetClima";
 
+const shuffleArray = (array) => {
+  let shuffled = [...array];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+};
+
 const TopNoticias = ({ categoria = null, showTag = true }) => {
   const [items, setItems] = useState([]);
   const [ads, setAds] = useState({}); 
@@ -14,7 +23,7 @@ const TopNoticias = ({ categoria = null, showTag = true }) => {
       setLoading(true);
       try {
         let queryNoticias = supabase.from('articles').select('*');
-        const adUbicacion = categoria ? categoria.toLowerCase() : 'top';
+        const adUbicacion = categoria ? categoria.toLowerCase() : 'home';
 
         if (categoria) {
           queryNoticias = queryNoticias.eq('categoria', categoria.toUpperCase())
@@ -27,21 +36,35 @@ const TopNoticias = ({ categoria = null, showTag = true }) => {
             .limit(9);
         }
         
-        const [resNoticias, resAds] = await Promise.all([
+        const [resNoticias, resAds, resConfig] = await Promise.all([
           queryNoticias,
           supabase.from('ads')
             .select('*')
             .eq('activo', true)
             .eq('ubicacion', adUbicacion)
-            .eq('es_banner', false) 
+            .eq('es_banner', false),
+          supabase.from('ad_config')
+            .select('aleatorio')
+            .eq('ubicacion', adUbicacion)
+            .maybeSingle()
         ]);
 
         if (resNoticias.error) throw resNoticias.error;
 
+        const isRandom = resConfig.data?.aleatorio || false;
         const adsMap = {};
+        
         if (resAds.data) {
-          resAds.data.forEach(ad => {
-            adsMap[Number(ad.slot_index)] = ad;
+          let regularAds = resAds.data;
+          const occupiedSlots = regularAds.map(ad => Number(ad.slot_index));
+          
+          if (isRandom) {
+            regularAds = shuffleArray(regularAds);
+          }
+
+          regularAds.forEach((ad, i) => {
+            const targetSlot = isRandom ? occupiedSlots[i] : Number(ad.slot_index);
+            adsMap[targetSlot] = ad;
           });
         }
 

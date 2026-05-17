@@ -7,6 +7,15 @@ import NoticiaCard from '../components/NoticiaCard';
 const fallbackImg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='450' viewBox='0 0 800 450'%3E%3Crect width='800' height='450' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='24px' font-weight='bold' fill='%2394a3b8'%3EIMAGEN NO DISPONIBLE%3C/text%3E%3C/svg%3E";
 const fallbackImgSmall = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Crect width='150' height='150' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14px' font-weight='bold' fill='%2394a3b8'%3ESIN FOTO%3C/text%3E%3C/svg%3E";
 
+const shuffleArray = (array) => {
+  let shuffled = [...array];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+};
+
 const NoticiaDetalle = () => {
   const { seccion, slug } = useParams();
   
@@ -31,9 +40,10 @@ const NoticiaDetalle = () => {
       
       const pArticulo = supabase.from('articles').select('*').eq('slug', slug).maybeSingle();
       const pAds = supabase.from('ads').select('*').eq('activo', true).eq('ubicacion', 'noticia_detalle');
+      const pConfig = supabase.from('ad_config').select('aleatorio').eq('ubicacion', 'noticia_detalle').maybeSingle();
       const pActualidad = supabase.from('articles').select('*').neq('slug', slug).order('id', { ascending: false }).limit(12);
 
-      const [resArticulo, resAds, resActualidad] = await Promise.all([pArticulo, pAds, pActualidad]);
+      const [resArticulo, resAds, resConfig, resActualidad] = await Promise.all([pArticulo, pAds, pConfig, pActualidad]);
 
       let articulo = resArticulo.data;
 
@@ -45,20 +55,32 @@ const NoticiaDetalle = () => {
       if (articulo) setNoticia(articulo);
       else console.error("No se encontró la noticia");
 
-      // Mapeo estructurado de publicidades (Slots y Banner)
       if (resAds.data) {
+        const isRandom = resConfig.data?.aleatorio || false;
         const adsMap = {};
         let banner = null;
+        let regularAds = [];
+
         resAds.data.forEach(ad => {
-          if (ad.es_banner) {
-            banner = ad;
-          } else {
-            adsMap[Number(ad.slot_index)] = ad;
-          }
+          if (ad.es_banner) banner = ad;
+          else regularAds.push(ad);
         });
+
+        const occupiedSlots = regularAds.map(ad => Number(ad.slot_index));
+        
+        if (isRandom) {
+          regularAds = shuffleArray(regularAds);
+        }
+
+        regularAds.forEach((ad, i) => {
+          const targetSlot = isRandom ? occupiedSlots[i] : Number(ad.slot_index);
+          adsMap[targetSlot] = ad;
+        });
+
         setAds(adsMap);
         setBannerAd(banner);
       }
+      
       setBrokenAds({});
       setBrokenBanner(false);
 
@@ -431,10 +453,10 @@ const NoticiaDetalle = () => {
             
           </div>
 
-          {/* SEGUNDA TANDA DE PUBLICIDADES INDEPENDIENTES (Slots 3 al 5) */}
+          {/* SEGUNDA TANDA DE PUBLICIDADES INDEPENDIENTES (Slots 3 y 4) */}
           <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-slate-200 lg:pl-8 pt-8 lg:pt-0">
             <div className="sticky top-32 flex flex-col space-y-6">
-              {renderSidebarAds(3, 5)}
+              {renderSidebarAds(3, 4)}
             </div>
           </aside>
         </div>
