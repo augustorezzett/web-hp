@@ -4,6 +4,7 @@ import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 import { supabase } from '../lib/supabaseClient'; 
 import AdminPrincipales from '../components/AdminPrincipales';
+import { mostrarAlerta, mostrarConfirmacion } from '../utils/alertas';
 
 const generarSlug = (texto) => {
   return texto.toString().toLowerCase()
@@ -40,7 +41,10 @@ const Admin = () => {
   const [adsList, setAdsList] = useState([]);
   const [adConfigMap, setAdConfigMap] = useState({});
   const [selectedSlot, setSelectedSlot] = useState(null); 
+  
+  const [adMethod, setAdMethod] = useState('file');
   const [adFile, setAdFile] = useState(null);
+  const [adImageUrl, setAdImageUrl] = useState('');
   const [adTargetUrl, setAdTargetUrl] = useState(''); 
 
   useEffect(() => {
@@ -77,7 +81,7 @@ const Admin = () => {
     } catch (err) {
       console.error("Error al actualizar configuración:", err.message);
       setAdConfigMap(prev => ({ ...prev, [ubicacion]: currentState }));
-      alert("Error al actualizar el modo de orden.");
+      mostrarAlerta('Error', 'No se pudo actualizar el modo de orden.', 'error');
     }
   };
 
@@ -132,7 +136,7 @@ const Admin = () => {
   };
 
   const eliminarBloque = (id) => {
-    if (bloques.length === 1) return alert("Debe quedar al menos un bloque.");
+    if (bloques.length === 1) return mostrarAlerta('Acción denegada', 'Debe quedar al menos un bloque de contenido.', 'warning');
     setBloques(bloques.filter(b => b.id !== id));
   };
 
@@ -160,7 +164,7 @@ const Admin = () => {
     setLoading(true);
     const { data, error } = await supabase.from('articles').select('*').eq('id', id).single();
     if (error) {
-      alert("Error al cargar la noticia");
+      mostrarAlerta('Error', 'No se pudo cargar la noticia para edición.', 'error');
       setLoading(false);
       return;
     }
@@ -189,7 +193,9 @@ const Admin = () => {
   };
 
   const borrarNoticia = async (id) => {
-    if (!confirm("¿Eliminar definitivamente esta noticia? Esto la quitará de la portada si estuviera ahí.")) return;
+    const { isConfirmed } = await mostrarConfirmacion('¿Eliminar Noticia?', 'Esta acción la quitará de forma definitiva, incluyendo la portada si estuviera ahí.', 'ELIMINAR', true);
+    if (!isConfirmed) return;
+    
     setLoading(true);
     await supabase.from('articles').delete().eq('id', id);
     fetchNoticias(busquedaGestion); 
@@ -208,9 +214,9 @@ const Admin = () => {
 
   const handleSubmitNoticia = async (e) => {
     e.preventDefault();
-    if (!noticia.categoria) return alert("Elegí una sección");
-    if (portadaMethod === 'file' && !noticiaFile && !modoEdicionId) return alert("Seleccioná portada");
-    if (portadaMethod === 'url' && !portadaUrl.trim()) return alert("Ingresá URL de portada");
+    if (!noticia.categoria) return mostrarAlerta('Faltan datos', 'Elegí una sección para la noticia.', 'warning');
+    if (portadaMethod === 'file' && !noticiaFile && !modoEdicionId) return mostrarAlerta('Faltan datos', 'Seleccioná una imagen de portada.', 'warning');
+    if (portadaMethod === 'url' && !portadaUrl.trim()) return mostrarAlerta('Faltan datos', 'Ingresá la URL de la portada.', 'warning');
     
     setLoading(true);
     try {
@@ -265,35 +271,40 @@ const Admin = () => {
       if (modoEdicionId) {
         const { error } = await supabase.from('articles').update(payload).eq('id', modoEdicionId);
         if (error) throw error;
-        alert("¡Noticia actualizada!");
+        mostrarAlerta('¡Actualizada!', 'La noticia se actualizó correctamente.', 'success');
       } else {
         payload.orden_categoria = 0;
         payload.orden_home = 0;
         const { error } = await supabase.from('articles').insert([payload]);
         if (error) throw error;
-        alert("¡Noticia publicada!");
+        mostrarAlerta('¡Publicada!', 'La noticia ya está en Humor Paranaense.', 'success');
       }
 
       resetEditor();
       if (modoEdicionId) setNoticiaSubTab('gestionar');
     } catch (error) {
       console.error(error);
-      alert("Error en la operación.");
+      mostrarAlerta('Error', 'Ocurrió un problema en la operación.', 'error');
     } finally { setLoading(false); }
   };
 
   const handleAdUpload = async (e) => {
     e.preventDefault();
-    if (!adFile) return alert("Seleccioná un archivo de imagen");
-    if (!selectedSlot) return alert("Ningún slot seleccionado");
+    if (adMethod === 'file' && !adFile) return mostrarAlerta('Faltan datos', 'Seleccioná un archivo de imagen.', 'warning');
+    if (adMethod === 'url' && !adImageUrl.trim()) return mostrarAlerta('Faltan datos', 'Ingresá la URL de la imagen.', 'warning');
+    if (!selectedSlot) return mostrarAlerta('Faltan datos', 'Ningún slot seleccionado.', 'warning');
 
     setLoading(true);
     try {
-      const filePath = `media/${Math.random()}.${adFile.name.split('.').pop()}`;
-      const { error: storageError } = await supabase.storage.from('sponsors').upload(filePath, adFile);
-      if (storageError) throw storageError;
+      let finalImageUrl = adImageUrl;
 
-      const publicUrl = supabase.storage.from('sponsors').getPublicUrl(filePath).data.publicUrl;
+      if (adMethod === 'file' && adFile) {
+        const filePath = `media/${Math.random()}.${adFile.name.split('.').pop()}`;
+        const { error: storageError } = await supabase.storage.from('sponsors').upload(filePath, adFile);
+        if (storageError) throw storageError;
+
+        finalImageUrl = supabase.storage.from('sponsors').getPublicUrl(filePath).data.publicUrl;
+      }
 
       const { data: existingAd } = await supabase
         .from('ads')
@@ -304,7 +315,7 @@ const Admin = () => {
         .maybeSingle();
 
       const adPayload = {
-        imagen_url: publicUrl,
+        imagen_url: finalImageUrl,
         link_url: adTargetUrl.trim() || '#',
         activo: true,
         ubicacion: selectedSlot.ubicacion,
@@ -313,43 +324,55 @@ const Admin = () => {
       };
 
       if (existingAd) {
-        await supabase.from('ads').update(adPayload).eq('id', existingAd.id);
+        const { error: updateError } = await supabase.from('ads').update(adPayload).eq('id', existingAd.id);
+        if (updateError) throw updateError;
       } else {
-        await supabase.from('ads').insert([adPayload]);
+        const { error: insertError } = await supabase.from('ads').insert([adPayload]);
+        if (insertError) throw insertError;
       }
 
-      alert("Publicidad guardada exitosamente en el nuevo almacenamiento.");
+      mostrarAlerta('¡Anuncio Guardado!', 'La publicidad se subió con éxito.', 'success');
       setAdFile(null);
+      setAdImageUrl('');
       setAdTargetUrl('');
       setSelectedSlot(null);
       fetchAds();
     } catch (err) {
-      console.error(err);
-      alert("Error al subir publicidad");
+      console.error("Error al guardar anuncio:", err);
+      mostrarAlerta('Error', 'No se pudo guardar la publicidad.', 'error');
     } finally { setLoading(false); }
   };
 
   const deleteAd = async (id, url) => {
-    if (!confirm("¿Eliminar anuncio de este slot?")) return;
+    const { isConfirmed } = await mostrarConfirmacion('¿Quitar Anuncio?', 'El espacio quedará disponible para nueva publicidad.', 'QUITAR', true);
+    if (!isConfirmed) return;
+
     setLoading(true);
     try {
-      const fileName = url.split('/').pop();
-      if (fileName) {
-        let bucketName = 'sponsors';
-        let fullPath = `media/${fileName}`;
-        
-        if (url.includes('/public/publicidades/')) {
-          bucketName = 'publicidades';
-          fullPath = `anuncios/${fileName}`;
+      if (typeof url === 'string' && !url.startsWith('data:image')) {
+        try {
+          const fileName = url.split('/').pop();
+          if (fileName) {
+            let bucketName = 'sponsors';
+            let fullPath = `media/${fileName}`;
+            if (url.includes('/public/publicidades/')) {
+              bucketName = 'publicidades';
+              fullPath = `anuncios/${fileName}`;
+            }
+            await supabase.storage.from(bucketName).remove([fullPath]);
+          }
+        } catch (storageError) {
+          console.warn("Aviso: No se pudo borrar el archivo del Storage.", storageError);
         }
-        
-        await supabase.storage.from(bucketName).remove([fullPath]);
       }
-      await supabase.from('ads').delete().eq('id', id);
+
+      const { error: dbError } = await supabase.from('ads').delete().eq('id', id);
+      if (dbError) throw dbError;
+
       fetchAds();
     } catch (error) {
-      console.error(error);
-      alert("Error al eliminar");
+      console.error("Error completo al eliminar:", error);
+      mostrarAlerta('Error', 'Hubo un problema al quitar el anuncio.', 'error');
     } finally { setLoading(false); }
   };
 
@@ -366,6 +389,14 @@ const Admin = () => {
         </button>
       </div>
     );
+  };
+
+  const openSlotForUpload = (ubicacion, slot_index, es_banner) => {
+    setSelectedSlot({ ubicacion, slot_index, es_banner });
+    setAdMethod('file');
+    setAdFile(null);
+    setAdImageUrl('');
+    setAdTargetUrl('');
   };
 
   const renderSlotsContainer = (ubicacion, cantidadSlots, tieneBanner = false) => {
@@ -408,13 +439,13 @@ const Admin = () => {
 
               {slot.data ? (
                 <div className="space-y-3">
-                  <div className={`w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100 ${slot.es_banner ? 'h-24' : 'aspect-video'}`}>
-                    <img src={slot.data.imagen_url} className="w-full h-full object-cover" alt="Anuncio" />
+                  <div className={`w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100 flex items-center justify-center ${slot.es_banner ? 'h-24' : 'aspect-video'}`}>
+                    <img src={slot.data.imagen_url} className="w-full h-full object-contain p-1" alt="Anuncio" />
                   </div>
                   <p className="text-[11px] font-bold text-slate-500 truncate">Destino: <span className="text-slate-800">{slot.data.link_url}</span></p>
                   <button 
                     type="button"
-                    onClick={() => setSelectedSlot({ ubicacion, slot_index: slot.slot_index, es_banner: slot.es_banner })}
+                    onClick={() => openSlotForUpload(ubicacion, slot.slot_index, slot.es_banner)}
                     className="w-full bg-slate-800 text-white font-bold py-2.5 rounded-xl text-[10px] uppercase hover:bg-slate-700 transition-colors cursor-pointer"
                   >
                     Reemplazar Imagen
@@ -425,7 +456,7 @@ const Admin = () => {
                   <span className="text-xs font-bold text-slate-400 italic mb-4">Vacío / Sin publicidad</span>
                   <button 
                     type="button"
-                    onClick={() => setSelectedSlot({ ubicacion, slot_index: slot.slot_index, es_banner: slot.es_banner })}
+                    onClick={() => openSlotForUpload(ubicacion, slot.slot_index, slot.es_banner)}
                     className="bg-[#1860FA] text-white font-black px-5 py-2.5 rounded-xl text-[10px] uppercase tracking-wider hover:bg-blue-700 transition-colors shadow-sm cursor-pointer"
                   >
                     Cargar Espacio
@@ -435,9 +466,18 @@ const Admin = () => {
 
               {isSelected && (
                 <form onSubmit={handleAdUpload} className="mt-5 pt-5 border-t border-slate-200 space-y-4 animate-fade-in text-left">
+                  <div className="flex gap-2 mb-2">
+                    <button type="button" onClick={() => setAdMethod('file')} className={`text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded cursor-pointer transition-colors ${adMethod === 'file' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 bg-slate-100'}`}>Archivo</button>
+                    <button type="button" onClick={() => setAdMethod('url')} className={`text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded cursor-pointer transition-colors ${adMethod === 'url' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 bg-slate-100'}`}>URL</button>
+                  </div>
+
                   <div>
-                    <label className="text-[9px] font-black uppercase text-slate-500 block mb-1.5">Archivo de Imagen</label>
-                    <input type="file" accept="image/*" required onChange={(e) => setAdFile(e.target.files[0])} className="w-full text-xs text-slate-600 bg-slate-50 rounded-lg border border-slate-200 p-2 cursor-pointer outline-none focus:border-[#1860FA]" />
+                    <label className="text-[9px] font-black uppercase text-slate-500 block mb-1.5">Imagen del Anuncio</label>
+                    {adMethod === 'file' ? (
+                      <input type="file" accept="image/*" required onChange={(e) => setAdFile(e.target.files[0])} className="w-full text-xs text-slate-600 bg-slate-50 rounded-lg border border-slate-200 p-2 cursor-pointer outline-none focus:border-[#1860FA]" />
+                    ) : (
+                      <input type="text" placeholder="Pega el enlace o código SVG acá..." value={adImageUrl} onChange={(e) => setAdImageUrl(e.target.value)} required className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#1860FA] overflow-hidden" />
+                    )}
                   </div>
                   <div>
                     <label className="text-[9px] font-black uppercase text-slate-500 block mb-1.5">Enlace de Redirección (Link)</label>

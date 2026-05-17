@@ -23,7 +23,7 @@ const Home = () => {
       const pBanner = supabase
         .from('ads')
         .select('*')
-        .eq('ubicacion', 'top')
+        .eq('ubicacion', 'home') 
         .eq('es_banner', true)
         .eq('activo', true)
         .maybeSingle();
@@ -64,17 +64,17 @@ const Home = () => {
            <TopNoticias /> 
         </div>
 
-        {/* BANNER HORIZONTAL (Ubicación: TOP) */}
+        {/* BANNER HORIZONTAL (Ubicación: HOME) */}
         <div className="max-w-7xl mx-auto px-6 mt-6 animate-fade-in-up">
-          <div className="w-full h-24 sm:h-28 bg-white rounded-xl border border-slate-200 flex items-center justify-center overflow-hidden hover:shadow-sm transition-shadow duration-300">
-            {bannerTop ? (
-              <a href={bannerTop.link_url} target="_blank" rel="noopener noreferrer" className="w-full h-full block">
-                <img src={bannerTop.imagen_url} alt="Publicidad Top" className="w-full h-full object-cover" />
+          {bannerTop ? (
+            <div className="w-full h-24 sm:h-28 bg-gradient-to-r from-[#1860FA] to-[#D82727] rounded-xl flex items-center justify-center overflow-hidden shadow-inner hover:shadow-md transition-shadow duration-300">
+              <a href={bannerTop.link_url} target="_blank" rel="noopener noreferrer" className="w-full h-full flex items-center justify-center">
+                <img src={bannerTop.imagen_url} alt="Publicidad Home" className="w-full h-full object-contain p-1 drop-shadow-lg" />
               </a>
-            ) : (
-              <span className="text-[10px] font-black text-slate-300 tracking-widest uppercase">Espacio Publicitario</span>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="w-full h-24 sm:h-28 bg-transparent"></div>
+          )}
         </div>
       </section>
 

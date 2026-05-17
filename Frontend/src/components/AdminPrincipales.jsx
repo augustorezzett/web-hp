@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabaseClient';
+import { mostrarAlerta, mostrarConfirmacion } from '../utils/alertas';
 
 const AdminPrincipales = () => {
   const [subTab, setSubTab] = useState('HOME');
@@ -124,22 +125,27 @@ const AdminPrincipales = () => {
 
       await Promise.all(updates);
 
-      alert(`¡Top de ${subTab} guardado con éxito!`);
+      mostrarAlerta('Top Actualizado', `El orden de ${subTab} se guardó con éxito.`, 'success');
       setHasChanges(false);
       await cargarPanel();
     } catch (error) {
       console.error("Error al guardar en BD:", error);
-      alert("Hubo un error al guardar los cambios.");
+      mostrarAlerta('Error', 'Hubo un problema al guardar los cambios.', 'error');
     } finally {
       setSaving(false);
     }
   };
 
-  const handleTabChange = (nextTab) => {
+  const handleTabChange = async (nextTab) => {
     if (nextTab === subTab) return;
     if (hasChanges) {
-      const confirmar = window.confirm("Tenés cambios pendientes de guardar. ¿Estás seguro de que querés cambiar de pestaña y descartarlos?");
-      if (!confirmar) return;
+      const { isConfirmed } = await mostrarConfirmacion(
+        'Cambios sin guardar', 
+        '¿Estás seguro de que querés cambiar de pestaña y descartarlos?', 
+        'DESCARTAR', 
+        true
+      );
+      if (!isConfirmed) return;
     }
     setSubTab(nextTab);
   };

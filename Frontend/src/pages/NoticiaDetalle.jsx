@@ -261,14 +261,13 @@ const NoticiaDetalle = () => {
     for (let i = startIdx; i <= endIdx; i++) slots.push(i);
 
     return slots.map(idx => {
+      // Bloque invisible para el frontend público si no hay anuncio
       if (!ads[idx] || brokenAds[idx]) {
         return (
           <div 
             key={`empty-${idx}`} 
-            className="w-full aspect-square bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 flex items-center justify-center font-black text-[10px] text-slate-400 tracking-widest uppercase p-4 text-center"
-          >
-            {brokenAds[idx] ? `Imagen Rota (Slot ${idx + 1})` : `Ranura ${idx + 1}`}
-          </div>
+            className="w-full aspect-square bg-transparent"
+          ></div>
         );
       }
 
@@ -433,22 +432,20 @@ const NoticiaDetalle = () => {
             
             {/* BANNER PUBLICITARIO HORIZONTAL */}
             <div className="mt-8 w-full">
-              <div className="w-full h-24 sm:h-28 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-center overflow-hidden hover:shadow-sm transition-shadow duration-300">
-                {(!bannerAd || brokenBanner) ? (
-                  <span className="text-[10px] font-black text-slate-400 tracking-widest uppercase">
-                    {brokenBanner ? 'Banner Roto / URL vieja' : 'Banner Horizontal'}
-                  </span>
-                ) : (
-                  <a href={bannerAd.link_url} target="_blank" rel="noopener noreferrer" className="w-full h-full block">
+              {(!bannerAd || brokenBanner) ? (
+                <div className="w-full h-24 sm:h-28 bg-transparent"></div>
+              ) : (
+                <div className="w-full h-24 sm:h-28 bg-gradient-to-r from-[#1860FA] to-[#D82727] rounded-xl flex items-center justify-center overflow-hidden shadow-inner hover:shadow-md transition-shadow duration-300">
+                  <a href={bannerAd.link_url} target="_blank" rel="noopener noreferrer" className="w-full h-full flex items-center justify-center">
                     <img 
                       src={bannerAd.imagen_url} 
                       alt="Publicidad Horizontal" 
-                      className="w-full h-full object-cover" 
+                      className="w-full h-full object-contain p-1 drop-shadow-lg" 
                       onError={() => setBrokenBanner(true)}
                     />
                   </a>
-                )}
-              </div>
+                </div>
+              )}
             </div>
             
           </div>

@@ -98,16 +98,13 @@ const TopNoticias = ({ categoria = null, showTag = true }) => {
   const BloquePublicidad = ({ indicesAds }) => (
     <div className="lg:col-span-2 flex flex-col gap-6">
       {indicesAds.map(idx => {
+        // Bloque invisible para el frontend público si no hay anuncio
         if (!ads[idx] || brokenAds[idx]) {
           return (
             <div 
               key={`empty-${idx}`} 
-              className="w-full h-[280px] shrink-0 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 flex items-center justify-center font-black text-[10px] text-slate-400 tracking-widest uppercase p-4 text-center"
-            >
-              {brokenAds[idx] 
-                ? `Imagen Rota / URL vieja (Slot ${idx + 1})` 
-                : `Ranura ${idx + 1}`}
-            </div>
+              className="w-full h-[280px] shrink-0 bg-transparent"
+            ></div>
           );
         }
 

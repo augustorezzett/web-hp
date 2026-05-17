@@ -64,3 +64,11 @@ h1 {
   -webkit-box-orient: vertical;  
   overflow: hidden;
 }
+
+/* HP Branded Modal Border - Renderizado en una sola capa (Sin parpadeo) */
+.hp-brand-border {
+  border: 2px solid transparent !important;
+  background: 
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(to right, #1860FA, #D82727) border-box !important;
+}
