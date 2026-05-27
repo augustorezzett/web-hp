@@ -21,11 +21,12 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleSearch = (e) => {
+const handleSearch = (e) => {
     e.preventDefault();
     const cleanQuery = searchQuery.trim();
     if (cleanQuery.length >= 4) {
-      navigate(`/noticias?search=${encodeURIComponent(cleanQuery)}`);
+      
+      navigate(`/busqueda?q=${encodeURIComponent(cleanQuery)}`);
       setIsSearching(false);
       setSearchQuery('');
     }

@@ -9,6 +9,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import NoticiasPage from "./pages/Noticias.jsx"; 
 import MemesPage from "./pages/Memes.jsx";
 import ParanaPage from "./pages/Parana.jsx";
+import Busqueda from "./pages/Busqueda.jsx";
 import './App.css';
 
 const SocialButton = ({ href, label, color }) => (
@@ -43,6 +44,7 @@ export default function App() {
               <Route path="/noticias" element={<NoticiasPage />} />
               <Route path="/memes" element={<MemesPage />} />
               <Route path="/parana" element={<ParanaPage />} />
+              <Route path="/busqueda" element={<Busqueda />} />
               <Route path="/:seccion/:slug" element={<NoticiaDetalle />} />
               <Route path="/panel-hparanaense-teo" element={<LoginAdmin />} />
               <Route 
