@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
 
-
 const obtenerTiempoHace = (fechaStr) => {
   if (!fechaStr) return '';
   const ahora = new Date();
@@ -10,13 +9,11 @@ const obtenerTiempoHace = (fechaStr) => {
   const diffMs = ahora - fechaNoticia;
   const diffHrs = Math.floor(diffMs / (1000 * 60 * 60));
 
-  
   if (diffHrs < 5) {
     const diffMin = Math.floor(diffMs / (1000 * 60));
     if (diffMin < 60) return `hace ${diffMin} min`;
     return `hace ${diffHrs} h`;
   }
-  
   
   return fechaNoticia.toLocaleDateString('es-AR', {
     day: 'numeric',
@@ -73,15 +70,25 @@ const UltimasNoticias = () => {
 
   return (
     <>
+      {/* Estilos para la animación del punto En vivo */}
+      <style dangerouslySetInnerHTML={{ __html: `
+        @keyframes pulseColor {
+          0%, 100% { background-color: #D82727; }
+          50% { background-color: #1860FA; }
+        }
+      `}} />
+
       <div className="w-full max-w-7xl mx-auto px-6 pt-10 pb-16 animate-fade-in-up">
         
-        {/* Título unificado */}
-        <div className="w-full flex justify-center mb-8"> 
-          <div className="inline-flex flex-col items-center">
-            <div className="text-2xl font-black text-slate-800 uppercase tracking-[0.1em] leading-none">
-              ÚLTIMAS NOTICIAS
-            </div>
-            <div className="h-[3px] w-full bg-gradient-to-r from-[#1860FA] to-[#D82727] rounded-full mt-2"></div>
+        {/* Título alineado a la izquierda sin subrayado */}
+        <div className="w-full flex items-center mb-8"> 
+          <div className="relative flex mr-4">
+            <span className="h-3 w-3 rounded-full bg-[#D82727] animate-[pulseColor_3s_infinite]"></span>
+            <span className="absolute inline-flex h-full w-full rounded-full bg-[#D82727] opacity-75 animate-ping"></span>
+          </div>
+
+          <div className="text-2xl font-black text-slate-800 uppercase tracking-[0.1em] leading-none">
+            ÚLTIMAS NOTICIAS
           </div>
         </div>
 
@@ -97,7 +104,6 @@ const UltimasNoticias = () => {
               const seccionUrl = noticia.categoria ? noticia.categoria.toLowerCase() : 'noticias';
               const slugUrl = noticia.slug || noticia.id;
               
-              // Lógica para decidir si mostrar el relojito
               const esReciente = (new Date() - new Date(noticia.created_at)) < (5 * 60 * 60 * 1000);
 
               return (
@@ -122,7 +128,6 @@ const UltimasNoticias = () => {
                     
                     <div className="flex justify-end w-full mb-1 md:mb-2">
                       <span className="text-[10px] md:text-xs font-bold text-slate-400 flex items-center gap-1">
-                        {/* El relojito aparece solo si es reciente (< 5h) */}
                         {esReciente && (
                           <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         )}
