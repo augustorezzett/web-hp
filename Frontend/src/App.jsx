@@ -10,6 +10,7 @@ import NoticiasPage from "./pages/Noticias.jsx";
 import MemesPage from "./pages/Memes.jsx";
 import ParanaPage from "./pages/Parana.jsx";
 import Busqueda from "./pages/Busqueda.jsx";
+import UltimasNoticiasPage from "./pages/UltimasNoticias.jsx";
 import './App.css';
 
 const SocialButton = ({ href, label, color }) => (
@@ -41,6 +42,7 @@ export default function App() {
           <main className="grow w-full">
             <Routes>
               <Route path="/" element={<Home />} />
+              <Route path="/ultimas-noticias" element={<UltimasNoticiasPage />} /> 
               <Route path="/noticias" element={<NoticiasPage />} />
               <Route path="/memes" element={<MemesPage />} />
               <Route path="/parana" element={<ParanaPage />} />

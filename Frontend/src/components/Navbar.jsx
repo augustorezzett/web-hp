@@ -21,11 +21,10 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-const handleSearch = (e) => {
+  const handleSearch = (e) => {
     e.preventDefault();
     const cleanQuery = searchQuery.trim();
     if (cleanQuery.length >= 4) {
-      
       navigate(`/busqueda?q=${encodeURIComponent(cleanQuery)}`);
       setIsSearching(false);
       setSearchQuery('');
@@ -65,6 +64,7 @@ const handleSearch = (e) => {
               <div className={`flex items-center w-full ${isScrolled ? 'justify-end' : 'justify-center'}`}>
                 <div className={`flex items-center ${isScrolled ? 'gap-6' : 'gap-10'}`}>
                   {[
+                    { name: 'ÚLTIMAS NOTICIAS', path: '/ultimas-noticias' },
                     { name: 'NOTICIAS', path: '/noticias' },
                     { name: 'MEMES', path: '/memes' },
                     { name: 'PARANÁ', path: '/parana' }
