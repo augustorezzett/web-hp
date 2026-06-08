@@ -43,6 +43,19 @@ const Navbar = () => {
     }
   };
 
+  // Función para ir al Home arriba de todo
+  const handleLogoClick = () => {
+    if (location.pathname === '/') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      navigate('/');
+      // Pequeño delay para asegurar que el ruteo ocurra antes de subir
+      setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }, 50);
+    }
+  };
+
   return (
     <nav className={`bg-white/95 backdrop-blur-md relative sticky top-0 z-50 shadow-sm transition-all duration-500 w-full ${
       isScrolled ? 'h-16' : 'h-20'
@@ -95,16 +108,15 @@ const Navbar = () => {
                 {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
               </button>
 
-              {/* Logo Clickable - Centro en móvil, Izquierda en desktop */}
-              <Link 
-                to="/" 
-                className={`flex items-center justify-center transition-all duration-500 transform absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 md:left-0 md:translate-x-0 ${
+              {/* Logo Clickable - Te lleva al home arriba de todo */}
+              <button 
+                onClick={handleLogoClick}
+                className={`flex items-center justify-center transition-all duration-500 transform absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 md:left-0 md:translate-x-0 cursor-pointer ${
                   isScrolled ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none md:-translate-x-10'
                 }`}
               >
-                {/* Referencia directa a la carpeta public. Tamaño ajustado para lectura óptima. */}
                 <img src="/LOGO HP.PNG" alt="Humor Paranaense" className={`${isScrolled ? 'h-10 md:h-12' : 'h-12'} w-auto`} />
-              </Link>
+              </button>
 
               {/* Links (Escritorio) - Centro */}
               <div className={`hidden md:flex items-center w-full ${isScrolled ? 'justify-end' : 'justify-center'}`}>
@@ -122,7 +134,7 @@ const Navbar = () => {
                     </Link>
                   ))}
                   
-                  <button onClick={() => setIsSearching(true)} className="bg-[#1860FA] rounded-full text-white p-2 hover:bg-blue-700 transition-all shadow-lg active:scale-90">
+                  <button onClick={() => setIsSearching(true)} className="bg-[#1860FA] rounded-full text-white p-2 hover:bg-blue-700 transition-all shadow-lg active:scale-90 cursor-pointer">
                     <Search size={isScrolled ? 18 : 22} strokeWidth={3} />
                   </button>
                 </div>
@@ -140,7 +152,7 @@ const Navbar = () => {
         </div>
       </div>
 
-      {/* Menú Desplegable (Móvil) - Texto alineado a la izquierda */}
+      {/* Menú Desplegable (Móvil) */}
       <div className={`md:hidden absolute top-full left-0 w-full bg-white/95 backdrop-blur-md shadow-xl transition-all duration-300 overflow-hidden border-t border-slate-100 ${
         isMobileMenuOpen ? 'max-h-80 py-4 opacity-100' : 'max-h-0 py-0 opacity-0'
       }`}>

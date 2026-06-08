@@ -26,7 +26,8 @@ const NoticiaDetalle = () => {
   const [brokenBanner, setBrokenBanner] = useState(false);
   
   const [masActualidad, setMasActualidad] = useState([]);
-  const [actualidadPage, setActualidadPage] = useState(0);
+  const [actualidadPage, setActualidadPage] = useState(0); 
+  const [mobileActualidadIndex, setMobileActualidadIndex] = useState(0); 
   const [animatingActualidad, setAnimatingActualidad] = useState(false);
   const [loading, setLoading] = useState(true);
   const [mostrarOpcionesCompartirTop, setMostrarOpcionesCompartirTop] = useState(false);
@@ -108,31 +109,43 @@ const NoticiaDetalle = () => {
     });
   };
 
-  const animatePageChange = (nextPage) => {
+  // --- Lógica de Navegación "Más Actualidad" ---
+  const animatePageChange = (callback) => {
     setAnimatingActualidad(true);
     setTimeout(() => {
-      setActualidadPage(nextPage);
+      callback();
       setAnimatingActualidad(false);
     }, 250);
   };
 
-  const nextActualidad = () => {
+  const nextActualidadDesktop = () => {
     const totalPages = Math.ceil(masActualidad.length / 3);
     if (totalPages <= 1) return;
-    const nextPage = (actualidadPage + 1) % totalPages;
-    animatePageChange(nextPage);
+    animatePageChange(() => {
+      setActualidadPage((prev) => (prev + 1) % totalPages);
+    });
   };
 
-  const prevActualidad = () => {
+  const prevActualidadDesktop = () => {
     const totalPages = Math.ceil(masActualidad.length / 3);
     if (totalPages <= 1) return;
-    const nextPage = (actualidadPage - 1 + totalPages) % totalPages;
-    animatePageChange(nextPage);
+    animatePageChange(() => {
+      setActualidadPage((prev) => (prev - 1 + totalPages) % totalPages);
+    });
   };
 
-  const getVisibleActualidad = () => {
-    const start = actualidadPage * 3;
-    return masActualidad.slice(start, start + 3);
+  const nextActualidadMobile = () => {
+    if (masActualidad.length <= 1) return;
+    animatePageChange(() => {
+      setMobileActualidadIndex((prev) => (prev + 1) % masActualidad.length);
+    });
+  };
+
+  const prevActualidadMobile = () => {
+    if (masActualidad.length <= 1) return;
+    animatePageChange(() => {
+      setMobileActualidadIndex((prev) => (prev - 1 + masActualidad.length) % masActualidad.length);
+    });
   };
 
   const copiarEnlace = async () => {
@@ -159,91 +172,123 @@ const NoticiaDetalle = () => {
       isRawHtml = true;
     }
 
+    // 🔥 FILTRO SANADOR: Destruye los espacios irrompibles que arruinaban el texto al copiar y pegar
+    const sanearHTML = (html) => {
+      if (!html) return '';
+      return html.replace(/&nbsp;|&amp;nbsp;|&#160;|\u00A0/gi, ' ');
+    };
+
     if (isRawHtml) {
       return (
         <div 
-          className="text-lg text-slate-800 leading-loose space-y-6 font-normal mb-8 max-w-full break-words
-                     [&>p]:mb-6 [&>h2]:text-2xl [&>h2]:font-black [&>h2]:mt-10
-                     [&_a]:text-[#1860FA] [&_a]:underline [&_strong]:font-black [&_img]:max-w-full [&_img]:rounded-lg"
-          dangerouslySetInnerHTML={{ __html: noticia.contenido }}
+          className="text-lg text-slate-800 leading-loose space-y-6 font-normal mb-8 max-w-full break-words text-left
+                     [&>p]:mb-6 [&>p]:text-left [&>h2]:text-2xl [&>h2]:font-black [&>h2]:mt-10
+                     [&_a]:text-[#1860FA] [&_a]:underline [&_a]:break-all [&_strong]:font-black [&_img]:max-w-full [&_img]:h-auto [&_img]:rounded-lg [&_iframe]:max-w-full"
+          dangerouslySetInnerHTML={{ __html: sanearHTML(noticia.contenido) }}
         />
       );
     }
 
     return (
-      <div className="text-lg text-slate-800 leading-loose font-normal mb-8 space-y-2 max-w-full break-words">
+      <div className="text-lg text-slate-800 leading-loose font-normal mb-8 space-y-2 max-w-full text-left">
         {bloques.map((b, index) => {
-          switch (b.type) {
-            case 'text':
-              return (
-                <div 
-                  key={index}
-                  className="[&>p]:mb-6 [&>h2]:text-2xl [&>h2]:font-black [&>h2]:mt-10 [&>h3]:text-xl [&>h3]:font-bold [&>h3]:mt-8
-                             [&_a]:text-[#1860FA] [&_a]:underline [&_strong]:font-black max-w-full overflow-hidden"
-                  dangerouslySetInnerHTML={{ __html: b.valor }}
-                />
-              );
-            
-            case 'image':
-              if (!b.url) return null;
-              return (
-                <figure key={index} className="my-10 w-full flex flex-col justify-start">
-                  <img 
-                    src={b.url} 
-                    alt={b.epigrafe || 'Imagen adjunta'} 
-                    className="w-full h-auto object-cover rounded-lg shadow-lg border border-slate-100 bg-slate-50" 
-                    onError={(e) => { e.target.onerror = null; e.target.src = fallbackImg; }}
-                  />
-                  {b.epigrafe && (
-                    <figcaption className="text-[13px] text-slate-500 italic mt-4 text-left font-medium border-l-[1.5px] border-slate-200 pl-3 w-full">
-                      {b.epigrafe}
-                    </figcaption>
-                  )}
-                </figure>
-              );
-            
-            case 'youtube':
-              const ytId = b.url?.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^&?]+)/)?.[1];
-              return ytId ? (
-                <div key={index} className="my-10 relative w-full aspect-video rounded-lg overflow-hidden shadow-lg border border-slate-100 bg-slate-50 max-w-full">
-                  <iframe src={`https://www.youtube.com/embed/${ytId}`} className="absolute top-0 left-0 w-full h-full" allowFullScreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
-                </div>
-              ) : null;
-            
-            case 'instagram':
-              if(!b.url) return null;
-              const igUrl = b.url.split('?')[0].replace(/\/$/, '') + '/embed';
-              return (
-                <div key={index} className="my-10 flex justify-center w-full max-w-full overflow-hidden">
-                  <iframe src={igUrl} className="w-full max-w-md h-[600px] border border-slate-200 rounded-lg shadow-sm bg-white" scrolling="no" allowTransparency="true" allowFullScreen></iframe>
-                </div>
-              );
+          const adIndex = Math.floor(index / 2);
+          const showMobileAd = (index + 1) % 2 === 0 && ads[adIndex] && !brokenAds[adIndex];
 
-            case 'related':
-              if (!b.articleId) return null;
-              return (
-                <div key={index} className="my-8 w-full">
-                  <Link to={`/noticia/${b.articleId}`} className="group flex flex-row items-center bg-slate-50 border border-slate-200 rounded-xl overflow-hidden hover:shadow-md transition-all duration-300 h-28 w-full">
-                    <div className="w-28 h-full shrink-0 border-r border-slate-200 bg-slate-100">
-                      <img 
-                        src={b.articleImage || fallbackImgSmall} 
-                        alt={b.articleTitle} 
-                        className="w-full h-full object-cover" 
-                        onError={(e) => { e.target.onerror = null; e.target.src = fallbackImgSmall; }}
+          return (
+            <React.Fragment key={index}>
+              {(() => {
+                switch (b.type) {
+                  case 'text':
+                    return (
+                      <div 
+                        className="break-words text-left [&>p]:mb-6 [&>p]:text-left [&>h2]:text-2xl [&>h2]:font-black [&>h2]:mt-10 [&>h3]:text-xl [&>h3]:font-bold [&>h3]:mt-8
+                                   [&_a]:text-[#1860FA] [&_a]:underline [&_a]:break-all [&_strong]:font-black max-w-full"
+                        dangerouslySetInnerHTML={{ __html: sanearHTML(b.valor) }}
                       />
-                    </div>
-                    <div className="p-4 grow flex items-center">
-                      <h3 className="text-lg font-black text-slate-800 group-hover:text-[#1860FA] transition-colors leading-tight line-clamp-3">
-                        {b.articleTitle}
-                      </h3>
-                    </div>
-                  </Link>
-                </div>
-              );
+                    );
+                  
+                  case 'image':
+                    if (!b.url) return null;
+                    return (
+                      <figure className="my-10 w-full flex flex-col justify-start">
+                        <img 
+                          src={b.url} 
+                          alt={b.epigrafe || 'Imagen adjunta'} 
+                          className="w-full h-auto object-cover rounded-lg shadow-lg border border-slate-100 bg-slate-50 max-w-full" 
+                          onError={(e) => { e.target.onerror = null; e.target.src = fallbackImg; }}
+                        />
+                        {b.epigrafe && (
+                          <figcaption className="text-[13px] text-slate-500 italic mt-4 text-left font-medium border-l-[1.5px] border-slate-200 pl-3 w-full break-words">
+                            {b.epigrafe}
+                          </figcaption>
+                        )}
+                      </figure>
+                    );
+                  
+                  case 'youtube':
+                    const ytId = b.url?.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^&?]+)/)?.[1];
+                    return ytId ? (
+                      <div className="my-10 relative w-full aspect-video rounded-lg overflow-hidden shadow-lg border border-slate-100 bg-slate-50 max-w-full">
+                        <iframe src={`https://www.youtube.com/embed/${ytId}`} className="absolute top-0 left-0 w-full h-full" allowFullScreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+                      </div>
+                    ) : null;
+                  
+                  case 'instagram':
+                    if(!b.url) return null;
+                    const igUrl = b.url.split('?')[0].replace(/\/$/, '') + '/embed';
+                    return (
+                      <div className="my-10 flex justify-center w-full max-w-full overflow-hidden">
+                        <iframe src={igUrl} className="w-full max-w-md h-[600px] border border-slate-200 rounded-lg shadow-sm bg-white" scrolling="no" allowTransparency="true" allowFullScreen></iframe>
+                      </div>
+                    );
 
-            default:
-              return null;
-          }
+                  case 'related':
+                    if (!b.articleId) return null;
+                    return (
+                      <div className="my-8 w-full">
+                        <Link to={`/noticia/${b.articleId}`} className="group flex flex-row items-center bg-slate-50 border border-slate-200 rounded-xl overflow-hidden hover:shadow-md transition-all duration-300 h-28 w-full">
+                          <div className="w-28 h-full shrink-0 border-r border-slate-200 bg-slate-100">
+                            <img 
+                              src={b.articleImage || fallbackImgSmall} 
+                              alt={b.articleTitle} 
+                              className="w-full h-full object-cover" 
+                              onError={(e) => { e.target.onerror = null; e.target.src = fallbackImgSmall; }}
+                            />
+                          </div>
+                          <div className="p-4 grow flex items-center min-w-0">
+                            <h3 className="text-lg font-black text-slate-800 group-hover:text-[#1860FA] transition-colors leading-tight line-clamp-3 break-words text-left">
+                              {b.articleTitle}
+                            </h3>
+                          </div>
+                        </Link>
+                      </div>
+                    );
+
+                  default:
+                    return null;
+                }
+              })()}
+
+              {showMobileAd && (
+                <div className="block lg:hidden my-10 w-full relative">
+                  <a 
+                    href={ads[adIndex].link_url} 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="block w-full overflow-hidden rounded-2xl shadow-lg hover:shadow-xl transition-all duration-500 hover:-translate-y-1 bg-white border border-slate-100"
+                  >
+                    <img 
+                      src={ads[adIndex].imagen_url} 
+                      alt={`Publicidad Móvil ${adIndex + 1}`} 
+                      className="w-full h-auto object-cover aspect-square" 
+                      onError={() => handleImageError(adIndex)}
+                    />
+                  </a>
+                </div>
+              )}
+            </React.Fragment>
+          );
         })}
       </div>
     );
@@ -304,12 +349,12 @@ const NoticiaDetalle = () => {
             </span>
           </div>
 
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tighter leading-[1.05] mb-6 max-w-4xl text-black">
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tighter leading-[1.05] mb-6 max-w-4xl text-black break-words text-left">
             {noticia.titulo}
           </h1>
 
           {noticia.subtitulo && (
-            <p className="text-xl md:text-2xl text-slate-600 leading-relaxed font-medium mb-6 max-w-4xl">
+            <p className="text-xl md:text-2xl text-slate-600 leading-relaxed font-medium mb-6 max-w-4xl break-words text-left">
               {noticia.subtitulo}
             </p>
           )}
@@ -338,7 +383,7 @@ const NoticiaDetalle = () => {
                 onError={(e) => { e.target.onerror = null; e.target.src = fallbackImg; }}
               />
               {noticia.epigrafe_portada && (
-                <span className="text-[13px] text-slate-500 italic mt-4 text-left font-medium border-l-[1.5px] border-slate-200 pl-3 w-full">
+                <span className="text-[13px] text-slate-500 italic mt-4 text-left font-medium border-l-[1.5px] border-slate-200 pl-3 w-full break-words">
                   {noticia.epigrafe_portada}
                 </span>
               )}
@@ -385,7 +430,7 @@ const NoticiaDetalle = () => {
 
           </div>
 
-          <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-slate-200 lg:pl-8 pt-8 lg:pt-0">
+          <aside className="hidden lg:block lg:col-span-4 border-t lg:border-t-0 lg:border-l border-slate-200 lg:pl-8 pt-8 lg:pt-0">
             <div className="sticky top-32 flex flex-col space-y-6">
               {renderSidebarAds(0, 2)}
             </div>
@@ -437,7 +482,7 @@ const NoticiaDetalle = () => {
             
           </div>
 
-          <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-slate-200 lg:pl-8 pt-8 lg:pt-0">
+          <aside className="hidden lg:block lg:col-span-4 border-t lg:border-t-0 lg:border-l border-slate-200 lg:pl-8 pt-8 lg:pt-0">
             <div className="sticky top-32 flex flex-col space-y-6">
               {renderSidebarAds(3, 4)}
             </div>
@@ -458,34 +503,55 @@ const NoticiaDetalle = () => {
                 <span className="h-3 w-3 rounded-full bg-[#D82727] animate-[pulseColor_3s_infinite]"></span>
                 <span className="absolute inline-flex h-full w-full rounded-full bg-[#D82727] opacity-75 animate-ping"></span>
               </div>
-              <h3 className="text-lg md:text-xl font-bold text-slate-800 tracking-tighter uppercase">
+              <h3 className="text-lg md:text-xl font-bold text-slate-800 tracking-tighter uppercase break-words text-left">
                 Más Actualidad
               </h3>
             </div>
 
-            <div className="relative w-full flex items-center px-12">
+            <div className="relative w-full flex items-center px-10 md:px-12">
+              
               <button 
-                onClick={prevActualidad}
-                className="absolute left-0 z-20 w-9 h-9 rounded-xl border border-slate-200 bg-white/90 shadow-sm flex items-center justify-center text-slate-600 hover:bg-[#1860FA] hover:text-white hover:border-[#1860FA] transition-all duration-200 cursor-pointer"
+                onClick={prevActualidadMobile}
+                className="md:hidden absolute left-0 z-20 w-9 h-9 rounded-xl border border-slate-200 bg-white/90 shadow-sm flex items-center justify-center text-slate-600 hover:bg-[#1860FA] hover:text-white hover:border-[#1860FA] transition-all duration-200 cursor-pointer"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-                </svg>
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
+              </button>
+              
+              <button 
+                onClick={prevActualidadDesktop}
+                className="hidden md:flex absolute left-0 z-20 w-9 h-9 rounded-xl border border-slate-200 bg-white/90 shadow-sm items-center justify-center text-slate-600 hover:bg-[#1860FA] hover:text-white hover:border-[#1860FA] transition-all duration-200 cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
               </button>
 
-              <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full transition-all duration-300 ${animatingActualidad ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}>
-                {getVisibleActualidad().map((art) => (
-                  <NoticiaCard key={art.id} noticia={art} />
-                ))}
+              <div className={`w-full transition-all duration-300 ${animatingActualidad ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}>
+                
+                <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
+                  {masActualidad.slice(actualidadPage * 3, (actualidadPage * 3) + 3).map((art) => (
+                    <NoticiaCard key={art.id} noticia={art} />
+                  ))}
+                </div>
+
+                <div className="block md:hidden w-full flex justify-center px-2">
+                  <NoticiaCard 
+                    key={masActualidad[mobileActualidadIndex]?.id || mobileActualidadIndex} 
+                    noticia={masActualidad[mobileActualidadIndex]} 
+                  />
+                </div>
               </div>
 
               <button 
-                onClick={nextActualidad}
-                className="absolute right-0 z-20 w-9 h-9 rounded-xl border border-slate-200 bg-white/90 shadow-sm flex items-center justify-center text-slate-600 hover:bg-[#1860FA] hover:text-white hover:border-[#1860FA] transition-all duration-200 cursor-pointer"
+                onClick={nextActualidadMobile}
+                className="md:hidden absolute right-0 z-20 w-9 h-9 rounded-xl border border-slate-200 bg-white/90 shadow-sm flex items-center justify-center text-slate-600 hover:bg-[#1860FA] hover:text-white hover:border-[#1860FA] transition-all duration-200 cursor-pointer"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
+              </button>
+              
+              <button 
+                onClick={nextActualidadDesktop}
+                className="hidden md:flex absolute right-0 z-20 w-9 h-9 rounded-xl border border-slate-200 bg-white/90 shadow-sm items-center justify-center text-slate-600 hover:bg-[#1860FA] hover:text-white hover:border-[#1860FA] transition-all duration-200 cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
               </button>
             </div>
           </section>
