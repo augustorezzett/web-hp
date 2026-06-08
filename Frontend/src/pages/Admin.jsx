@@ -10,9 +10,9 @@ const generarSlug = (texto) => {
   return texto.toString().toLowerCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, "") 
     .replace(/\s+/g, '-')          
-    .replace(/[^\w\-]+/g, '')       
+    .replace(/[^\w\-]+/g, '')        
     .replace(/\-\-+/g, '-')         
-    .replace(/^-+|-+$/g, '');       
+    .replace(/^-+|-+$/g, '');        
 };
 
 const Admin = () => {
@@ -130,7 +130,8 @@ const Admin = () => {
     const base = { id: Date.now() + Math.random(), type };
     if (type === 'text') base.valor = '';
     if (type === 'image') { base.method = 'file'; base.file = null; base.url = ''; base.preview = ''; base.epigrafe = ''; }
-    if (type === 'youtube' || type === 'instagram') base.url = '';
+    // 🔥 Ahora soporta youtube, instagram, twitter, facebook y tiktok
+    if (['youtube', 'instagram', 'twitter', 'facebook', 'tiktok'].includes(type)) base.url = '';
     if (type === 'related') { base.busqueda = ''; base.articleId = null; base.articleTitle = ''; base.articleImage = ''; }
     setBloques([...bloques, base]);
   };
@@ -154,10 +155,30 @@ const Admin = () => {
     setBloques(bloques.map(b => b.id === id ? { ...b, ...data } : b));
   };
 
+  // 🔥 Búsqueda a prueba de Tildes y Mayúsculas/Minúsculas
   const buscarNoticiaRelacionada = async (idBloque, query) => {
     if (!query.trim()) return;
-    const { data } = await supabase.from('articles').select('id, titulo, categoria, imagen_url').ilike('titulo', `%${query}%`).limit(5);
-    setResultadosBusqueda({ ...resultadosBusqueda, [idBloque]: data || [] });
+
+    // Normalizamos lo que tipeó el usuario
+    const searchTermNormalized = query.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    
+    // Cambiamos vocales por "_" para que Supabase busque ampliamente y sortee las tildes nativas
+    const queryComodin = query.replace(/[aáAÁäÄeéEÉëËiíIÍïÏoóOÓöÖuúUÚüÜ]/g, '_');
+
+    const { data } = await supabase.from('articles')
+      .select('id, titulo, categoria, imagen_url')
+      .ilike('titulo', `%${queryComodin}%`)
+      .limit(30);
+
+    if (data) {
+      // Filtro exacto en Javascript (donde sí podemos ignorar tildes a la perfección)
+      const filtered = data.filter(item => {
+        const titleNormalized = item.titulo.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        return titleNormalized.includes(searchTermNormalized);
+      }).slice(0, 5); // Nos quedamos solo con los 5 mejores resultados
+
+      setResultadosBusqueda({ ...resultadosBusqueda, [idBloque]: filtered });
+    }
   };
 
   const cargarParaEditar = async (id) => {
@@ -234,7 +255,8 @@ const Admin = () => {
         const base = { type: b.type };
         
         if (b.type === 'text') base.valor = b.valor;
-        if (b.type === 'youtube' || b.type === 'instagram') base.url = b.url;
+        // 🔥 Se añadió twitter a las validaciones de URL
+        if (['youtube', 'instagram', 'twitter', 'facebook', 'tiktok'].includes(b.type)) base.url = b.url;
         if (b.type === 'related') { 
           base.articleId = b.articleId; 
           base.articleTitle = b.articleTitle; 
@@ -635,17 +657,29 @@ const Admin = () => {
                   </div>
                 </div>
 
-                <div className="pt-8 border-t border-slate-100">
-                  <div className="mb-6 flex flex-wrap gap-3 justify-center bg-slate-50 border border-slate-200 p-4 rounded-2xl shadow-sm">
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2 self-center hidden md:block">Añadir bloque:</span>
-                    <button type="button" onClick={() => agregarBloque('text')} className="px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-100 hover:text-[#1860FA] transition-colors shadow-sm cursor-pointer">+ Texto</button>
-                    <button type="button" onClick={() => agregarBloque('image')} className="px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-100 hover:text-[#1860FA] transition-colors shadow-sm cursor-pointer">+ Imagen</button>
-                    <button type="button" onClick={() => agregarBloque('youtube')} className="px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-100 hover:text-[#1860FA] transition-colors shadow-sm cursor-pointer">+ YouTube</button>
-                    <button type="button" onClick={() => agregarBloque('instagram')} className="px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-100 hover:text-[#1860FA] transition-colors shadow-sm cursor-pointer">+ Instagram</button>
-                    <button type="button" onClick={() => agregarBloque('related')} className="px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-100 hover:text-[#1860FA] transition-colors shadow-sm cursor-pointer">+ Relacionado</button>
+                {/* 🔥 MAQUETACIÓN MODIFICADA: La botonera Sticky ahora se ubica a la izquierda (Desktop) */}
+                <div className="pt-8 border-t border-slate-100 flex flex-col lg:flex-row gap-8 relative items-start">
+                  
+                  {/* BARRA LATERAL STICKY (Izquierda en Desktop, Arriba en Celular) */}
+                  <div className="w-full lg:w-56 shrink-0 sticky top-4 lg:top-8 bg-slate-50 border border-slate-200 p-4 lg:p-5 rounded-2xl shadow-sm z-30 order-1 lg:order-1">
+                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center mb-3 hidden lg:block">Añadir bloque:</span>
+                    
+                    {/* Lista de botones */}
+                    <div className="flex flex-row lg:flex-col gap-2 overflow-x-auto pb-2 lg:pb-0 scrollbar-hide">
+                      <button type="button" onClick={() => agregarBloque('text')} className="shrink-0 px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-100 hover:text-[#1860FA] transition-colors shadow-sm cursor-pointer">+ Texto</button>
+                      <button type="button" onClick={() => agregarBloque('image')} className="shrink-0 px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-100 hover:text-[#1860FA] transition-colors shadow-sm cursor-pointer">+ Imagen</button>
+                      <button type="button" onClick={() => agregarBloque('youtube')} className="shrink-0 px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-100 hover:text-[#1860FA] transition-colors shadow-sm cursor-pointer">+ YouTube</button>
+                      <button type="button" onClick={() => agregarBloque('instagram')} className="shrink-0 px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-100 hover:text-[#1860FA] transition-colors shadow-sm cursor-pointer">+ Instagram</button>
+                      {/* 🔥 Bloque de Twitter agregado aquí, justo después de Instagram */}
+                      <button type="button" onClick={() => agregarBloque('twitter')} className="shrink-0 px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-100 hover:text-[#1860FA] transition-colors shadow-sm cursor-pointer">+ Twitter</button>
+                      <button type="button" onClick={() => agregarBloque('facebook')} className="shrink-0 px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-100 hover:text-[#1860FA] transition-colors shadow-sm cursor-pointer">+ Facebook</button>
+                      <button type="button" onClick={() => agregarBloque('tiktok')} className="shrink-0 px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-100 hover:text-[#1860FA] transition-colors shadow-sm cursor-pointer">+ TikTok</button>
+                      <button type="button" onClick={() => agregarBloque('related')} className="shrink-0 px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-100 hover:text-[#1860FA] transition-colors shadow-sm cursor-pointer">+ Relacionado</button>
+                    </div>
                   </div>
 
-                  <div className="space-y-6">
+                  {/* ZONA PRINCIPAL DE EDICIÓN DE BLOQUES */}
+                  <div className="flex-1 w-full space-y-6 min-w-0 order-2 lg:order-2">
                     {bloques.map((b, index) => (
                       <div key={b.id} className="bg-white border border-slate-200 rounded-2xl p-6 relative shadow-sm hover:shadow-md transition-shadow">
                         <div className="flex justify-between items-center mb-5 pb-3 border-b border-slate-100">
@@ -683,9 +717,10 @@ const Admin = () => {
                           </div>
                         )}
 
-                        {(b.type === 'youtube' || b.type === 'instagram') && (
+                        {/* 🔥 Redes sociales compartiendo mismo input (incluye Twitter) */}
+                        {['youtube', 'instagram', 'twitter', 'facebook', 'tiktok'].includes(b.type) && (
                           <div>
-                            <input type="url" value={b.url || ''} onChange={(e) => updateBloque(b.id, { url: e.target.value })} placeholder={`Pegar enlace`} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-[#1860FA] transition-colors" />
+                            <input type="url" value={b.url || ''} onChange={(e) => updateBloque(b.id, { url: e.target.value })} placeholder={`Pegar enlace de ${b.type.charAt(0).toUpperCase() + b.type.slice(1)}`} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-[#1860FA] transition-colors" />
                           </div>
                         )}
 
