@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Search, X, Menu } from 'lucide-react';
+import logoHumorc from '../assets/LOGO-HPs.png';
 
 const NAV_LINKS = [
   { name: 'ÚLTIMAS NOTICIAS', path: '/ultimas-noticias' },
@@ -115,7 +116,7 @@ const Navbar = () => {
                   isScrolled ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none md:-translate-x-10'
                 }`}
               >
-                <img src="/LOGO-HP.png" alt="Humor Paranaense" className={`${isScrolled ? 'h-10 md:h-12' : 'h-12'} w-auto`} />
+                <img src={logoHumorc} alt="Humor Paranaense" className={`${isScrolled ? 'h-10 md:h-12' : 'h-12'} w-auto`} />
               </button>
 
               {/* Links (Escritorio) - Centro */}
