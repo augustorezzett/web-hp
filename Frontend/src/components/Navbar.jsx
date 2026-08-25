@@ -115,7 +115,7 @@ const Navbar = () => {
                   isScrolled ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none md:-translate-x-10'
                 }`}
               >
-                <img src="/LOGO-HP.png" alt="Humor Paranaense" className={`${isScrolled ? 'h-10 md:h-12' : 'h-12'} w-auto`} />
+                <img src="/LOGO-HPs.png" alt="Humor Paranaense" className={`${isScrolled ? 'h-10 md:h-12' : 'h-12'} w-auto`} />
               </button>
 
               {/* Links (Escritorio) - Centro */}
