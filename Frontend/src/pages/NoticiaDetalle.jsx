@@ -161,6 +161,23 @@ const NoticiaDetalle = () => {
   const currentTitle = encodeURIComponent(noticia?.titulo || "Humor Paranaense");
   const claseBotonCircular = "flex items-center justify-center w-8 h-8 rounded-full border-[1.5px] border-[#1860FA] text-[#1860FA] hover:bg-[#1860FA] hover:text-white transition-all duration-300 shrink-0 cursor-pointer bg-white";
 
+  const obtenerRutaSeccion = (categoria) => {
+    if (!categoria) return '/noticias';
+
+    const normalizada = categoria
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+
+    if (!normalizada) return '/noticias';
+    if (normalizada.includes('ultima')) return '/ultimas-noticias';
+    if (normalizada.includes('meme')) return '/memes';
+    if (normalizada.includes('parana')) return '/parana';
+    return '/noticias';
+  };
+
   const renderContenido = () => {
     let bloques = [];
     let isRawHtml = false;
@@ -344,9 +361,12 @@ const NoticiaDetalle = () => {
         
         <header className="mb-4 w-full">
           <div className="flex items-center gap-3 mb-6">
-            <span className="bg-[#D82727] text-white text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest shadow-sm">
+            <Link
+              to={obtenerRutaSeccion(noticia.categoria)}
+              className="bg-[#D82727] text-white text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest shadow-sm inline-block hover:bg-[#b71d1d] transition-colors duration-300"
+            >
               {noticia.categoria || "SIN CATEGORÍA"}
-            </span>
+            </Link>
           </div>
 
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tighter leading-[1.05] mb-6 max-w-4xl text-black break-words text-left">

@@ -135,11 +135,11 @@ const UltimasNoticias = () => {
                       </span>
                     </div>
 
-                    <h3 className="text-sm md:text-xl font-black text-slate-800 leading-tight group-hover:text-[#1860FA] transition-colors line-clamp-2 md:line-clamp-2 mb-1.5 md:mb-2 text-left w-full">
+                    <h3 className="text-[13px] sm:text-sm md:text-xl font-black text-slate-800 leading-tight group-hover:text-[#1860FA] transition-colors line-clamp-6 sm:line-clamp-2 md:line-clamp-2 mb-1.5 md:mb-2 text-left w-full">
                       {noticia.titulo}
                     </h3>
 
-                    <p className="text-xs md:text-sm text-slate-500 line-clamp-1 md:line-clamp-2 hidden sm:-webkit-box sm:display-box text-left w-full">
+                    <p className="text-[11px] sm:text-xs md:text-sm text-slate-500 line-clamp-2 sm:line-clamp-1 md:line-clamp-2 hidden sm:-webkit-box sm:display-box text-left w-full">
                       {noticia.subtitulo || "Sin subtítulo"}
                     </p>
                   </div>

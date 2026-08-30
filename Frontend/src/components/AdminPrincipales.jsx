@@ -200,7 +200,7 @@ const AdminPrincipales = () => {
                     {topNum}
                   </span>
                   
-                  <div className="grow overflow-hidden flex flex-col justify-center align-start">
+                  <div className="grow overflow-hidden flex flex-col justify-center align-start min-w-0">
                     {notaActual ? (
                       <>
                         <div className="mb-1">
@@ -208,7 +208,7 @@ const AdminPrincipales = () => {
                             {notaActual.categoria}
                           </span>
                         </div>
-                        <p className="font-bold text-xs text-slate-800 truncate">{notaActual.titulo}</p>
+                        <p className="font-bold text-[11px] sm:text-xs text-slate-800 leading-snug line-clamp-2 md:truncate">{notaActual.titulo}</p>
                       </>
                     ) : (
                       <p className="text-xs font-bold text-slate-300 italic uppercase">Top disponible</p>
@@ -250,8 +250,8 @@ const AdminPrincipales = () => {
                     posAsignada > 0 ? 'bg-slate-50 border-slate-300' : 'bg-white border-slate-100 hover:border-slate-200'
                   }`}
                 >
-                  <div className="grow overflow-hidden">
-                    <div className="flex items-center gap-2 mb-1">
+                  <div className="grow overflow-hidden min-w-0">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
                       <span className="text-[9px] font-black bg-slate-100 px-2 py-0.5 rounded text-slate-500 tracking-widest">
                         {noticia.categoria}
                       </span>
@@ -261,7 +261,7 @@ const AdminPrincipales = () => {
                         </span>
                       )}
                     </div>
-                    <p className="font-bold text-xs text-slate-700 truncate">{noticia.titulo}</p>
+                    <p className="font-bold text-[11px] sm:text-xs text-slate-700 leading-snug line-clamp-2 md:truncate">{noticia.titulo}</p>
                   </div>
 
                   <div className="shrink-0 flex items-center gap-2">

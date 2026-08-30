@@ -1,4 +1,5 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
 import Navbar from "./components/Navbar"; 
 import BigHeader from "./components/BigHeader";
 import Home from "./pages/Home";
@@ -29,9 +30,20 @@ const SocialButton = ({ href, label, color }) => (
   </a>
 );
 
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [pathname]);
+
+  return null;
+};
+
 export default function App() {
   return (
     <Router>
+      <ScrollToTop />
       <div className="min-h-screen bg-[#F8FAFC] flex flex-col text-slate-900 font-sans selection:bg-[#1860FA]/10 selection:text-[#1860FA]">
         
         <BigHeader />
@@ -67,7 +79,7 @@ export default function App() {
                 
                 {/* Encabezado */}
                 <div className="mb-6 pb-2 border-b-2 border-[#1860FA] inline-block px-8 relative">
-                  <h2 className="font-black text-xs tracking-[0.4em] uppercase flex items-center justify-center gap-2">
+                  <h2 className="font-black text-xs tracking-[0.4em] uppercase flex flex-col items-center justify-center gap-1 md:flex-row md:gap-2">
                     <span className="text-[#1860FA]">Seguinos en</span>
                     <span className="text-[#D82727]">Instagram</span>
                   </h2>
@@ -88,9 +100,11 @@ export default function App() {
                 </div>
 
                 {/* Bloque de Copyright ultra compacto */}
-                <div className="mt-5 flex flex-col items-center gap-2 border-t border-slate-50 w-full pt-2.5">
-                  <p className="text-slate-400 text-[10px] uppercase tracking-[0.3em] font-black">
-                    © 2026 <span className="text-slate-600">Humor Paranaense</span> • Todos los derechos reservados.
+                <div className="mt-5 flex flex-col items-center gap-1 border-t border-slate-50 w-full pt-2.5">
+                  <p className="text-slate-400 text-[10px] uppercase tracking-[0.3em] font-black flex flex-col items-center gap-1 md:flex-row md:gap-2">
+                    <span>© 2026 <span className="text-slate-600">Humor Paranaense</span></span>
+                    <span className="hidden md:inline">•</span>
+                    <span className="md:inline">Todos los derechos reservados.</span>
                   </p>
                 </div>
 
