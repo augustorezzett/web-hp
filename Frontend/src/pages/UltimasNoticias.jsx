@@ -15,6 +15,7 @@ const obtenerTiempoHace = (fechaStr) => {
     return `hace ${diffHrs} h`;
   }
   
+  
   return fechaNoticia.toLocaleDateString('es-AR', {
     day: 'numeric',
     month: 'long',

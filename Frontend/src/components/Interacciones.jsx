@@ -118,24 +118,44 @@ const Interacciones = ({ articleId }) => {
   };
 
   const handleLike = async () => {
-    if (yaDioLike) return;
+  const fingerprint = generarFingerprint();
 
+  if (yaDioLike) {
+    // QUITAR LIKE — optimista
+    setLikes(prev => prev - 1);
+    setYaDioLike(false);
+    localStorage.removeItem(`like_${articleId}`);
+
+    const { error } = await supabase
+      .from('article_likes')
+      .delete()
+      .eq('article_id', articleId)
+      .eq('user_fingerprint', fingerprint);
+
+    if (error) {
+      // Revertir si falla
+      setLikes(prev => prev + 1);
+      setYaDioLike(true);
+      localStorage.setItem(`like_${articleId}`, 'true');
+    }
+  } else {
+    // DAR LIKE — optimista
     setLikes(prev => prev + 1);
     setYaDioLike(true);
     localStorage.setItem(`like_${articleId}`, 'true');
 
-    const fingerprint = generarFingerprint();
-    const { error } = await supabase.from('article_likes').insert([{
-      article_id: articleId,
-      user_fingerprint: fingerprint
-    }]);
+    const { error } = await supabase
+      .from('article_likes')
+      .insert([{ article_id: articleId, user_fingerprint: fingerprint }]);
 
     if (error) {
+      // Revertir si falla
       setLikes(prev => prev - 1);
       setYaDioLike(false);
       localStorage.removeItem(`like_${articleId}`);
     }
-  };
+  }
+};
 
   const copiarEnlace = async () => {
     try {
@@ -161,7 +181,7 @@ const Interacciones = ({ articleId }) => {
           <button 
             onClick={handleLike}
             disabled={yaDioLike}
-            className={`group flex flex-col items-center transition-all ${yaDioLike ? 'cursor-default' : 'hover:scale-110 cursor-pointer'}`}
+           className="group flex flex-col items-center transition-all hover:scale-110 cursor-pointer"
           >
             <div className={`w-14 h-14 rounded-full flex items-center justify-center text-xl shadow-md transition-colors ${yaDioLike ? 'bg-red-500 text-white' : 'bg-slate-50 text-slate-400 group-hover:bg-red-50'}`}>
               {yaDioLike ? '❤️' : '🤍'}
@@ -268,7 +288,7 @@ const Interacciones = ({ articleId }) => {
                   {obtenerTiempoHace(c.created_at)}
                 </span>
               </div>
-              <p className="text-slate-600 text-xs leading-relaxed font-medium text-left w-full break-words">{c.content}</p>
+              <p className="text-slate-600 text-xs leading-relaxed font-medium text-left w-full wrap-break-word">{c.content}</p>
             </div>
           ))
         ) : (

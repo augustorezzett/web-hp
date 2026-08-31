@@ -328,6 +328,7 @@ const Admin = () => {
         finalImageUrl = supabase.storage.from('sponsors').getPublicUrl(filePath).data.publicUrl;
       }
 
+
       const { data: existingAd } = await supabase
         .from('ads')
         .select('id')
@@ -359,6 +360,7 @@ const Admin = () => {
       setAdTargetUrl('');
       setSelectedSlot(null);
       fetchAds();
+      setAdsList(prev => prev.filter(a => !a._temp));
     } catch (err) {
       console.error("Error al guardar anuncio:", err);
       mostrarAlerta('Error', 'No se pudo guardar la publicidad.', 'error');
@@ -421,36 +423,71 @@ const Admin = () => {
     setAdTargetUrl('');
   };
 
-  const renderSlotsContainer = (ubicacion, cantidadSlots, tieneBanner = false) => {
-    const slotsMap = [];
-    
-    for (let i = 0; i < cantidadSlots; i++) {
-      const match = adsList.find(a => a.ubicacion === ubicacion && a.slot_index === i && !a.es_banner);
-      slotsMap.push({ slot_index: i, es_banner: false, data: match });
-    }
+const renderSlotsContainer = (ubicacion, cantidadSlots, tieneBanner = false) => {
+  // Slots existentes en BD para esta ubicación
+  const slotsExistentes = adsList.filter(a => a.ubicacion === ubicacion && !a.es_banner);
+  const bannerExistente = adsList.find(a => a.ubicacion === ubicacion && a.es_banner);
 
-    if (tieneBanner) {
-      const matchBanner = adsList.find(a => a.ubicacion === ubicacion && a.es_banner);
-      slotsMap.push({ slot_index: 0, es_banner: true, data: matchBanner });
-    }
+  // Calcular cuántos slots mostrar: el máximo entre cantidadSlots base y los que ya existen
+  const maxSlotIndex = slotsExistentes.length > 0 
+    ? Math.max(...slotsExistentes.map(a => a.slot_index)) 
+    : -1;
+  const totalSlots = Math.max(cantidadSlots, maxSlotIndex + 1);
 
-    return (
+  const slotsMap = [];
+  for (let i = 0; i < totalSlots; i++) {
+    const match = slotsExistentes.find(a => a.slot_index === i);
+    slotsMap.push({ slot_index: i, es_banner: false, data: match || null });
+  }
+
+  if (tieneBanner) {
+    slotsMap.push({ slot_index: 0, es_banner: true, data: bannerExistente || null });
+  }
+
+  const agregarNuevoSlot = () => {
+    const nuevoIndex = totalSlots; // siguiente slot disponible
+    openSlotForUpload(ubicacion, nuevoIndex, false);
+    // Forzar re-render agregando un slot vacío visual
+    setAdsList(prev => [...prev, { 
+      id: `temp-${nuevoIndex}`, 
+      ubicacion, 
+      slot_index: nuevoIndex, 
+      es_banner: false, 
+      imagen_url: null, 
+      activo: false,
+      _temp: true 
+    }]);
+  };
+
+  return (
+    <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {slotsMap.map((slot, idx) => {
-          const isSelected = selectedSlot?.ubicacion === ubicacion && selectedSlot?.slot_index === slot.slot_index && selectedSlot?.es_banner === slot.es_banner;
-          
+          const isSelected = selectedSlot?.ubicacion === ubicacion 
+            && selectedSlot?.slot_index === slot.slot_index 
+            && selectedSlot?.es_banner === slot.es_banner;
+
+          // Proporciones reales según tipo
+          const previewClass = slot.es_banner 
+            ? 'h-24 md:col-span-3' 
+            : 'aspect-[4/3]'; // proporción real de los slots estándar (280px aprox)
+
           return (
-            <div 
-              key={idx} 
-              className={`p-5 rounded-3xl border transition-all ${slot.es_banner ? 'md:col-span-3 bg-slate-50' : 'bg-white'} ${isSelected ? 'border-[#1860FA] ring-2 ring-[#1860FA]/10' : 'border-slate-200'}`}
+            <div
+              key={idx}
+              className={`p-5 rounded-3xl border transition-all ${
+                slot.es_banner ? 'md:col-span-3 bg-slate-50' : 'bg-white'
+              } ${isSelected ? 'border-[#1860FA] ring-2 ring-[#1860FA]/10' : 'border-slate-200'}`}
             >
               <div className="flex justify-between items-center mb-3">
                 <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">
-                  {slot.es_banner ? 'Banner Horizontal' : `Ranura / Slot ${slot.slot_index + 1}`}
+                  {slot.es_banner 
+                    ? '📐 Banner Horizontal (ancho completo × 96px)' 
+                    : `📦 Ranura ${slot.slot_index + 1} (280px × 280px aprox)`}
                 </span>
-                {slot.data && (
-                  <button 
-                    type="button" 
+                {slot.data && !slot.data._temp && (
+                  <button
+                    type="button"
                     onClick={() => deleteAd(slot.data.id, slot.data.imagen_url)}
                     className="text-[9px] font-black tracking-wider uppercase text-[#D82727] hover:bg-red-50 px-2 py-1 rounded transition-colors cursor-pointer"
                   >
@@ -459,13 +496,22 @@ const Admin = () => {
                 )}
               </div>
 
-              {slot.data ? (
+              {slot.data && !slot.data._temp ? (
                 <div className="space-y-3">
-                  <div className={`w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100 flex items-center justify-center ${slot.es_banner ? 'h-24' : 'aspect-video'}`}>
-                    <img src={slot.data.imagen_url} className="w-full h-full object-contain p-1" alt="Anuncio" />
+                  {/* Preview con proporciones reales */}
+                  <div className={`w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100 flex items-center justify-center ${
+                    slot.es_banner ? 'h-24' : 'aspect-[4/3]'
+                  }`}>
+                    <img 
+                      src={slot.data.imagen_url} 
+                      className="w-full h-full object-cover" 
+                      alt="Anuncio" 
+                    />
                   </div>
-                  <p className="text-[11px] font-bold text-slate-500 truncate">Destino: <span className="text-slate-800">{slot.data.link_url}</span></p>
-                  <button 
+                  <p className="text-[11px] font-bold text-slate-500 truncate">
+                    Destino: <span className="text-slate-800">{slot.data.link_url}</span>
+                  </p>
+                  <button
                     type="button"
                     onClick={() => openSlotForUpload(ubicacion, slot.slot_index, slot.es_banner)}
                     className="w-full bg-slate-800 text-white font-bold py-2.5 rounded-xl text-[10px] uppercase hover:bg-slate-700 transition-colors cursor-pointer"
@@ -476,7 +522,7 @@ const Admin = () => {
               ) : (
                 <div className="flex flex-col items-center justify-center border border-dashed border-slate-300 rounded-xl p-6 bg-slate-50">
                   <span className="text-xs font-bold text-slate-400 italic mb-4">Vacío / Sin publicidad</span>
-                  <button 
+                  <button
                     type="button"
                     onClick={() => openSlotForUpload(ubicacion, slot.slot_index, slot.es_banner)}
                     className="bg-[#1860FA] text-white font-black px-5 py-2.5 rounded-xl text-[10px] uppercase tracking-wider hover:bg-blue-700 transition-colors shadow-sm cursor-pointer"
@@ -488,6 +534,17 @@ const Admin = () => {
 
               {isSelected && (
                 <form onSubmit={handleAdUpload} className="mt-5 pt-5 border-t border-slate-200 space-y-4 animate-fade-in text-left">
+                  {/* Guía de tamaño */}
+                  <div className={`text-[10px] font-black uppercase tracking-widest px-3 py-2 rounded-lg ${
+                    slot.es_banner 
+                      ? 'bg-blue-50 text-[#1860FA]' 
+                      : 'bg-amber-50 text-amber-700'
+                  }`}>
+                    {slot.es_banner 
+                      ? '📐 Tamaño recomendado: 1200 × 96px (horizontal)' 
+                      : '📐 Tamaño recomendado: 600 × 600px o 4:3 (cuadrada/vertical)'}
+                  </div>
+
                   <div className="flex gap-2 mb-2">
                     <button type="button" onClick={() => setAdMethod('file')} className={`text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded cursor-pointer transition-colors ${adMethod === 'file' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 bg-slate-100'}`}>Archivo</button>
                     <button type="button" onClick={() => setAdMethod('url')} className={`text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded cursor-pointer transition-colors ${adMethod === 'url' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 bg-slate-100'}`}>URL</button>
@@ -498,13 +555,15 @@ const Admin = () => {
                     {adMethod === 'file' ? (
                       <input type="file" accept="image/*" required onChange={(e) => setAdFile(e.target.files[0])} className="w-full text-xs text-slate-600 bg-slate-50 rounded-lg border border-slate-200 p-2 cursor-pointer outline-none focus:border-[#1860FA]" />
                     ) : (
-                      <input type="text" placeholder="Pega el enlace o código SVG acá..." value={adImageUrl} onChange={(e) => setAdImageUrl(e.target.value)} required className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#1860FA] overflow-hidden" />
+                      <input type="text" placeholder="Pega el enlace de la imagen..." value={adImageUrl} onChange={(e) => setAdImageUrl(e.target.value)} required className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#1860FA]" />
                     )}
                   </div>
+
                   <div>
-                    <label className="text-[9px] font-black uppercase text-slate-500 block mb-1.5">Enlace de Redirección (Link)</label>
+                    <label className="text-[9px] font-black uppercase text-slate-500 block mb-1.5">Enlace de Redirección</label>
                     <input type="url" placeholder="https://ejemplo.com" value={adTargetUrl} onChange={(e) => setAdTargetUrl(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:border-[#1860FA]" />
                   </div>
+
                   <div className="flex gap-2 pt-2">
                     <button type="submit" className="grow bg-[#D82727] text-white font-black py-2.5 rounded-lg text-[10px] uppercase tracking-widest hover:bg-red-700 transition-colors shadow-sm cursor-pointer">Guardar</button>
                     <button type="button" onClick={() => setSelectedSlot(null)} className="bg-slate-200 text-slate-600 font-black px-4 py-2.5 rounded-lg text-[10px] uppercase tracking-widest hover:bg-slate-300 transition-colors cursor-pointer">Cerrar</button>
@@ -515,8 +574,20 @@ const Admin = () => {
           );
         })}
       </div>
-    );
-  };
+
+      {/* BOTÓN AGREGAR NUEVO SLOT */}
+      {!slotsMap.some(s => s._temp) && (
+        <button
+          type="button"
+          onClick={agregarNuevoSlot}
+          className="w-full py-4 rounded-2xl border-2 border-dashed border-slate-300 text-slate-400 font-black text-[10px] uppercase tracking-widest hover:border-[#1860FA] hover:text-[#1860FA] hover:bg-blue-50 transition-all cursor-pointer"
+        >
+          + Agregar nuevo slot de publicidad
+        </button>
+      )}
+    </div>
+  );
+};
 
   return (
     <section className="max-w-5xl mx-auto px-6 py-12">
