@@ -5,7 +5,6 @@ export const config = {
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
 
-// Bots que interceptamos
 const BOT_PATTERNS = [
   'whatsapp', 'facebookexternalhit', 'twitterbot', 'telegrambot',
   'linkedinbot', 'googlebot', 'bingbot', 'slurp', 'duckduckbot',
@@ -17,15 +16,14 @@ const esBot = (userAgent = '') => {
   return BOT_PATTERNS.some(p => ua.includes(p));
 };
 
-// Extrae el slug de la URL — solo aplica a rutas de detalle
 const extraerSlug = (pathname) => {
-  // Rutas tipo /:seccion/:slug
   const match = pathname.match(/^\/[^/]+\/([^/]+)\/?$/);
   return match ? match[1] : null;
 };
 
 const obtenerNoticia = async (slug) => {
-  // Primero intentar por slug
+  console.log('Buscando slug:', slug);
+
   const resBySlug = await fetch(
     `${SUPABASE_URL}/rest/v1/articles?slug=eq.${encodeURIComponent(slug)}&select=titulo,subtitulo,imagen_url,categoria,created_at&limit=1`,
     {
@@ -37,9 +35,10 @@ const obtenerNoticia = async (slug) => {
   );
 
   const dataSlug = await resBySlug.json();
+  console.log('Resultado por slug:', JSON.stringify(dataSlug));
+
   if (dataSlug.length > 0) return dataSlug[0];
 
-  // Fallback: intentar por id numérico
   if (!isNaN(slug)) {
     const resById = await fetch(
       `${SUPABASE_URL}/rest/v1/articles?id=eq.${slug}&select=titulo,subtitulo,imagen_url,categoria,created_at&limit=1`,
@@ -51,6 +50,7 @@ const obtenerNoticia = async (slug) => {
       }
     );
     const dataById = await resById.json();
+    console.log('Resultado por id:', JSON.stringify(dataById));
     if (dataById.length > 0) return dataById[0];
   }
 
@@ -79,8 +79,6 @@ const construirHTML = (noticia, url) => {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${titulo}</title>
   <meta name="description" content="${desc}" />
-
-  <!-- Open Graph -->
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Humor Paranaense" />
   <meta property="og:title" content="${titulo}" />
@@ -90,8 +88,6 @@ const construirHTML = (noticia, url) => {
   <meta property="og:image:height" content="630" />
   <meta property="og:url" content="${url}" />
   <meta property="og:locale" content="es_AR" />
-
-  <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${titulo}" />
   <meta name="twitter:description" content="${desc}" />
@@ -108,15 +104,18 @@ export default async function handler(req) {
   const url = new URL(req.url);
   const userAgent = req.headers.get('user-agent') || '';
 
-  // Si no es bot, redirigir al sitio normal
+  // Leer slug directamente del query param que manda vercel.json
+  const slugDirecto = url.searchParams.get('slug');
+  const realPath = url.searchParams.get('path') || url.pathname;
+
   if (!esBot(userAgent)) {
     return new Response(null, {
       status: 302,
-      headers: { Location: url.pathname + url.search }
+      headers: { Location: realPath }
     });
   }
 
-  const slug = extraerSlug(url.pathname);
+  const slug = slugDirecto || extraerSlug(realPath);
   let noticia = null;
 
   if (slug) {
@@ -127,7 +126,8 @@ export default async function handler(req) {
     }
   }
 
-  const html = construirHTML(noticia, req.url);
+  const canonicalUrl = `https://humorparanaense.com.ar${realPath}`;
+  const html = construirHTML(noticia, canonicalUrl);
 
   return new Response(html, {
     status: 200,
