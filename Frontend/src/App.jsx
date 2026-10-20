@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-route
 import { useEffect } from 'react';
 import Navbar from "./components/Navbar"; 
 import BigHeader from "./components/BigHeader";
+import BannerHeader from "./components/BannerHeader";
 import Home from "./pages/Home";
 import NoticiaDetalle from "./pages/NoticiaDetalle";
 import LoginAdmin from './pages/LoginAdmin'; 
@@ -46,6 +47,7 @@ export default function App() {
       <ScrollToTop />
       <div className="min-h-screen bg-[#F8FAFC] flex flex-col text-slate-900 font-sans selection:bg-[#1860FA]/10 selection:text-[#1860FA]">
         
+        <BannerHeader />
         <BigHeader />
         <Navbar />
         

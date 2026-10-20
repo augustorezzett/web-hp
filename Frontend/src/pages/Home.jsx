@@ -2,11 +2,11 @@ import React, { useState, useEffect } from 'react';
 import NoticiaCard from '../components/NoticiaCard.jsx';
 import SkeletonCard from '../components/SkeletonCard.jsx'; 
 import TopNoticias from '../components/TopNoticias.jsx'; 
+import BannerSeccion from '../components/BannerSeccion.jsx';
 import { supabase } from '../lib/supabaseClient';
 
 const Home = () => {
   const [noticias, setNoticias] = useState([]);
-  const [bannerTop, setBannerTop] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -21,20 +21,11 @@ const Home = () => {
         .order('id', { ascending: false }) 
         .limit(12);
 
-      const pBanner = supabase
-        .from('ads')
-        .select('*')
-        .eq('ubicacion', 'home') 
-        .eq('es_banner', true)
-        .eq('activo', true)
-        .maybeSingle();
-
-      const [resNoticias, resBanner] = await Promise.all([pNoticias, pBanner]);
+      const resNoticias = await pNoticias;
 
       if (resNoticias.error) throw resNoticias.error;
       
       setNoticias(resNoticias.data || []); 
-      if (resBanner.data) setBannerTop(resBanner.data);
       
       setError(null); 
     } catch (error) {
@@ -76,19 +67,7 @@ const Home = () => {
           <div className="max-w-7xl mx-auto pt-0"> 
              <TopNoticias /> 
           </div>
-
-          {/* BANNER HORIZONTAL (Ubicación: HOME) */}
-          <div className="max-w-7xl mx-auto px-6 mt-6 animate-fade-in-up">
-            {bannerTop ? (
-              <div className="w-full h-24 sm:h-28 bg-gradient-to-r from-[#1860FA] to-[#D82727] rounded-xl flex items-center justify-center overflow-hidden shadow-inner hover:shadow-md transition-shadow duration-300">
-                <a href={bannerTop.link_url} target="_blank" rel="noopener noreferrer" className="w-full h-full flex items-center justify-center">
-                  <img src={bannerTop.imagen_url} alt="Publicidad Home" className="w-full h-full object-contain p-1 drop-shadow-lg" />
-                </a>
-              </div>
-            ) : (
-              <div className="w-full h-24 sm:h-28 bg-transparent"></div>
-            )}
-          </div>
+          <BannerSeccion ubicacion="home" estiloHome />
         </section>
 
         <section className="w-full max-w-7xl mx-auto px-6 py-10 animate-fade-in-up">

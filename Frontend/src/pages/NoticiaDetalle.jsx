@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient'; 
 import Interacciones from '../components/Interacciones';
 import NoticiaCard from '../components/NoticiaCard';
+import BannerPublicidad from '../components/BannerPublicidad';
 
 const fallbackImg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='450' viewBox='0 0 800 450'%3E%3Crect width='800' height='450' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='24px' font-weight='bold' fill='%2394a3b8'%3EIMAGEN NO DISPONIBLE%3C/text%3E%3C/svg%3E";
 const fallbackImgSmall = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Crect width='150' height='150' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14px' font-weight='bold' fill='%2394a3b8'%3ESIN FOTO%3C/text%3E%3C/svg%3E";
@@ -22,6 +23,7 @@ const NoticiaDetalle = () => {
   const [noticia, setNoticia] = useState(null);
   const [ads, setAds] = useState({}); 
   const [bannerAd, setBannerAd] = useState(null);
+  const bannerPublicacionId = useRef(null);
   const [brokenAds, setBrokenAds] = useState({});
   const [brokenBanner, setBrokenBanner] = useState(false);
   
@@ -59,13 +61,40 @@ const NoticiaDetalle = () => {
       if (resAds.data) {
         const isRandom = resConfig.data?.aleatorio || false;
         const adsMap = {};
-        let banner = null;
+        const bannersPublicacion = [];
         let regularAds = [];
 
         resAds.data.forEach(ad => {
-          if (ad.es_banner) banner = ad;
+          if (ad.es_banner) bannersPublicacion.push(ad);
           else regularAds.push(ad);
         });
+        bannersPublicacion.sort((a, b) => Number(a.slot_index) - Number(b.slot_index));
+
+        let banner = null;
+        if (bannersPublicacion.length > 0) {
+          const claveRotacion = 'banner-publicaciones-siguiente';
+          let indice = 0;
+
+          if (bannerPublicacionId.current) {
+            banner = bannersPublicacion.find(ad => ad.id === bannerPublicacionId.current) || null;
+          } else {
+            try {
+              const indiceGuardado = Number(window.localStorage.getItem(claveRotacion));
+              if (Number.isInteger(indiceGuardado) && indiceGuardado >= 0) {
+                indice = indiceGuardado % bannersPublicacion.length;
+              }
+              window.localStorage.setItem(
+                claveRotacion,
+                String((indice + 1) % bannersPublicacion.length)
+              );
+            } catch (storageError) {
+              console.warn('No se pudo guardar la rotación de banners de publicaciones:', storageError);
+            }
+
+            banner = bannersPublicacion[indice];
+            bannerPublicacionId.current = banner.id;
+          }
+        }
 
         const occupiedSlots = regularAds.map(ad => Number(ad.slot_index));
         
@@ -484,20 +513,11 @@ const NoticiaDetalle = () => {
             <Interacciones articleId={noticia.id} />
             
             <div className="mt-8 w-full">
-              {(!bannerAd || brokenBanner) ? (
-                <div className="w-full h-24 sm:h-28 bg-transparent"></div>
-              ) : (
-                <div className="w-full h-24 sm:h-28 bg-gradient-to-r from-[#1860FA] to-[#D82727] rounded-xl flex items-center justify-center overflow-hidden shadow-inner hover:shadow-md transition-shadow duration-300">
-                  <a href={bannerAd.link_url} target="_blank" rel="noopener noreferrer" className="w-full h-full flex items-center justify-center">
-                    <img 
-                      src={bannerAd.imagen_url} 
-                      alt="Publicidad Horizontal" 
-                      className="w-full h-full object-contain p-1 drop-shadow-lg" 
-                      onError={() => setBrokenBanner(true)}
-                    />
-                  </a>
-                </div>
-              )}
+              <BannerPublicidad
+                anuncio={brokenBanner ? null : bannerAd}
+                alt="Publicidad Horizontal"
+                onError={() => setBrokenBanner(true)}
+              />
             </div>
             
           </div>

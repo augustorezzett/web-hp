@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import TopNoticias from "../components/TopNoticias";
+import BannerSeccion from '../components/BannerSeccion';
 
 const Noticias = () => {
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -36,6 +37,7 @@ const Noticias = () => {
           </div>
         </div>
 
+        <BannerSeccion ubicacion="noticias" />
         <TopNoticias categoria="noticias" showTag={false} />
       </div>
 

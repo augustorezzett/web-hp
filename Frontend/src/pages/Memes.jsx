@@ -1,5 +1,6 @@
 import React from 'react';
 import TopNoticias from "../components/TopNoticias"; 
+import BannerSeccion from '../components/BannerSeccion';
 
 const Memes = () => {
   return (
@@ -15,6 +16,7 @@ const Memes = () => {
         </div>
       </div>
 
+      <BannerSeccion ubicacion="memes" />
       <TopNoticias categoria="memes" showTag={false} />
     </div>
   );
