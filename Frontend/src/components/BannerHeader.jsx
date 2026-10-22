@@ -37,7 +37,6 @@ const BannerHeader = () => {
       const bannersHeader = (data || [])
         .slice(0, 5);
       let banner = null;
-
       if (bannersHeader.length > 0) {
         let bannerHeader;
         if (rotacionHeader.current.inicializada) {
