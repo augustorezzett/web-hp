@@ -227,8 +227,8 @@ const NoticiaDetalle = () => {
     if (isRawHtml) {
       return (
         <div 
-          className="text-lg text-slate-800 leading-loose space-y-6 font-normal mb-8 max-w-full break-words text-left
-                     [&>p]:mb-6 [&>p]:text-left [&>h2]:text-2xl [&>h2]:font-black [&>h2]:mt-10
+          className="text-base text-slate-800 leading-loose space-y-6 font-normal mb-8 max-w-full break-words text-left
+                     [&>p]:mb-6 [&>p]:text-left [&>h2]:text-xl [&>h2]:font-black [&>h2]:mt-10
                      [&_a]:text-[#1860FA] [&_a]:underline [&_a]:break-all [&_strong]:font-black [&_img]:max-w-full [&_img]:h-auto [&_img]:rounded-lg [&_iframe]:max-w-full"
           dangerouslySetInnerHTML={{ __html: sanearHTML(noticia.contenido) }}
         />
@@ -236,7 +236,7 @@ const NoticiaDetalle = () => {
     }
 
     return (
-      <div className="text-lg text-slate-800 leading-loose font-normal mb-8 space-y-2 max-w-full text-left">
+      <div className="text-base text-slate-800 leading-loose font-normal mb-8 space-y-2 max-w-full text-left">
         {bloques.map((b, index) => {
           const adIndex = Math.floor(index / 2);
           const showMobileAd = (index + 1) % 2 === 0 && ads[adIndex] && !brokenAds[adIndex];
@@ -248,7 +248,7 @@ const NoticiaDetalle = () => {
                   case 'text':
                     return (
                       <div 
-                        className="break-words text-left [&>p]:mb-6 [&>p]:text-left [&>h2]:text-2xl [&>h2]:font-black [&>h2]:mt-10 [&>h3]:text-xl [&>h3]:font-bold [&>h3]:mt-8
+                        className="break-words text-left [&>p]:mb-6 [&>p]:text-left [&>h2]:text-xl [&>h2]:font-black [&>h2]:mt-10 [&>h3]:text-lg [&>h3]:font-bold [&>h3]:mt-8
                                    [&_a]:text-[#1860FA] [&_a]:underline [&_a]:break-all [&_strong]:font-black max-w-full"
                         dangerouslySetInnerHTML={{ __html: sanearHTML(b.valor) }}
                       />
@@ -398,12 +398,12 @@ const NoticiaDetalle = () => {
             </Link>
           </div>
 
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tighter leading-[1.05] mb-6 max-w-4xl text-black break-words text-left">
+          <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tighter leading-[1.05] mb-6 max-w-4xl text-black break-words text-left">
             {noticia.titulo}
           </h1>
 
           {noticia.subtitulo && (
-            <p className="text-xl md:text-2xl text-slate-600 leading-relaxed font-medium mb-6 max-w-4xl break-words text-left">
+            <p className="text-lg md:text-xl text-slate-600 leading-relaxed font-medium mb-6 max-w-4xl break-words text-left">
               {noticia.subtitulo}
             </p>
           )}
