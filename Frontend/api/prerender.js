@@ -21,9 +21,15 @@ const extraerSlug = (pathname) => {
   return match ? match[1] : null;
 };
 
-const obtenerNoticia = async (slug) => {
-  console.log('Buscando slug:', slug);
+// #5 — Escape XSS para meta tags
+const escapeHtml = (str = '') =>
+  str
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 
+const obtenerNoticia = async (slug) => {
   const resBySlug = await fetch(
     `${SUPABASE_URL}/rest/v1/articles?slug=eq.${encodeURIComponent(slug)}&select=titulo,subtitulo,imagen_url,categoria,created_at&limit=1`,
     {
@@ -35,8 +41,6 @@ const obtenerNoticia = async (slug) => {
   );
 
   const dataSlug = await resBySlug.json();
-  console.log('Resultado por slug:', JSON.stringify(dataSlug));
-
   if (dataSlug.length > 0) return dataSlug[0];
 
   if (!isNaN(slug)) {
@@ -50,7 +54,6 @@ const obtenerNoticia = async (slug) => {
       }
     );
     const dataById = await resById.json();
-    console.log('Resultado por id:', JSON.stringify(dataById));
     if (dataById.length > 0) return dataById[0];
   }
 
@@ -58,19 +61,24 @@ const obtenerNoticia = async (slug) => {
 };
 
 const construirHTML = (noticia, url) => {
-  const titulo = noticia
+  // #5 — todos los valores escapados antes de insertarlos en el HTML
+  const tituloRaw = noticia
     ? `${noticia.titulo} | Humor Paranaense`
     : 'Humor Paranaense — Noticias y humor de Paraná';
 
-  const descripcion = noticia?.subtitulo
+  const descripcionRaw = noticia?.subtitulo
     || 'Noticias, memes y humor de Paraná, Entre Ríos.';
 
-  const imagen = noticia?.imagen_url
+  const imagenRaw = noticia?.imagen_url
     || 'https://humorparanaense.com.ar/og-default.jpg';
 
-  const desc = descripcion.length > 160
-    ? descripcion.slice(0, 157) + '...'
-    : descripcion;
+  const titulo = escapeHtml(tituloRaw);
+  const imagen = escapeHtml(imagenRaw);
+
+  const descCruda = descripcionRaw.length > 160
+    ? descripcionRaw.slice(0, 157) + '...'
+    : descripcionRaw;
+  const desc = escapeHtml(descCruda);
 
   return `<!DOCTYPE html>
 <html lang="es">
@@ -86,7 +94,7 @@ const construirHTML = (noticia, url) => {
   <meta property="og:image" content="${imagen}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:url" content="${url}" />
+  <meta property="og:url" content="${escapeHtml(url)}" />
   <meta property="og:locale" content="es_AR" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${titulo}" />
@@ -104,9 +112,11 @@ export default async function handler(req) {
   const url = new URL(req.url);
   const userAgent = req.headers.get('user-agent') || '';
 
-  // Leer slug directamente del query param que manda vercel.json
   const slugDirecto = url.searchParams.get('slug');
-  const realPath = url.searchParams.get('path') || url.pathname;
+  const seccion = url.searchParams.get('seccion');
+  const realPath = slugDirecto && seccion
+    ? `/${seccion}/${slugDirecto}`
+    : (url.searchParams.get('path') || url.pathname);
 
   if (!esBot(userAgent)) {
     return new Response(null, {
@@ -122,7 +132,7 @@ export default async function handler(req) {
     try {
       noticia = await obtenerNoticia(slug);
     } catch (e) {
-      console.error('Error obteniendo noticia:', e);
+      // silencioso en producción
     }
   }
 

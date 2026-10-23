@@ -9,7 +9,7 @@
           "value": "(?i).*(whatsapp|facebookexternalhit|twitterbot|telegrambot|linkedinbot|googlebot|bingbot|crawler|spider|bot).*"
         }
       ],
-      "destination": "/api/prerender?path=/:seccion/:slug"
+      "destination": "/api/prerender?seccion=:seccion&slug=:slug"
     },
     {
       "source": "/(.*)",

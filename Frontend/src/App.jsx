@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
+import { HelmetProvider } from 'react-helmet-async'; // #10
 import Navbar from "./components/Navbar"; 
 import BigHeader from "./components/BigHeader";
 import BannerHeader from "./components/BannerHeader";
@@ -13,6 +14,7 @@ import MemesPage from "./pages/Memes.jsx";
 import ParanaPage from "./pages/Parana.jsx";
 import Busqueda from "./pages/Busqueda.jsx";
 import UltimasNoticiasPage from "./pages/UltimasNoticias.jsx";
+import NotFound from "./pages/NotFound.jsx"; // #11
 import './App.css';
 
 const SocialButton = ({ href, label, color }) => (
@@ -33,89 +35,88 @@ const SocialButton = ({ href, label, color }) => (
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
-
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, [pathname]);
-
   return null;
 };
 
 export default function App() {
   return (
-    <Router>
-      <ScrollToTop />
-      <div className="min-h-screen bg-[#F8FAFC] flex flex-col text-slate-900 font-sans selection:bg-[#1860FA]/10 selection:text-[#1860FA]">
-        
-        <BannerHeader />
-        <BigHeader />
-        <Navbar />
-        
-        <div className="w-full max-w-5xl mx-auto bg-white shadow-2xl flex flex-col grow min-h-screen border-x border-slate-100">
+    // #10 — HelmetProvider envuelve toda la app para react-helmet-async
+    <HelmetProvider>
+      <Router>
+        <ScrollToTop />
+        <div className="min-h-screen bg-[#F8FAFC] flex flex-col text-slate-900 font-sans selection:bg-[#1860FA]/10 selection:text-[#1860FA]">
           
-          <main className="grow w-full">
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/ultimas-noticias" element={<UltimasNoticiasPage />} /> 
-              <Route path="/noticias" element={<NoticiasPage />} />
-              <Route path="/memes" element={<MemesPage />} />
-              <Route path="/parana" element={<ParanaPage />} />
-              <Route path="/busqueda" element={<Busqueda />} />
-              <Route path="/:seccion/:slug" element={<NoticiaDetalle />} />
-              <Route path="/panel-hparanaense-teo" element={<LoginAdmin />} />
-              <Route 
-                path="/admin-dashboard" 
-                element={
-                  <ProtectedRoute>
-                    <Admin />
-                  </ProtectedRoute>
-                } 
-              />
-            </Routes>
-          </main>
+          <BannerHeader />
+          <BigHeader />
+          <Navbar />
+          
+          <div className="w-full max-w-5xl mx-auto bg-white shadow-2xl flex flex-col grow min-h-screen border-x border-slate-100">
+            
+            <main className="grow w-full">
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/ultimas-noticias" element={<UltimasNoticiasPage />} /> 
+                <Route path="/noticias" element={<NoticiasPage />} />
+                <Route path="/memes" element={<MemesPage />} />
+                <Route path="/parana" element={<ParanaPage />} />
+                <Route path="/busqueda" element={<Busqueda />} />
+                <Route path="/:seccion/:slug" element={<NoticiaDetalle />} />
+                <Route path="/panel-hparanaense-teo" element={<LoginAdmin />} />
+                <Route 
+                  path="/admin-dashboard" 
+                  element={
+                    <ProtectedRoute>
+                      <Admin />
+                    </ProtectedRoute>
+                  } 
+                />
+                {/* #11 — Ruta catch-all para cualquier URL que no exista */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </main>
 
-          {/* FOOTER AJUSTADO AL MÁXIMO DE COMPACTACIÓN */}
-          <footer className="w-full pt-6 pb-4 bg-white border-t border-slate-100 mt-6">
-            <div className="max-w-6xl mx-auto px-6">
-              <div className="flex flex-col items-center text-center">
-                
-                {/* Encabezado */}
-                <div className="mb-6 pb-2 border-b-2 border-[#1860FA] inline-block px-8 relative">
-                  <h2 className="font-black text-xs tracking-[0.4em] uppercase flex flex-col items-center justify-center gap-1 md:flex-row md:gap-2">
-                    <span className="text-[#1860FA]">Seguinos en</span>
-                    <span className="text-[#D82727]">Instagram</span>
-                  </h2>
+            <footer className="w-full pt-6 pb-4 bg-white border-t border-slate-100 mt-6">
+              <div className="max-w-6xl mx-auto px-6">
+                <div className="flex flex-col items-center text-center">
+                  
+                  <div className="mb-6 pb-2 border-b-2 border-[#1860FA] inline-block px-8 relative">
+                    <h2 className="font-black text-xs tracking-[0.4em] uppercase flex flex-col items-center justify-center gap-1 md:flex-row md:gap-2">
+                      <span className="text-[#1860FA]">Seguinos en</span>
+                      <span className="text-[#D82727]">Instagram</span>
+                    </h2>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+                    <SocialButton 
+                      href="https://www.instagram.com/humorparanaense.hp/" 
+                      label="@humorparanaense.hp" 
+                      color="bg-[#D82727]" 
+                    />
+                    <SocialButton 
+                      href="https://www.instagram.com/codigo_entrerriano/" 
+                      label="@codigo_entrerriano" 
+                      color="bg-[#1860FA]" 
+                    />
+                  </div>
+
+                  <div className="mt-5 flex flex-col items-center gap-1 border-t border-slate-50 w-full pt-2.5">
+                    <p className="text-slate-400 text-[10px] uppercase tracking-[0.3em] font-black flex flex-col items-center gap-1 md:flex-row md:gap-2">
+                      <span>© 2026 <span className="text-slate-600">Humor Paranaense</span></span>
+                      <span className="hidden md:inline">•</span>
+                      <span className="md:inline">Todos los derechos reservados.</span>
+                    </p>
+                  </div>
+
                 </div>
-
-                {/* Botones de Redes */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
-                  <SocialButton 
-                    href="https://www.instagram.com/humorparanaense.hp/" 
-                    label="@humorparanaense.hp" 
-                    color="bg-[#D82727]" 
-                  />
-                  <SocialButton 
-                    href="https://www.instagram.com/codigo_entrerriano/" 
-                    label="@codigo_entrerriano" 
-                    color="bg-[#1860FA]" 
-                  />
-                </div>
-
-                {/* Bloque de Copyright ultra compacto */}
-                <div className="mt-5 flex flex-col items-center gap-1 border-t border-slate-50 w-full pt-2.5">
-                  <p className="text-slate-400 text-[10px] uppercase tracking-[0.3em] font-black flex flex-col items-center gap-1 md:flex-row md:gap-2">
-                    <span>© 2026 <span className="text-slate-600">Humor Paranaense</span></span>
-                    <span className="hidden md:inline">•</span>
-                    <span className="md:inline">Todos los derechos reservados.</span>
-                  </p>
-                </div>
-
               </div>
-            </div>
-          </footer>
+            </footer>
 
+          </div>
         </div>
-      </div>
-    </Router>
+      </Router>
+    </HelmetProvider>
   );
 }

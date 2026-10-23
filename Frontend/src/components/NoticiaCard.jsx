@@ -57,7 +57,6 @@ const NoticiaCard = ({ noticia, size = 'default', showTag = true }) => {
     <Link to={`/${seccionUrl}/${slugUrl}`} className="block h-full">
       <article 
         ref={cardRef}
-        // Se cambió hover: a md:hover: para sombra y movimiento, anulando el efecto en móvil
         className="group bg-white rounded-4xl overflow-hidden shadow-sm md:hover:shadow-2xl md:hover:-translate-y-2 transition-all duration-500 border border-slate-100 cursor-pointer flex flex-col h-full animate-fade-in-up"
       >
         
@@ -65,9 +64,13 @@ const NoticiaCard = ({ noticia, size = 'default', showTag = true }) => {
         <div className={`relative overflow-hidden w-full ${
           isBig ? 'h-75 md:h-112.5' : 'aspect-video'
         }`}>
+          {/* #8 — lazy loading + fetchpriority según tamaño de la card */}
           <img 
             src={noticia.imagen_url || 'https://via.placeholder.com/600x400'} 
             alt={noticia.titulo}
+            loading={isBig ? 'eager' : 'lazy'}
+            decoding="async"
+            fetchpriority={isBig ? 'high' : 'low'}
             className="object-cover w-full h-full transition-transform duration-700 ease-in-out md:group-hover:scale-110"
           />
           
@@ -81,7 +84,6 @@ const NoticiaCard = ({ noticia, size = 'default', showTag = true }) => {
         {/* Contenido Container */}
         <div className={`flex flex-col grow px-4 md:px-6 py-4 ${isBig ? 'lg:p-8' : ''}`}>
           
-          {/* Título */}
           <h3 className={`font-black leading-tight transition-colors duration-300 wrap-break-word text-left mb-2 text-slate-800 md:group-hover:text-[#1860FA] ${
             isBig ? 'text-2xl md:text-4xl' : 'text-lg md:text-xl'
           }`}>
