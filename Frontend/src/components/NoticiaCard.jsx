@@ -62,7 +62,7 @@ const NoticiaCard = ({ noticia, size = 'default', showTag = true }) => {
         
         {/* Imagen Container */}
         <div className={`relative overflow-hidden w-full ${
-          isBig ? 'h-75 md:h-112.5' : 'aspect-video'
+          isBig ? 'h-52 md:h-72' : 'aspect-[4/3]'
         }`}>
           {/* #8 — lazy loading + fetchpriority según tamaño de la card */}
           <img 
@@ -82,10 +82,10 @@ const NoticiaCard = ({ noticia, size = 'default', showTag = true }) => {
         </div>
 
         {/* Contenido Container */}
-        <div className={`flex flex-col grow px-4 md:px-6 py-4 ${isBig ? 'lg:p-8' : ''}`}>
+        <div className={`flex flex-col grow px-4 md:px-5 py-3 ${isBig ? 'lg:p-6' : ''}`}>
           
           <h3 className={`font-black leading-tight transition-colors duration-300 wrap-break-word text-left mb-2 text-slate-800 md:group-hover:text-[#1860FA] ${
-            isBig ? 'text-2xl md:text-4xl' : 'text-lg md:text-xl'
+            isBig ? 'text-xl md:text-2xl' : 'text-base md:text-lg'
           }`}>
             {noticia.titulo}
           </h3>
