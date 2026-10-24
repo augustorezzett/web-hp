@@ -172,6 +172,7 @@ const TopNoticias = ({ categoria = null, showTag = true }) => {
         {items[7] && <div><NoticiaCard noticia={items[7]} showTag={showTag} /></div>}
         {items[8] && <div><NoticiaCard noticia={items[8]} showTag={showTag} /></div>}
 
+        
         {/* RESTO */}
         {items.slice(9).map((noticia) => (
           <div key={noticia.id}>
