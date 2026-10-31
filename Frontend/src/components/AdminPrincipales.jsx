@@ -21,12 +21,13 @@ const AdminPrincipales = () => {
     try {
       const isHome = subTab === 'HOME';
       const orderCol = isHome ? 'orden_home' : 'orden_categoria';
+      const topLimit = 11;
 
       let queryTop = supabase.from('articles')
         .select(`id, titulo, ${orderCol}, categoria, created_at`)
         .gt(orderCol, 0)
         .order(orderCol, { ascending: true })
-        .limit(9);
+        .limit(topLimit);
 
       if (!isHome) {
         queryTop = queryTop.eq('categoria', subTab);
@@ -36,14 +37,14 @@ const AdminPrincipales = () => {
       if (topError) throw topError;
 
       const initialDraft = {};
-      for (let i = 1; i <= 9; i++) {
+      for (let i = 1; i <= topLimit; i++) {
         initialDraft[i] = null;
       }
       
       if (topData) {
         topData.forEach(art => {
           const pos = art[orderCol];
-          if (pos >= 1 && pos <= 9) {
+          if (pos >= 1 && pos <= topLimit) {
             initialDraft[pos] = art;
           }
         });
@@ -71,7 +72,7 @@ const AdminPrincipales = () => {
   };
 
   const getPosicionBorrador = (idNoticia) => {
-    const entry = Object.entries(draftMap).find(([_, art]) => art?.id === idNoticia);
+    const entry = Object.entries(draftMap).find(([, art]) => art?.id === idNoticia);
     return entry ? parseInt(entry[0], 10) : 0;
   };
 
@@ -104,6 +105,7 @@ const AdminPrincipales = () => {
     try {
       const isHome = subTab === 'HOME';
       const orderCol = isHome ? 'orden_home' : 'orden_categoria';
+      const topLimit = 11;
 
       let resetQuery = supabase.from('articles').update({ [orderCol]: 0 }).gt(orderCol, 0);
       if (!isHome) {
@@ -113,7 +115,7 @@ const AdminPrincipales = () => {
       if (resetError) throw resetError;
 
       const updates = [];
-      for (let i = 1; i <= 9; i++) {
+      for (let i = 1; i <= topLimit; i++) {
         const art = draftMap[i];
         if (art) {
           const req = supabase.from('articles')
@@ -150,6 +152,8 @@ const AdminPrincipales = () => {
     setSubTab(nextTab);
   };
 
+  const topLimit = 11;
+
   return (
     <div className="space-y-8">
       
@@ -173,17 +177,17 @@ const AdminPrincipales = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         
-        {/* COLUMNA IZQUIERDA: SLOTS 1 A 9 (BORRADOR) */}
+        {/* COLUMNA IZQUIERDA: SLOTS DEL TOP (BORRADOR) */}
         <div className="space-y-4">
           <div className="border-b border-slate-100 pb-3 flex justify-between items-center">
             <h3 className="font-black text-xs uppercase tracking-widest text-slate-400">
-              Top {subTab} (1 - 9)
+              Top {subTab} (1 - {topLimit})
             </h3>
             {loading && <span className="text-[10px] font-black text-[#1860FA] animate-pulse">CARGANDO...</span>}
           </div>
 
           <div className="space-y-3">
-            {Array.from({ length: 9 }).map((_, index) => {
+            {Array.from({ length: topLimit }).map((_, index) => {
               const topNum = index + 1;
               const notaActual = draftMap[topNum];
 
@@ -282,6 +286,8 @@ const AdminPrincipales = () => {
                       <option value="7">7</option>
                       <option value="8">8</option>
                       <option value="9">9</option>
+                      <option value="10">10</option>
+                      <option value="11">11</option>
                     </select>
                   </div>
                 </div>

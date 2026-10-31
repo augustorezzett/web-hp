@@ -1,6 +1,7 @@
 import React from 'react';
 import TopNoticias from "../components/TopNoticias"; 
 import BannerSeccion from '../components/BannerSeccion';
+import MasActualidad from '../components/MasActualidad';
 
 const Parana = () => {
   return (
@@ -18,6 +19,7 @@ const Parana = () => {
 
       <BannerSeccion ubicacion="parana" />
       <TopNoticias categoria="parana" showTag={false} />
+      <MasActualidad categoria="parana" showTag={false} />
     </div>
   );
 };

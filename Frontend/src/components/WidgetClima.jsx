@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-const WidgetClima = () => {
+const WidgetClima = ({ compact = false }) => {
   const [clima, setClima] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -55,26 +55,78 @@ const WidgetClima = () => {
 
   if (!clima) return null;
 
-  return (
-    <div className="bg-gradient-to-br from-[#1860FA] to-blue-800 rounded-4xl p-4 text-white shadow-sm flex flex-col justify-center items-center h-full animate-fade-in-up">
-      <div className="flex items-center gap-4">
-        <span className="text-5xl">{clima.icono}</span>
-        <span className="text-4xl font-black">{clima.temperatura}°C</span>
-      </div>
-      <div className="text-xs font-bold uppercase tracking-widest mt-2 opacity-90 text-center">
-        {clima.texto} | Paraná, ER
-      </div>
-      
-      <div className="w-full mt-3 pt-2 border-t border-white/20 flex flex-col gap-1.5 text-[10px] font-bold uppercase tracking-widest opacity-80 px-2 text-center">
-        <div>
-          Mín {clima.min}° / Máx {clima.max}°
+  if (compact) {
+    return (
+      <div className="flex h-full flex-col justify-center rounded-3xl bg-gradient-to-br from-[#1860FA] to-blue-800 p-3 text-white shadow-sm animate-fade-in-up">
+        <h3 className="text-sm font-black uppercase tracking-wide text-center">
+          PARANÁ, ENTRE RÍOS
+        </h3>
+        <div className="mt-2 flex min-h-0 items-center justify-center gap-1 px-1">
+          <div className="flex min-w-0 shrink-0 items-start gap-2">
+            <div className="flex min-w-0 flex-col items-center text-center">
+              <span className="text-4xl leading-none">{clima.icono}</span>
+              <span className="mt-1 text-[10px] font-bold uppercase tracking-wide opacity-90">
+                {clima.texto}
+              </span>
+            </div>
+            <div className="flex min-w-0 flex-col items-center text-center">
+              <span className="text-4xl font-black leading-none">{clima.temperatura}°C</span>
+              <span className="mt-1 text-[10px] font-bold uppercase tracking-wide opacity-90">
+                Mín {clima.min}° / Máx {clima.max}°
+              </span>
+            </div>
+          </div>
+          <div className="mx-2 h-16 w-px shrink-0 bg-white/30" aria-hidden="true" />
+          <div className="flex h-16 shrink-0 flex-col justify-center gap-1 text-left text-[10px] font-bold uppercase leading-tight tracking-wide opacity-90">
+            <span>Prob. de lluvia: {clima.probLluvia}%</span>
+            <span>Viento: {clima.viento} km/h</span>
+            <span>Humedad: {clima.humedad}%</span>
+          </div>
         </div>
-        <div className="flex justify-center items-center gap-2">
-          <span>💧 {clima.probLluvia}%</span>
-          <span>|</span>
-          <span>💨 {clima.viento} km/h</span>
-          <span>|</span>
-          <span>Hum. {clima.humedad}%</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-gradient-to-br from-[#1860FA] to-blue-800 rounded-4xl p-4 text-white shadow-sm h-full animate-fade-in-up">
+      <div className="flex lg:hidden flex-col justify-center items-center h-full">
+        <div className="flex items-center gap-4">
+          <span className="text-5xl">{clima.icono}</span>
+          <span className="text-4xl font-black">{clima.temperatura}°C</span>
+        </div>
+        <div className="text-xs font-bold uppercase tracking-widest mt-2 opacity-90 text-center">
+          {clima.texto} | Paraná, ER
+        </div>
+        <div className="w-full mt-3 pt-2 border-t border-white/20 flex flex-col gap-1.5 text-[10px] font-bold uppercase tracking-widest opacity-80 px-2 text-center">
+          <div>Mín {clima.min}° / Máx {clima.max}°</div>
+          <div className="flex justify-center items-center gap-2">
+            <span>💧 {clima.probLluvia}%</span>
+            <span>|</span>
+            <span>💨 {clima.viento} km/h</span>
+            <span>|</span>
+            <span>Hum. {clima.humedad}%</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="hidden lg:flex flex-col items-center h-full">
+        <h3 className="text-3xl md:text-4xl font-black leading-tight text-center">
+          El tiempo en la ciudad de Paraná
+        </h3>
+        <div className="w-full mt-8 flex flex-col items-center">
+          <div className="flex items-center justify-center gap-4">
+            <span className="text-5xl">{clima.icono}</span>
+            <span className="text-4xl font-black">{clima.temperatura}°C</span>
+          </div>
+          <div className="text-xs font-bold uppercase tracking-widest mt-2 opacity-90 text-center">
+            {clima.texto}
+          </div>
+          <div className="w-full mt-3 pt-2 border-t border-white/20 flex flex-col items-start gap-1.5 text-[10px] md:text-xs font-bold uppercase tracking-wide opacity-80 px-2">
+            <div className="self-center text-center mb-2">Mínima: {clima.min}° / Máxima: {clima.max}°</div>
+            <div className="mt-1 text-[9.5px] md:text-[11.5px]">Probabilidad de lluvias: {clima.probLluvia}%</div>
+            <div className="text-[9.5px] md:text-[11.5px]">Viento: {clima.viento} km/h</div>
+            <div className="text-[9.5px] md:text-[11.5px]">Humedad: {clima.humedad}%</div>
+          </div>
         </div>
       </div>
     </div>

@@ -71,18 +71,19 @@ const BannerSeccion = ({ ubicacion, estiloHome = false }) => {
       alt={`Publicidad ${ubicacion}`}
       onError={() => setBannerRoto(true)}
       imageClassName={estiloHome ? 'drop-shadow-lg' : ''}
+      mobileEnlarge={estiloHome}
     />
   ) : null;
 
   if (estiloHome) {
     return (
-      <div className="max-w-7xl mx-auto px-6 mt-6 animate-fade-in-up">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 mt-3 sm:mt-6 animate-fade-in-up">
         {banner ? (
-          <div className="w-full h-24 sm:h-28 bg-gradient-to-r from-[#1860FA] to-[#D82727] rounded-xl flex items-center justify-center overflow-hidden shadow-inner hover:shadow-md transition-shadow duration-300">
+          <div className="w-full h-12 sm:h-28 bg-gradient-to-r from-[#1860FA] to-[#D82727] rounded-xl flex items-center justify-center overflow-hidden shadow-inner hover:shadow-md transition-shadow duration-300">
             {banner}
           </div>
         ) : (
-          <div className="w-full h-24 sm:h-28 bg-transparent"></div>
+          <div className="w-full h-12 sm:h-28 bg-transparent"></div>
         )}
       </div>
     );

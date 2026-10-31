@@ -423,10 +423,30 @@ const Admin = () => {
     setAdTargetUrl('');
   };
 
+  const closeSelectedSlot = () => {
+    if (selectedSlot) {
+      setAdsList(prev => prev.filter(ad => (
+        !(ad._temp
+          && ad.ubicacion === selectedSlot.ubicacion
+          && Number(ad.slot_index) === Number(selectedSlot.slot_index)
+          && ad.es_banner === selectedSlot.es_banner)
+      )));
+    }
+    setSelectedSlot(null);
+  };
+
 const renderSlotsContainer = (ubicacion, cantidadSlots, tieneBanner = false, bannerLabel = `Banner ${ubicacion}`) => {
+  const ubicacionesBannersDinamicos = [
+    'home_actualidad',
+    'noticias_actualidad',
+    'memes_actualidad',
+    'parana_actualidad'
+  ];
+  const bannersDinamicos = ubicacionesBannersDinamicos.includes(ubicacion);
   // Slots existentes en BD para esta ubicación
   const slotsExistentes = adsList.filter(a => a.ubicacion === ubicacion && !a.es_banner);
-  const bannerExistente = adsList.find(a => a.ubicacion === ubicacion && a.es_banner);
+  const bannersExistentes = adsList.filter(a => a.ubicacion === ubicacion && a.es_banner);
+  const bannerExistente = bannersExistentes[0];
 
   // Calcular cuántos slots mostrar: el máximo entre cantidadSlots base y los que ya existen
   const maxSlotIndex = slotsExistentes.length > 0 
@@ -448,7 +468,21 @@ const renderSlotsContainer = (ubicacion, cantidadSlots, tieneBanner = false, ban
       });
     }
   } else {
-    if (['home', 'noticias', 'memes', 'parana', 'noticia_detalle'].includes(ubicacion)) {
+    if (bannersDinamicos) {
+      const maxBannerIndex = bannersExistentes.length > 0
+        ? Math.max(...bannersExistentes.map(a => Number(a.slot_index)))
+        : 0;
+
+      for (let i = 0; i <= maxBannerIndex; i++) {
+        const match = bannersExistentes.find(a => Number(a.slot_index) === i);
+        slotsMap.push({
+          slot_index: i,
+          es_banner: true,
+          data: match || null,
+          label: `${bannerLabel} ${i + 1}`
+        });
+      }
+    } else if (['home', 'noticias', 'memes', 'parana', 'noticia_detalle'].includes(ubicacion)) {
       for (let i = 0; i < 5; i++) {
         const match = adsList.find(a =>
           a.ubicacion === ubicacion && a.es_banner && Number(a.slot_index) === i
@@ -468,11 +502,28 @@ const renderSlotsContainer = (ubicacion, cantidadSlots, tieneBanner = false, ban
     }
   }
 
-  if (tieneBanner && ubicacion !== 'header' && !['home', 'noticias', 'memes', 'parana', 'noticia_detalle'].includes(ubicacion)) {
+  if (tieneBanner && ubicacion !== 'header' && !bannersDinamicos && !['home', 'noticias', 'memes', 'parana', 'noticia_detalle'].includes(ubicacion)) {
     slotsMap.unshift({ slot_index: 0, es_banner: true, data: bannerExistente || null, label: bannerLabel });
   }
 
   const agregarNuevoSlot = () => {
+    if (bannersDinamicos) {
+      const nuevoIndex = bannersExistentes.length > 0
+        ? Math.max(...bannersExistentes.map(a => Number(a.slot_index))) + 1
+        : 1;
+      openSlotForUpload(ubicacion, nuevoIndex, true);
+      setAdsList(prev => [...prev, {
+        id: `temp-${ubicacion}-${nuevoIndex}`,
+        ubicacion,
+        slot_index: nuevoIndex,
+        es_banner: true,
+        imagen_url: null,
+        activo: false,
+        _temp: true
+      }]);
+      return;
+    }
+
     const nuevoIndex = totalSlots; // siguiente slot disponible
     openSlotForUpload(ubicacion, nuevoIndex, false);
     // Forzar re-render agregando un slot vacío visual
@@ -589,7 +640,7 @@ const renderSlotsContainer = (ubicacion, cantidadSlots, tieneBanner = false, ban
 
                   <div className="flex gap-2 pt-2">
                     <button type="submit" className="grow bg-[#D82727] text-white font-black py-2.5 rounded-lg text-[10px] uppercase tracking-widest hover:bg-red-700 transition-colors shadow-sm cursor-pointer">Guardar</button>
-                    <button type="button" onClick={() => setSelectedSlot(null)} className="bg-slate-200 text-slate-600 font-black px-4 py-2.5 rounded-lg text-[10px] uppercase tracking-widest hover:bg-slate-300 transition-colors cursor-pointer">Cerrar</button>
+                    <button type="button" onClick={closeSelectedSlot} className="bg-slate-200 text-slate-600 font-black px-4 py-2.5 rounded-lg text-[10px] uppercase tracking-widest hover:bg-slate-300 transition-colors cursor-pointer">Cerrar</button>
                   </div>
                 </form>
               )}
@@ -600,12 +651,15 @@ const renderSlotsContainer = (ubicacion, cantidadSlots, tieneBanner = false, ban
 
       {/* BOTÓN AGREGAR NUEVO SLOT */}
       {ubicacion !== 'header' && !slotsMap.some(s => s._temp) && (
+        (!bannersDinamicos && ubicacion !== 'home_actualidad') ||
+        (bannersDinamicos && bannersExistentes.length < 5)
+      ) && (
         <button
           type="button"
           onClick={agregarNuevoSlot}
           className="w-full py-4 rounded-2xl border-2 border-dashed border-slate-300 text-slate-400 font-black text-[10px] uppercase tracking-widest hover:border-[#1860FA] hover:text-[#1860FA] hover:bg-blue-50 transition-all cursor-pointer"
         >
-          + Agregar nuevo slot de publicidad
+          {bannersDinamicos ? '+ Agregar otro banner' : '+ Agregar nuevo slot de publicidad'}
         </button>
       )}
     </div>
@@ -919,6 +973,15 @@ const renderSlotsContainer = (ubicacion, cantidadSlots, tieneBanner = false, ban
                 <div className="space-y-5">
                   {renderHeaderPublicidad('home', 'Distribución: 4 Ranuras Estándar + hasta 5 banners de sección')}
                   {renderSlotsContainer('home', 4, true, 'Banner Home')}
+                  <div className="space-y-3 border-t border-slate-200 pt-6">
+                    <h3 className="font-black text-sm uppercase tracking-widest text-slate-700">
+                      Banners de Más Actualidad
+                    </h3>
+                    <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                      Se muestran en orden, después de cada dos filas de tarjetas. Si no cargás banners, la sección queda como está.
+                    </p>
+                    {renderSlotsContainer('home_actualidad', 0, true, 'Banner Más Actualidad')}
+                  </div>
                 </div>
               )}
 
@@ -926,6 +989,11 @@ const renderSlotsContainer = (ubicacion, cantidadSlots, tieneBanner = false, ban
                 <div className="space-y-5">
                   {renderHeaderPublicidad('noticias', 'Distribución: 4 Ranuras Estándar + hasta 5 banners de sección')}
                   {renderSlotsContainer('noticias', 4, true, 'Banner Noticias')}
+                  <div className="space-y-3 border-t border-slate-200 pt-6">
+                    <h3 className="font-black text-sm uppercase tracking-widest text-slate-700">Banners de Más Actualidad</h3>
+                    <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Se muestran en orden, después de cada dos filas. Si no cargás banners, el listado queda como está.</p>
+                    {renderSlotsContainer('noticias_actualidad', 0, true, 'Banner Más Actualidad Noticias')}
+                  </div>
                 </div>
               )}
 
@@ -933,6 +1001,11 @@ const renderSlotsContainer = (ubicacion, cantidadSlots, tieneBanner = false, ban
                 <div className="space-y-5">
                   {renderHeaderPublicidad('memes', 'Distribución: 4 Ranuras Estándar + hasta 5 banners de sección')}
                   {renderSlotsContainer('memes', 4, true, 'Banner Memes')}
+                  <div className="space-y-3 border-t border-slate-200 pt-6">
+                    <h3 className="font-black text-sm uppercase tracking-widest text-slate-700">Banners de Más Actualidad</h3>
+                    <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Se muestran en orden, después de cada dos filas. Si no cargás banners, el listado queda como está.</p>
+                    {renderSlotsContainer('memes_actualidad', 0, true, 'Banner Más Actualidad Memes')}
+                  </div>
                 </div>
               )}
 
@@ -940,6 +1013,11 @@ const renderSlotsContainer = (ubicacion, cantidadSlots, tieneBanner = false, ban
                 <div className="space-y-5">
                   {renderHeaderPublicidad('parana', 'Distribución: 4 Ranuras Estándar + hasta 5 banners de sección')}
                   {renderSlotsContainer('parana', 4, true, 'Banner Paraná')}
+                  <div className="space-y-3 border-t border-slate-200 pt-6">
+                    <h3 className="font-black text-sm uppercase tracking-widest text-slate-700">Banners de Más Actualidad</h3>
+                    <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Se muestran en orden, después de cada dos filas. Si no cargás banners, el listado queda como está.</p>
+                    {renderSlotsContainer('parana_actualidad', 0, true, 'Banner Más Actualidad Paraná')}
+                  </div>
                 </div>
               )}
 

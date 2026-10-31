@@ -53,7 +53,7 @@ export default function App() {
           <BigHeader />
           <Navbar />
           
-          <div className="w-full max-w-5xl mx-auto bg-white shadow-2xl flex flex-col grow min-h-screen border-x border-slate-100">
+          <div className="w-full max-w-[66rem] mx-auto bg-white shadow-2xl flex flex-col grow min-h-screen border-x border-slate-100">
             
             <main className="grow w-full">
               <Routes>

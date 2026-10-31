@@ -1,8 +1,10 @@
 import React from 'react';
 
-const BannerPublicidad = ({ anuncio, alt, onError, imageClassName = '' }) => (
+const BannerPublicidad = ({ anuncio, alt, onError, imageClassName = '', mobileEnlarge = false }) => (
   <div
-    className="mx-auto aspect-[971/91] w-full max-w-[971px] overflow-hidden"
+    className={`mx-auto aspect-[971/91] w-full max-w-[971px] overflow-hidden ${
+      mobileEnlarge ? 'relative left-1/2 w-[108%] max-w-none -translate-x-1/2 sm:left-auto sm:w-full sm:max-w-[971px] sm:translate-x-0' : ''
+    }`}
   >
     {anuncio && (
       <a

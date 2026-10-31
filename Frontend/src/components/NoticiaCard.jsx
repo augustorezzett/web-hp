@@ -1,8 +1,12 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
-const NoticiaCard = ({ noticia, size = 'default', showTag = true }) => {
+const NoticiaCard = ({ noticia, size = 'default', showTag = true, mobileCompact = false }) => {
   const isBig = size === 'big';
+  const isLead = size === 'lead';
+  const isSide = size === 'side';
+  const isCompact = isLead || isSide || size === 'compact';
+  const isPrimary = isBig || isLead;
   const seccionUrl = noticia.categoria ? noticia.categoria.toLowerCase() : 'noticias';
   const slugUrl = noticia.slug || noticia.id; 
 
@@ -62,15 +66,15 @@ const NoticiaCard = ({ noticia, size = 'default', showTag = true }) => {
         
         {/* Imagen Container */}
         <div className={`relative overflow-hidden w-full ${
-          isBig ? 'h-52 md:h-72' : 'aspect-[4/3]'
+          isLead ? 'aspect-[3/2]' : isSide ? (mobileCompact ? 'aspect-[4/3] lg:aspect-video' : 'aspect-video') : isBig ? 'h-52 md:h-72' : 'aspect-[4/3]'
         }`}>
           {/* #8 — lazy loading + fetchpriority según tamaño de la card */}
           <img 
             src={noticia.imagen_url || 'https://via.placeholder.com/600x400'} 
             alt={noticia.titulo}
-            loading={isBig ? 'eager' : 'lazy'}
+            loading={isPrimary ? 'eager' : 'lazy'}
             decoding="async"
-            fetchpriority={isBig ? 'high' : 'low'}
+            fetchpriority={isPrimary ? 'high' : 'low'}
             className="object-cover w-full h-full transition-transform duration-700 ease-in-out md:group-hover:scale-110"
           />
           
@@ -82,27 +86,45 @@ const NoticiaCard = ({ noticia, size = 'default', showTag = true }) => {
         </div>
 
         {/* Contenido Container */}
-        <div className={`flex flex-col grow px-4 md:px-5 py-3 ${isBig ? 'lg:p-6' : ''}`}>
+        <div className={`flex flex-col grow ${
+          isCompact
+            ? `px-3 md:px-4 py-2 ${isLead ? 'pb-4 md:pb-5' : ''}`
+            : 'px-4 md:px-5 py-3'
+        } ${isBig ? 'lg:p-6' : ''}`}>
           
-          <h3 className={`font-black leading-tight transition-colors duration-300 wrap-break-word text-left mb-2 text-slate-800 md:group-hover:text-[#1860FA] ${
-            isBig ? 'text-xl md:text-2xl' : 'text-base md:text-lg'
+          <h3 className={`font-black leading-tight transition-colors duration-300 wrap-break-word text-left text-slate-800 md:group-hover:text-[#1860FA] ${
+            isCompact ? 'mb-1' : 'mb-2'
+          } ${
+            isLead ? 'text-2xl md:text-[2rem]' : isSide ? (mobileCompact ? 'text-base md:text-lg lg:text-base' : 'text-sm md:text-base') : isBig ? 'text-xl md:text-2xl' : 'text-base md:text-lg'
           }`}>
             {noticia.titulo}
           </h3>
           
-          <div className="grow">
-            <p className="text-slate-500 text-xs md:text-sm leading-relaxed text-left line-clamp-3 overflow-hidden wrap-break-word">
-              {noticia.subtitulo || "Sin subtítulo disponible"}
-            </p>
-          </div>
+          {!isCompact && (
+            <div className="grow">
+              <p className="text-slate-500 text-xs md:text-sm leading-relaxed text-left line-clamp-3 overflow-hidden wrap-break-word">
+                {noticia.subtitulo || "Sin subtítulo disponible"}
+              </p>
+            </div>
+          )}
+
+          {isCompact && <div className="grow min-h-4" aria-hidden="true" />}
           
           {/* Footer */}
-          <div className="mt-4 pt-3 border-t border-slate-50 flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-400 uppercase">
+          <div className={`flex items-center justify-between ${
+            isCompact
+              ? `mt-auto mx-2 border-t border-slate-50 ${isLead ? 'pt-3 md:mx-4' : 'pt-1 md:mx-3'}`
+              : 'mt-auto pt-3 border-t border-slate-50'
+          }`}>
+            <span className={`font-bold text-slate-400 uppercase ${
+              isLead ? 'text-xs md:text-sm' : isCompact ? 'text-[9px]' : 'text-[10px]'
+            }`}>
               {noticia.fecha_creacion || noticia.created_at ? new Date(noticia.fecha_creacion || noticia.created_at).toLocaleDateString() : 'Reciente'}
             </span>
             
-            <div className={`text-[#1860FA] font-black text-xs flex items-center gap-1 transition-all duration-300 ${
+            <div className={`text-[#1860FA] font-black flex items-center gap-1 transition-all duration-300 ${
+              isLead ? 'text-xs md:text-sm' : isCompact ? 'text-[10px]' : 'text-xs'
+            } ${
               isMobileCentered ? 'opacity-100 translate-x-1' : 'opacity-0 md:group-hover:opacity-100 md:group-hover:translate-x-1'
             }`}>
               LEER MÁS <span>→</span>

@@ -29,11 +29,11 @@ const TopNoticias = ({ categoria = null, showTag = true }) => {
           queryNoticias = queryNoticias.eq('categoria', categoria.toUpperCase())
             .gt('orden_categoria', 0)
             .order('orden_categoria', { ascending: true })
-            .limit(9);
+            .limit(11);
         } else {
           queryNoticias = queryNoticias.gt('orden_home', 0)
             .order('orden_home', { ascending: true })
-            .limit(9);
+            .limit(11);
         }
         
         const [resNoticias, resAds, resConfig] = await Promise.all([
@@ -85,17 +85,32 @@ const TopNoticias = ({ categoria = null, showTag = true }) => {
     setBrokenAds(prev => ({ ...prev, [idx]: true }));
   };
 
+  const homeCardClass = 'lg:h-[420px]';
+
   if (loading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-6 pt-6 pb-2">
-        <div className="lg:col-span-2 bg-slate-100 animate-pulse rounded-4xl h-[420px]"></div>
-        <div className="flex flex-col gap-6">
-          <div className="bg-slate-100 animate-pulse rounded-4xl h-48"></div>
-          <div className="bg-slate-100 animate-pulse rounded-4xl h-48"></div>
-        </div>
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="bg-slate-100 animate-pulse rounded-4xl h-64"></div>
-        ))}
+      <div className="px-6 pt-6 pb-2">
+        {categoria ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 bg-slate-100 animate-pulse rounded-4xl h-[420px]"></div>
+            <div className="flex flex-col gap-6">
+              <div className="bg-slate-100 animate-pulse rounded-4xl h-48"></div>
+              <div className="bg-slate-100 animate-pulse rounded-4xl h-48"></div>
+            </div>
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="bg-slate-100 animate-pulse rounded-4xl h-64"></div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="bg-slate-100 animate-pulse rounded-4xl aspect-[3/2]"></div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="bg-slate-100 animate-pulse rounded-4xl aspect-[3/2]"></div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -133,50 +148,134 @@ const TopNoticias = ({ categoria = null, showTag = true }) => {
 
   return (
     <>
-      {/* WIDGET CLIMA MÓVIL — solo en home, antes del grid */}
       {!categoria && (
-        <div className="block lg:hidden px-6 pt-6 -mb-2">
-          <div className="h-44"><WidgetClima /></div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 px-4 pt-6 pb-2">
+          <div>
+            {items[0] && <NoticiaCard noticia={items[0]} size="lead" showTag={showTag} />}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {items.slice(1, 5).map((noticia) => (
+              <div key={noticia.id}>
+                <NoticiaCard noticia={noticia} size="side" showTag={showTag} mobileCompact />
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-6 pt-6 pb-2">
-
-        {/* ── FILA 1 ──
-            Card 1 ocupa 2 columnas (grande)
-            Columna derecha: Card 2 arriba + Card 3 abajo */}
-        <div className="lg:col-span-2 row-span-1">
-          {items[0] && <NoticiaCard noticia={items[0]} size="big" showTag={showTag} />}
+      {categoria && (
+        <div className="hidden lg:grid grid-cols-1 lg:grid-cols-2 gap-3.5 px-6 pt-6 pb-2">
+          <div>
+            {items[0] && <NoticiaCard noticia={items[0]} size="lead" showTag={showTag} />}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {items.slice(1, 5).map((noticia) => (
+              <div key={noticia.id}>
+                <NoticiaCard noticia={noticia} size="side" showTag={showTag} mobileCompact />
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="flex flex-col gap-6">
-          <div className="flex-1">{items[1] && <NoticiaCard noticia={items[1]} showTag={showTag} />}</div>
-          <div className="flex-1">{items[2] && <NoticiaCard noticia={items[2]} showTag={showTag} />}</div>
+      )}
+
+      {categoria && (
+        <div className="grid grid-cols-1 gap-4 px-4 pt-6 pb-2 lg:hidden">
+          <div>
+            {items[0] && <NoticiaCard noticia={items[0]} size="lead" showTag={showTag} />}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {items.slice(1, 5).map((noticia) => (
+              <div key={noticia.id}>
+                <NoticiaCard noticia={noticia} size="side" showTag={showTag} mobileCompact />
+              </div>
+            ))}
+          </div>
+          <BloquePublicidad indicesAds={[0, 1]} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {items.slice(5, 9).map((noticia) => (
+              <div key={noticia.id}>
+                <NoticiaCard noticia={noticia} size="compact" showTag={showTag} />
+              </div>
+            ))}
+          </div>
+          <BloquePublicidad indicesAds={[2, 3]} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {items.slice(9, 11).map((noticia) => (
+              <div key={noticia.id}>
+                <NoticiaCard noticia={noticia} size="compact" showTag={showTag} />
+              </div>
+            ))}
+          </div>
         </div>
+      )}
 
-        {/* ── FILA 2 ──
-            Card 4 + Card 5 + Widget Clima (posición de Card 6) */}
-        {items[3] && <div><NoticiaCard noticia={items[3]} showTag={showTag} /></div>}
-        {items[4] && <div><NoticiaCard noticia={items[4]} showTag={showTag} /></div>}
-        {/* Widget Clima desktop — en lugar de la card 6 */}
-        <div className="hidden lg:block h-full">
-          <div className="h-full min-h-[260px]"><WidgetClima /></div>
-        </div>
+      <div className={`${categoria ? 'hidden lg:grid' : 'grid'} grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${
+        categoria ? 'gap-6' : 'gap-4'
+      } ${categoria ? 'px-6' : 'px-4'} pt-6 pb-2`}>
 
-        {/* ── FILA 3: Publicidad derecha (Slots 0 y 1) ── */}
-        {items[5] && <div><NoticiaCard noticia={items[5]} showTag={showTag} /></div>}
-        {items[6] && <div><NoticiaCard noticia={items[6]} showTag={showTag} /></div>}
-        <BloquePublicidad indicesAds={[0, 1]} />
+        {!categoria && (
+          <div className="col-span-full grid grid-cols-1 gap-4 lg:hidden">
+            <BloquePublicidad indicesAds={[0, 1]} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {items.slice(5, 9).map((noticia) => (
+                <div key={noticia.id}>
+                  <NoticiaCard noticia={noticia} size="compact" showTag={showTag} />
+                </div>
+              ))}
+            </div>
+            <BloquePublicidad indicesAds={[2, 3]} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {items.slice(9, 11).map((noticia) => (
+                <div key={noticia.id}>
+                  <NoticiaCard noticia={noticia} size="compact" showTag={showTag} />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
-        {/* ── FILA 4: Publicidad izquierda (Slots 2 y 3) ── */}
-        <BloquePublicidad indicesAds={[2, 3]} />
-        {items[7] && <div><NoticiaCard noticia={items[7]} showTag={showTag} /></div>}
-        {items[8] && <div><NoticiaCard noticia={items[8]} showTag={showTag} /></div>}
+        {/* Home: noticias a la izquierda y publicidades apiladas a la derecha. */}
+        {!categoria && (
+          <div className="col-span-full hidden lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)] gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:auto-rows-[420px]">
+              {items.slice(5, 11).map((noticia) => (
+                <div key={noticia.id} className={homeCardClass}>
+                  <NoticiaCard noticia={noticia} size="compact" showTag={showTag} />
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-col gap-6">
+              <div className="h-[150px]">
+                <WidgetClima compact />
+              </div>
+              <BloquePublicidad indicesAds={[0, 1, 2, 3]} />
+            </div>
+          </div>
+        )}
+
+        {categoria && (
+          <div className="col-span-full hidden lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)] gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:auto-rows-[420px]">
+              {items.slice(5, 9).map((noticia) => (
+                <div key={noticia.id} className={homeCardClass}>
+                  <NoticiaCard noticia={noticia} size="compact" showTag={showTag} />
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-col gap-6">
+              <div className="h-[150px]">
+                <WidgetClima compact />
+              </div>
+              <BloquePublicidad indicesAds={[0, 1, 2, 3]} />
+            </div>
+          </div>
+        )}
 
         
         {/* RESTO */}
-        {items.slice(9).map((noticia) => (
+        {items.slice(categoria ? 9 : 11).map((noticia) => (
           <div key={noticia.id}>
-            <NoticiaCard noticia={noticia} showTag={showTag} />
+            <NoticiaCard noticia={noticia} size={categoria ? 'default' : 'compact'} showTag={showTag} />
           </div>
         ))}
       </div>
