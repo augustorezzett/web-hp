@@ -29,6 +29,21 @@ const escapeHtml = (str = '') =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
+// Evita open redirect: solo se aceptan rutas internas absolutas.
+// Se descartan caracteres de control (pueden partir el header Location).
+const sinControl = (texto) =>
+  Array.from(texto)
+    .filter((ch) => ch.charCodeAt(0) > 31 && ch.charCodeAt(0) !== 127)
+    .join('');
+
+const normalizarRuta = (ruta) => {
+  if (typeof ruta !== 'string') return '/';
+  const limpia = sinControl(ruta).trim();
+  if (!limpia.startsWith('/')) return '/';
+  if (limpia.startsWith('//') || limpia.startsWith('/\\')) return '/';
+  return limpia;
+};
+
 const obtenerNoticia = async (slug) => {
   const resBySlug = await fetch(
     `${SUPABASE_URL}/rest/v1/articles?slug=eq.${encodeURIComponent(slug)}&select=titulo,subtitulo,imagen_url,categoria,created_at&limit=1`,
@@ -43,9 +58,9 @@ const obtenerNoticia = async (slug) => {
   const dataSlug = await resBySlug.json();
   if (dataSlug.length > 0) return dataSlug[0];
 
-  if (!isNaN(slug)) {
+  if (/^\d+$/.test(slug)) {
     const resById = await fetch(
-      `${SUPABASE_URL}/rest/v1/articles?id=eq.${slug}&select=titulo,subtitulo,imagen_url,categoria,created_at&limit=1`,
+      `${SUPABASE_URL}/rest/v1/articles?id=eq.${encodeURIComponent(slug)}&select=titulo,subtitulo,imagen_url,categoria,created_at&limit=1`,
       {
         headers: {
           'apikey': SUPABASE_ANON_KEY,
@@ -114,9 +129,12 @@ export default async function handler(req) {
 
   const slugDirecto = url.searchParams.get('slug');
   const seccion = url.searchParams.get('seccion');
-  const realPath = slugDirecto && seccion
-    ? `/${seccion}/${slugDirecto}`
-    : (url.searchParams.get('path') || url.pathname);
+  // normalizarRuta bloquea el open redirect vía ?path=https://otro-sitio
+  const realPath = normalizarRuta(
+    slugDirecto && seccion
+      ? `/${seccion}/${slugDirecto}`
+      : (url.searchParams.get('path') || url.pathname)
+  );
 
   if (!esBot(userAgent)) {
     return new Response(null, {
@@ -131,7 +149,7 @@ export default async function handler(req) {
   if (slug) {
     try {
       noticia = await obtenerNoticia(slug);
-    } catch (e) {
+    } catch {
       // silencioso en producción
     }
   }

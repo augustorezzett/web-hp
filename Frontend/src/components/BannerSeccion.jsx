@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { supabase } from '../lib/supabaseClient';
+import { obtenerAnuncios } from '../lib/anuncios';
 import BannerPublicidad from './BannerPublicidad';
 
 const BannerSeccion = ({ ubicacion, estiloHome = false }) => {
@@ -14,14 +14,7 @@ const BannerSeccion = ({ ubicacion, estiloHome = false }) => {
       setAnuncio(null);
       setBannerRoto(false);
 
-      const { data, error } = await supabase
-        .from('ads')
-        .select('*')
-        .eq('ubicacion', ubicacion)
-        .eq('es_banner', true)
-        .eq('activo', true)
-        .order('slot_index', { ascending: true })
-        .limit(5);
+      const { data, error } = await obtenerAnuncios({ ubicacion, esBanner: true, limite: 5 });
 
       if (error) {
         console.error(`Error al cargar el banner de ${ubicacion}:`, error.message);

@@ -20,19 +20,24 @@ const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
+    let frame = 0;
+
     const handleScroll = () => {
-      window.requestAnimationFrame(() => {
-        setIsScrolled(window.scrollY > 150);
-        if (window.scrollY > 150) setIsMobileMenuOpen(false);
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const paso = window.scrollY > 150;
+        setIsScrolled(paso);
+        if (paso) setIsMobileMenuOpen(false);
       });
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
-  useEffect(() => {
-    setIsMobileMenuOpen(false);
-  }, [location.pathname]);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -49,11 +54,8 @@ const Navbar = () => {
     if (location.pathname === '/') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
+      // El <ScrollToTop> de App.jsx se encarga de subir al cambiar de ruta.
       navigate('/');
-      // Pequeño delay para asegurar que el ruteo ocurra antes de subir
-      setTimeout(() => {
-        window.scrollTo({ top: 0, behavior: 'auto' });
-      }, 50);
     }
   };
 
@@ -162,6 +164,7 @@ const Navbar = () => {
             <Link 
               key={item.path} 
               to={item.path} 
+              onClick={() => setIsMobileMenuOpen(false)}
               className="font-black text-lg text-slate-800 hover:text-[#1860FA] tracking-widest text-left w-full"
             >
               {item.name}

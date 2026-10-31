@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { supabase } from '../lib/supabaseClient';
+import { obtenerAnuncios } from '../lib/anuncios';
 import BannerPublicidad from './BannerPublicidad';
 
 const RUTAS_CON_BANNER_HEADER = new Set(['/', '/noticias', '/memes', '/parana']);
@@ -21,13 +21,7 @@ const BannerHeader = () => {
       setBannerRoto(false);
       if (!mostrarBanner) return;
 
-      const { data, error } = await supabase
-        .from('ads')
-        .select('*')
-        .eq('ubicacion', 'header')
-        .eq('es_banner', true)
-        .eq('activo', true)
-        .order('slot_index', { ascending: true });
+      const { data, error } = await obtenerAnuncios({ ubicacion: 'header', esBanner: true, limite: 5 });
 
       if (error) {
         console.error('Error al cargar el banner del encabezado:', error.message);

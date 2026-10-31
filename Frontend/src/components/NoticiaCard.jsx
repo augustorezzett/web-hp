@@ -33,8 +33,9 @@ const NoticiaCard = ({ noticia, size = 'default', showTag = true, mobileCompact 
       }
     );
 
-    if (cardRef.current) {
-      observer.observe(cardRef.current);
+    const elemento = cardRef.current;
+    if (elemento) {
+      observer.observe(elemento);
     }
 
     const handleResize = () => {
@@ -51,7 +52,7 @@ const NoticiaCard = ({ noticia, size = 'default', showTag = true, mobileCompact 
     window.addEventListener('noticiaActivada', handleOtraActivada);
 
     return () => {
-      if (cardRef.current) observer.unobserve(cardRef.current);
+      if (elemento) observer.unobserve(elemento);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('noticiaActivada', handleOtraActivada);
     };
@@ -74,7 +75,7 @@ const NoticiaCard = ({ noticia, size = 'default', showTag = true, mobileCompact 
             alt={noticia.titulo}
             loading={isPrimary ? 'eager' : 'lazy'}
             decoding="async"
-            fetchpriority={isPrimary ? 'high' : 'low'}
+            fetchPriority={isPrimary ? 'high' : 'low'}
             className="object-cover w-full h-full transition-transform duration-700 ease-in-out md:group-hover:scale-110"
           />
           

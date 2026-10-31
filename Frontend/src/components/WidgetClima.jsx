@@ -1,5 +1,31 @@
 import React, { useState, useEffect } from 'react';
 
+const URL_CLIMA = 'https://api.open-meteo.com/v1/forecast?latitude=-31.7327&longitude=-60.5289&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America/Argentina/Buenos_Aires';
+
+// Caché en memoria: el widget se monta en cada página y antes pedía el clima
+// cada vez (Open-Meteo es gratuito, conviene no abusar). 10 minutos alcanzan.
+const TTL_CLIMA_MS = 10 * 60 * 1000;
+let cacheClima = { datos: null, expira: 0 };
+let pedidoEnCurso = null;
+
+const pedirClima = async () => {
+  if (cacheClima.datos && Date.now() < cacheClima.expira) return cacheClima.datos;
+
+  if (!pedidoEnCurso) {
+    pedidoEnCurso = fetch(URL_CLIMA)
+      .then((respuesta) => respuesta.json())
+      .then((datos) => {
+        cacheClima = { datos, expira: Date.now() + TTL_CLIMA_MS };
+        return datos;
+      })
+      .finally(() => {
+        pedidoEnCurso = null;
+      });
+  }
+
+  return pedidoEnCurso;
+};
+
 const WidgetClima = ({ compact = false }) => {
   const [clima, setClima] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -16,12 +42,13 @@ const WidgetClima = ({ compact = false }) => {
   };
 
   useEffect(() => {
+    let vigente = true;
+
     const obtenerClima = async () => {
       try {
-        // Se agregó 'is_day' a la lista de parámetros current
-        const url = 'https://api.open-meteo.com/v1/forecast?latitude=-31.7327&longitude=-60.5289&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America/Argentina/Buenos_Aires';
-        const respuesta = await fetch(url);
-        const datos = await respuesta.json();
+        const datos = await pedirClima();
+
+        if (!vigente) return;
 
         if (datos.current) {
           // Evaluamos si es de día (1) o de noche (0)
@@ -42,11 +69,15 @@ const WidgetClima = ({ compact = false }) => {
       } catch (error) {
         console.error("Error API Clima:", error);
       } finally {
-        setLoading(false);
+        if (vigente) setLoading(false);
       }
     };
 
     obtenerClima();
+
+    return () => {
+      vigente = false;
+    };
   }, []);
 
   if (loading) {

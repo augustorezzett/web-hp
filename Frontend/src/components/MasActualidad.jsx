@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
+import { COLUMNAS_TARJETA } from '../lib/consultas';
+import { obtenerAnuncios } from '../lib/anuncios';
 import BannerPublicidad from './BannerPublicidad';
 import NoticiaCard from './NoticiaCard';
 import SkeletonCard from './SkeletonCard';
@@ -23,7 +25,7 @@ const MasActualidad = ({ categoria = null, showTag = true }) => {
       try {
         let queryNoticias = supabase
           .from('articles')
-          .select('*')
+          .select(COLUMNAS_TARJETA)
           .eq(esHome ? 'orden_home' : 'orden_categoria', 0)
           .order('id', { ascending: false })
           .limit(30);
@@ -34,14 +36,7 @@ const MasActualidad = ({ categoria = null, showTag = true }) => {
 
         const [resNoticias, resBanners] = await Promise.all([
           queryNoticias,
-          supabase
-            .from('ads')
-            .select('*')
-            .eq('ubicacion', ubicacion)
-            .eq('es_banner', true)
-            .eq('activo', true)
-            .order('slot_index', { ascending: true })
-            .limit(5)
+          obtenerAnuncios({ ubicacion, esBanner: true, limite: 5 })
         ]);
 
         if (!vigente) return;

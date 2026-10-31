@@ -4,6 +4,10 @@ import { supabase } from '../lib/supabaseClient';
 import Interacciones from '../components/Interacciones';
 import NoticiaCard from '../components/NoticiaCard';
 import BannerPublicidad from '../components/BannerPublicidad';
+import { sanitizarHTML } from '../lib/sanitize';
+import { COLUMNAS_ARTICULO, COLUMNAS_TARJETA } from '../lib/consultas';
+import { obtenerAnuncios } from '../lib/anuncios';
+import BotonSubir from '../components/BotonSubir';
 
 const fallbackImg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='450' viewBox='0 0 800 450'%3E%3Crect width='800' height='450' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='24px' font-weight='bold' fill='%2394a3b8'%3EIMAGEN NO DISPONIBLE%3C/text%3E%3C/svg%3E";
 const fallbackImgSmall = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Crect width='150' height='150' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14px' font-weight='bold' fill='%2394a3b8'%3ESIN FOTO%3C/text%3E%3C/svg%3E";
@@ -18,7 +22,7 @@ const shuffleArray = (array) => {
 };
 
 const NoticiaDetalle = () => {
-  const { seccion, slug } = useParams();
+  const { slug } = useParams();
   
   const [noticia, setNoticia] = useState(null);
   const [ads, setAds] = useState({}); 
@@ -33,7 +37,6 @@ const NoticiaDetalle = () => {
   const [animatingActualidad, setAnimatingActualidad] = useState(false);
   const [loading, setLoading] = useState(true);
   const [mostrarOpcionesCompartirTop, setMostrarOpcionesCompartirTop] = useState(false);
-  const [showScrollTop, setShowScrollTop] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -41,17 +44,17 @@ const NoticiaDetalle = () => {
     const fetchDatosSincronizados = async () => {
       setLoading(true);
       
-      const pArticulo = supabase.from('articles').select('*').eq('slug', slug).maybeSingle();
-      const pAds = supabase.from('ads').select('*').eq('activo', true).eq('ubicacion', 'noticia_detalle');
+      const pArticulo = supabase.from('articles').select(COLUMNAS_ARTICULO).eq('slug', slug).maybeSingle();
+      const pAds = obtenerAnuncios({ ubicacion: 'noticia_detalle' });
       const pConfig = supabase.from('ad_config').select('aleatorio').eq('ubicacion', 'noticia_detalle').maybeSingle();
-      const pActualidad = supabase.from('articles').select('*').neq('slug', slug).order('id', { ascending: false }).limit(9);
+      const pActualidad = supabase.from('articles').select(COLUMNAS_TARJETA).neq('slug', slug).order('id', { ascending: false }).limit(9);
 
       const [resArticulo, resAds, resConfig, resActualidad] = await Promise.all([pArticulo, pAds, pConfig, pActualidad]);
 
       let articulo = resArticulo.data;
 
       if (!articulo && !isNaN(slug)) {
-        const { data: retryArticulo } = await supabase.from('articles').select('*').eq('id', parseInt(slug)).maybeSingle();
+        const { data: retryArticulo } = await supabase.from('articles').select(COLUMNAS_ARTICULO).eq('id', parseInt(slug)).maybeSingle();
         if (retryArticulo) articulo = retryArticulo;
       }
 
@@ -122,21 +125,6 @@ const NoticiaDetalle = () => {
     if (slug) fetchDatosSincronizados();
   }, [slug]);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setShowScrollTop(window.scrollY > 400);
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
-  };
 
   // --- Lógica de Navegación "Más Actualidad" ---
   const animatePageChange = (callback) => {
@@ -214,7 +202,7 @@ const NoticiaDetalle = () => {
     try {
       bloques = JSON.parse(noticia.contenido);
       if (!Array.isArray(bloques)) isRawHtml = true;
-    } catch (e) {
+    } catch {
       isRawHtml = true;
     }
 
@@ -224,13 +212,16 @@ const NoticiaDetalle = () => {
       return html.replace(/&nbsp;|&amp;nbsp;|&#160;|\u00A0/gi, ' ');
     };
 
+    // El HTML viene de la base: se limpia antes de inyectarlo (evita XSS almacenado).
+    const htmlSeguro = (html) => sanitizarHTML(sanearHTML(html));
+
     if (isRawHtml) {
       return (
         <div 
           className="text-base text-slate-800 leading-loose space-y-6 font-normal mb-8 max-w-full break-words text-left
                      [&>p]:mb-6 [&>p]:text-left [&>h2]:text-xl [&>h2]:font-black [&>h2]:mt-10
                      [&_a]:text-[#1860FA] [&_a]:underline [&_a]:break-all [&_strong]:font-black [&_img]:max-w-full [&_img]:h-auto [&_img]:rounded-lg [&_iframe]:max-w-full"
-          dangerouslySetInnerHTML={{ __html: sanearHTML(noticia.contenido) }}
+          dangerouslySetInnerHTML={{ __html: htmlSeguro(noticia.contenido) }}
         />
       );
     }
@@ -250,7 +241,7 @@ const NoticiaDetalle = () => {
                       <div 
                         className="break-words text-left [&>p]:mb-6 [&>p]:text-left [&>h2]:text-xl [&>h2]:font-black [&>h2]:mt-10 [&>h3]:text-lg [&>h3]:font-bold [&>h3]:mt-8
                                    [&_a]:text-[#1860FA] [&_a]:underline [&_a]:break-all [&_strong]:font-black max-w-full"
-                        dangerouslySetInnerHTML={{ __html: sanearHTML(b.valor) }}
+                        dangerouslySetInnerHTML={{ __html: htmlSeguro(b.valor) }}
                       />
                     );
                   
@@ -272,15 +263,16 @@ const NoticiaDetalle = () => {
                       </figure>
                     );
                   
-                  case 'youtube':
+                  case 'youtube': {
                     const ytId = b.url?.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^&?]+)/)?.[1];
                     return ytId ? (
                       <div className="my-10 relative w-full aspect-video rounded-lg overflow-hidden shadow-lg border border-slate-100 bg-slate-50 max-w-full">
                         <iframe src={`https://www.youtube.com/embed/${ytId}`} className="absolute top-0 left-0 w-full h-full" allowFullScreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
                       </div>
                     ) : null;
+                  }
                   
-                  case 'instagram':
+                  case 'instagram': {
                     if(!b.url) return null;
                     const igUrl = b.url.split('?')[0].replace(/\/$/, '') + '/embed';
                     return (
@@ -288,6 +280,7 @@ const NoticiaDetalle = () => {
                         <iframe src={igUrl} className="w-full max-w-md h-[600px] border border-slate-200 rounded-lg shadow-sm bg-white" scrolling="no" allowTransparency="true" allowFullScreen></iframe>
                       </div>
                     );
+                  }
 
                   case 'related':
                     if (!b.articleId) return null;
@@ -598,19 +591,7 @@ const NoticiaDetalle = () => {
         )}
       </article>
 
-      <button
-        onClick={scrollToTop}
-        className={`fixed bottom-8 right-6 md:right-10 xl:right-16 z-50 flex items-center justify-center w-12 h-12 rounded-full bg-[#1860FA] text-white shadow-xl transition-all duration-300 hover:scale-110 cursor-pointer ${
-          showScrollTop 
-            ? 'opacity-60 hover:opacity-100 translate-y-0 scale-100' 
-            : 'opacity-0 translate-y-4 scale-75 pointer-events-none'
-        }`}
-        title="Volver arriba"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
-        </svg>
-      </button>
+      <BotonSubir />
     </>
   );
 };

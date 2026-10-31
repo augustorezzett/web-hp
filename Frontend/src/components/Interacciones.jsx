@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabaseClient';
 
 // Función para calcular el tiempo relativo estilo Instagram
@@ -24,6 +24,61 @@ const obtenerTiempoHace = (fechaStr) => {
 
 const PATRONES_RECHAZO = ['http', 'www.', '.com', 'casino', 'bet', 'cripto', 'gana dinero', 'whatsapp'];
 
+// Se mantiene el mismo cálculo histórico para no invalidar los likes ya guardados.
+const generarFingerprint = () => {
+  const base = `${navigator.userAgent}${window.screen.width}`;
+  try {
+    return btoa(base).slice(0, 30);
+  } catch {
+    // btoa lanza si el user-agent trae caracteres fuera de latin1.
+    let hash = 5381;
+    for (let i = 0; i < base.length; i++) {
+      hash = ((hash << 5) + hash + base.charCodeAt(i)) >>> 0;
+    }
+    return `fp${hash.toString(36)}`;
+  }
+};
+
+const consultarInteracciones = async (articleId) => {
+  const [comentariosRes, likesRes] = await Promise.all([
+    supabase
+      .from('comments')
+      .select('id, user_name, content, created_at')
+      .eq('article_id', articleId)
+      .eq('aprobado', true)
+      .order('created_at', { ascending: false })
+      .limit(100),
+    supabase
+      .from('article_likes')
+      .select('*', { count: 'exact', head: true })
+      .eq('article_id', articleId),
+  ]);
+
+  return {
+    comentarios: comentariosRes.data || [],
+    likes: likesRes.count || 0,
+  };
+};
+
+const consultarLikePrevio = async (articleId) => {
+  if (localStorage.getItem(`like_${articleId}`)) return true;
+
+  const fingerprint = generarFingerprint();
+  const { data } = await supabase
+    .from('article_likes')
+    .select('id')
+    .eq('article_id', articleId)
+    .eq('user_fingerprint', fingerprint)
+    .maybeSingle();
+
+  if (data) {
+    localStorage.setItem(`like_${articleId}`, 'true');
+    return true;
+  }
+
+  return false;
+};
+
 const Interacciones = ({ articleId }) => {
   const [comentarios, setComentarios] = useState([]);
   const [nombre, setNombre] = useState('');
@@ -33,52 +88,30 @@ const Interacciones = ({ articleId }) => {
   const [yaDioLike, setYaDioLike] = useState(false);
   const [mostrarCompartir, setMostrarCompartir] = useState(false);
 
-  useEffect(() => {
-    if (articleId) {
-      fetchDatos();
-      verificarLikePrevio();
-    }
+  const fetchDatos = useCallback(async () => {
+    const datos = await consultarInteracciones(articleId);
+    setComentarios(datos.comentarios);
+    setLikes(datos.likes);
   }, [articleId]);
 
-  const fetchDatos = async () => {
-    const { data: comms } = await supabase
-      .from('comments')
-      .select('*')
-      .eq('article_id', articleId)
-      .eq('aprobado', true)
-      .order('created_at', { ascending: false });
-    setComentarios(comms || []);
+  useEffect(() => {
+    if (!articleId) return undefined;
 
-    const { count } = await supabase
-      .from('article_likes')
-      .select('*', { count: 'exact', head: true })
-      .eq('article_id', articleId);
-    setLikes(count || 0);
-  };
+    let vigente = true;
 
-  const generarFingerprint = () => {
-    return btoa(navigator.userAgent + window.screen.width).slice(0, 30);
-  };
+    // Se resuelve con .then para que los setState no ocurran en el cuerpo del efecto.
+    Promise.all([consultarInteracciones(articleId), consultarLikePrevio(articleId)])
+      .then(([datos, dioLike]) => {
+        if (!vigente) return;
+        setComentarios(datos.comentarios);
+        setLikes(datos.likes);
+        if (dioLike) setYaDioLike(true);
+      });
 
-  const verificarLikePrevio = async () => {
-    if (localStorage.getItem(`like_${articleId}`)) {
-      setYaDioLike(true);
-      return;
-    }
-
-    const fingerprint = generarFingerprint();
-    const { data } = await supabase
-      .from('article_likes')
-      .select('*')
-      .eq('article_id', articleId)
-      .eq('user_fingerprint', fingerprint)
-      .single();
-      
-    if (data) {
-      setYaDioLike(true);
-      localStorage.setItem(`like_${articleId}`, 'true');
-    }
-  };
+    return () => {
+      vigente = false;
+    };
+  }, [articleId]);
 
   const analizarComentario = (txt) => {
     const min = txt.toLowerCase();
@@ -180,8 +213,9 @@ const Interacciones = ({ articleId }) => {
         <div className="flex flex-col items-center">
           <button 
             onClick={handleLike}
-            disabled={yaDioLike}
-           className="group flex flex-col items-center transition-all hover:scale-110 cursor-pointer"
+            aria-pressed={yaDioLike}
+            aria-label={yaDioLike ? 'Quitar me gusta' : 'Me gusta'}
+            className="group flex flex-col items-center transition-all hover:scale-110 cursor-pointer"
           >
             <div className={`w-14 h-14 rounded-full flex items-center justify-center text-xl shadow-md transition-colors ${yaDioLike ? 'bg-red-500 text-white' : 'bg-slate-50 text-slate-400 group-hover:bg-red-50'}`}>
               {yaDioLike ? '❤️' : '🤍'}

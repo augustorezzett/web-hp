@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { supabase } from "../lib/supabaseClient"; 
+import { COLUMNAS_TARJETA } from "../lib/consultas";
+import { obtenerAnuncios } from "../lib/anuncios";
 import NoticiaCard from "./NoticiaCard";
 import WidgetClima from "./WidgetClima";
 
@@ -22,7 +24,7 @@ const TopNoticias = ({ categoria = null, showTag = true }) => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        let queryNoticias = supabase.from('articles').select('*');
+        let queryNoticias = supabase.from('articles').select(COLUMNAS_TARJETA);
         const adUbicacion = categoria ? categoria.toLowerCase() : 'home';
 
         if (categoria) {
@@ -38,11 +40,7 @@ const TopNoticias = ({ categoria = null, showTag = true }) => {
         
         const [resNoticias, resAds, resConfig] = await Promise.all([
           queryNoticias,
-          supabase.from('ads')
-            .select('*')
-            .eq('activo', true)
-            .eq('ubicacion', adUbicacion)
-            .eq('es_banner', false),
+          obtenerAnuncios({ ubicacion: adUbicacion, esBanner: false }),
           supabase.from('ad_config')
             .select('aleatorio')
             .eq('ubicacion', adUbicacion)

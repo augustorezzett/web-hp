@@ -1,17 +1,20 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 import { supabase } from '../lib/supabaseClient'; 
 import AdminPrincipales from '../components/AdminPrincipales';
 import { mostrarAlerta, mostrarConfirmacion } from '../utils/alertas';
+import { sanitizarHTML } from '../lib/sanitize';
+import { COLUMNAS_ARTICULO } from '../lib/consultas';
+import { invalidarAnuncios } from '../lib/anuncios';
 
 const generarSlug = (texto) => {
   return texto.toString().toLowerCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, "") 
     .replace(/\s+/g, '-')          
-    .replace(/[^\w\-]+/g, '')        
-    .replace(/\-\-+/g, '-')         
+    .replace(/[^\w-]+/g, '')        
+    .replace(/--+/g, '-')         
     .replace(/^-+|-+$/g, '');        
 };
 
@@ -25,7 +28,10 @@ const Admin = () => {
   
   const [listaNoticias, setListaNoticias] = useState([]);
   const [modoEdicionId, setModoEdicionId] = useState(null);
+  const [slugOriginal, setSlugOriginal] = useState(null);
   const [busquedaGestion, setBusquedaGestion] = useState(''); 
+  const busquedaGestionRef = useRef('');
+  const [emailAdmin, setEmailAdmin] = useState('');
 
   const [noticia, setNoticia] = useState({ titulo: '', subtitulo: '', categoria: '', epigrafe_portada: '' });
   const [portadaMethod, setPortadaMethod] = useState('file');
@@ -48,9 +54,32 @@ const Admin = () => {
   const [adTargetUrl, setAdTargetUrl] = useState(''); 
 
   useEffect(() => {
+    busquedaGestionRef.current = busquedaGestion;
+  }, [busquedaGestion]);
+
+  useEffect(() => {
     if (activeTab === 'publicidad') fetchAds();
-    if (activeTab === 'noticia' && noticiaSubTab === 'gestionar') fetchNoticias(busquedaGestion);
+    // Se lee el término desde un ref para no recargar la lista en cada tecla.
+    if (activeTab === 'noticia' && noticiaSubTab === 'gestionar') fetchNoticias(busquedaGestionRef.current);
   }, [activeTab, noticiaSubTab]);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setEmailAdmin(data?.session?.user?.email || '');
+    });
+  }, []);
+
+  const handleLogout = async () => {
+    const { isConfirmed } = await mostrarConfirmacion(
+      'Cerrar sesión',
+      '¿Querés salir del panel de administración?',
+      'SALIR',
+      true
+    );
+    if (!isConfirmed) return;
+    await supabase.auth.signOut();
+    navigate('/panel-hparanaense-teo');
+  };
 
   const fetchAds = async () => {
     setLoading(true);
@@ -183,7 +212,7 @@ const Admin = () => {
 
   const cargarParaEditar = async (id) => {
     setLoading(true);
-    const { data, error } = await supabase.from('articles').select('*').eq('id', id).single();
+    const { data, error } = await supabase.from('articles').select(COLUMNAS_ARTICULO).eq('id', id).single();
     if (error) {
       mostrarAlerta('Error', 'No se pudo cargar la noticia para edición.', 'error');
       setLoading(false);
@@ -191,6 +220,7 @@ const Admin = () => {
     }
 
     setModoEdicionId(data.id);
+    setSlugOriginal(data.slug || null);
     setNoticia({ titulo: data.titulo, subtitulo: data.subtitulo, categoria: data.categoria, epigrafe_portada: data.epigrafe_portada || '' });
     
     setPortadaMethod('url');
@@ -205,7 +235,7 @@ const Admin = () => {
       } else {
         throw new Error("No es un array");
       }
-    } catch (e) {
+    } catch {
       setBloques([{ id: Date.now(), type: 'text', valor: data.contenido }]);
     }
 
@@ -224,6 +254,7 @@ const Admin = () => {
 
   const resetEditor = () => {
     setModoEdicionId(null);
+    setSlugOriginal(null);
     setNoticia({ titulo: '', subtitulo: '', categoria: '', epigrafe_portada: '' });
     setPortadaMethod('file');
     setNoticiaFile(null);
@@ -231,6 +262,28 @@ const Admin = () => {
     setEtiquetas([]);
     setTagInput('');
     setBloques([{ id: Date.now(), type: 'text', valor: '' }]);
+  };
+
+  // Genera un slug libre: si ya existe, prueba con -2, -3...
+  const resolverSlugUnico = async (base) => {
+    const limpio = base || `noticia-${Date.now()}`;
+    let candidato = limpio;
+
+    for (let intento = 2; intento <= 50; intento += 1) {
+      const { data, error } = await supabase
+        .from('articles')
+        .select('id')
+        .eq('slug', candidato)
+        .limit(1);
+
+      // Si la consulta falla no bloqueamos la publicación.
+      if (error) return candidato;
+      if (!data || data.length === 0) return candidato;
+
+      candidato = `${limpio}-${intento}`;
+    }
+
+    return `${limpio}-${Date.now()}`;
   };
 
   const handleSubmitNoticia = async (e) => {
@@ -254,7 +307,7 @@ const Admin = () => {
       const bloquesLimpios = await Promise.all(bloques.map(async (b) => {
         const base = { type: b.type };
         
-        if (b.type === 'text') base.valor = b.valor;
+        if (b.type === 'text') base.valor = sanitizarHTML(b.valor);
         // 🔥 Se añadió twitter a las validaciones de URL
         if (['youtube', 'instagram', 'twitter', 'facebook', 'tiktok'].includes(b.type)) base.url = b.url;
         if (b.type === 'related') { 
@@ -277,7 +330,10 @@ const Admin = () => {
       }));
 
       const contenidoFinalJSON = JSON.stringify(bloquesLimpios);
-      const slugGenerado = generarSlug(noticia.titulo);
+      // En edición el slug se conserva: si cambiara, se romperían los links ya compartidos.
+      const slugGenerado = modoEdicionId
+        ? (slugOriginal || await resolverSlugUnico(generarSlug(noticia.titulo)))
+        : await resolverSlugUnico(generarSlug(noticia.titulo));
 
       const payload = {
         titulo: noticia.titulo,
@@ -355,6 +411,7 @@ const Admin = () => {
       }
 
       mostrarAlerta('¡Anuncio Guardado!', 'La publicidad se subió con éxito.', 'success');
+      invalidarAnuncios();
       setAdFile(null);
       setAdImageUrl('');
       setAdTargetUrl('');
@@ -392,6 +449,7 @@ const Admin = () => {
 
       const { error: dbError } = await supabase.from('ads').delete().eq('id', id);
       if (dbError) throw dbError;
+      invalidarAnuncios();
 
       fetchAds();
     } catch (error) {
@@ -668,6 +726,20 @@ const renderSlotsContainer = (ubicacion, cantidadSlots, tieneBanner = false, ban
 
   return (
     <section className="max-w-5xl mx-auto px-6 py-12">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
+        <div className="min-w-0">
+          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Panel de administración</p>
+          <p className="text-sm font-bold text-slate-600 truncate">{emailAdmin || 'Sesión activa'}</p>
+        </div>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="shrink-0 px-5 py-2.5 rounded-xl bg-white border border-slate-200 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-[#D82727] hover:border-[#D82727] hover:bg-red-50 transition-colors cursor-pointer"
+        >
+          Cerrar sesión
+        </button>
+      </div>
+
       <div className="flex flex-wrap gap-3 mb-10 border-b border-slate-200 pb-4">
         <button onClick={() => setActiveTab('principales')} className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all cursor-pointer ${activeTab === 'principales' ? 'bg-[#1860FA] text-white shadow-md transform -translate-y-0.5' : 'bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700'}`}>PRINCIPALES</button>
         <button onClick={() => { setActiveTab('noticia'); if(modoEdicionId) resetEditor(); }} className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all cursor-pointer ${activeTab === 'noticia' ? 'bg-[#1860FA] text-white shadow-md transform -translate-y-0.5' : 'bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700'}`}>PUBLICACIONES</button>

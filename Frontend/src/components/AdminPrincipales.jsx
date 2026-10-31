@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { mostrarAlerta, mostrarConfirmacion } from '../utils/alertas';
 
@@ -11,11 +11,7 @@ const AdminPrincipales = () => {
   const [saving, setSaving] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
 
-  useEffect(() => {
-    cargarPanel();
-  }, [subTab]);
-
-  const cargarPanel = async () => {
+  const cargarPanel = useCallback(async () => {
     setLoading(true);
     setHasChanges(false);
     try {
@@ -69,7 +65,11 @@ const AdminPrincipales = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [subTab]);
+
+  useEffect(() => {
+    cargarPanel();
+  }, [cargarPanel]);
 
   const getPosicionBorrador = (idNoticia) => {
     const entry = Object.entries(draftMap).find(([, art]) => art?.id === idNoticia);
