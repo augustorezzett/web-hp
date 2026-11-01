@@ -83,13 +83,6 @@ const UltimasNoticias = () => {
 
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: `
-        @keyframes pulseColor {
-          0%, 100% { background-color: #D82727; }
-          50% { background-color: #1860FA; }
-        }
-      `}} />
-
       <div className="w-full max-w-7xl mx-auto px-6 pt-10 pb-16 animate-fade-in-up">
         
         <div className="w-full flex items-center mb-8"> 

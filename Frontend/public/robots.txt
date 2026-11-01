@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin-dashboard
+Disallow: /panel-hparanaense-teo
+
+Sitemap: https://humorparanaense.com.ar/sitemap.xml

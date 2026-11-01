@@ -12,7 +12,6 @@ import ParanaPage from "./pages/Parana.jsx";
 import Busqueda from "./pages/Busqueda.jsx";
 import UltimasNoticiasPage from "./pages/UltimasNoticias.jsx";
 import NotFound from "./pages/NotFound.jsx"; // #11
-import './App.css';
 
 // El panel y el login del admin (Quill + SweetAlert) no se usan en la home:
 // se cargan en un chunk aparte para no pagarlos en cada visita.

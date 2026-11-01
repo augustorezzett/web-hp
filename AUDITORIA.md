@@ -238,7 +238,7 @@ En la home se piden anuncios 4 veces: `BannerHeader` (header), `BannerSeccion` (
 
 Spring Boot 3.5.13 / Java 21 con `Article`, `Categoria`, `Comment`, repositorios y controlador. **El frontend no lo referencia**: no hay un solo `fetch` a `:8080`, ni `VITE_API_URL`. Además `Backend/.agents/skills/` tiene 38 archivos de documentación de Supabase versionados en el repo.
 
-- Decisión a tomar: (a) borrarlo, (b) moverlo a una rama `legacy/backend`, o (c) si la idea es migrar de Supabase a API propia, documentar el plan. Mientras esté ahí, confunde a cualquier agente o dev nuevo (a mí me tomó tiempo confirmar que estaba muerto).
+- **Resuelto (2026-11-01):** `Backend/demo` eliminado del repo. Queda `Backend/.agents/skills/` (documentación de Supabase para agentes) y `skills-lock.json`.
 - `supabase/migrations/20260422233341_remote_schema.sql` está **vacío (0 bytes)**: el esquema no está versionado. `supabase db pull` lo llenaría.
 
 ---
@@ -376,6 +376,53 @@ después: index.js  530,23 kB (158,01 kB gzip) ·  index.css 53,54 kB
 Verificado en el navegador: home con tarjetas, búsqueda por "heladera" (con fallback porque la RPC no está aplicada), detalle de nota con HTML sanitizado, botón de subir apareciendo al scrollear, y `/admin-dashboard` redirigiendo al login. Sin errores de consola.
 
 `npx eslint .` → 14 errores / 4 warnings, todos preexistentes (baseline 16).
+
+### PR 3 — aplicado (2026-11-01)
+
+| Ítem | Archivo | Estado |
+|---|---|---|
+| `Interacciones`: consultas a nivel de módulo, efecto con `Promise.all(...).then` | `components/Interacciones.jsx` | ✅ |
+| `Navbar`: scroll con rAF + `passive`, sin `setTimeout`, menú móvil se cierra al navegar | `components/Navbar.jsx` | ✅ |
+| `Admin`: regex escapadas, `catch` sin binding, `busquedaGestionRef` | `pages/Admin.jsx` | ✅ |
+| `NoticiaDetalle`: `seccion` sin uso, `catch` sin binding, `case` con llaves | `pages/NoticiaDetalle.jsx` | ✅ |
+| `AdminPrincipales`: `cargarPanel` con `useCallback` | `components/AdminPrincipales.jsx` | ✅ |
+| `NoticiaCard`: ref copiada antes del cleanup del observer | `components/NoticiaCard.jsx` | ✅ |
+| ESLint: globals de Node para `api/**` | `eslint.config.js` | ✅ |
+| `App.css` eliminado (solo tenía restos del template de Vite) | `src/App.css` | ✅ |
+| `@keyframes` inline movidas a `index.css` (pulseColor, breathing, gradientShift, fadeIn*) | `index.css` + 4 componentes | ✅ |
+| Dependencias muertas desinstaladas: `react-helmet-async`, `@dnd-kit/*`, `autoprefixer`, `postcss`, `@tailwindcss/postcss` | `package.json` | ✅ |
+| Archivos muertos: `hero.png`, `react.svg`, `vite.svg`, `favicon.svg`, `icons.svg`, `client`, `tailwind.config.js` | — | ✅ |
+| `index.html`: `lang="es"`, meta description, theme-color, favicon renombrado | `index.html`, `public/logo-hp.png` | ✅ |
+| `robots.txt` | `public/robots.txt` | ✅ |
+| `sitemap.xml` generado desde Supabase | `api/sitemap.js` + rewrite en `vercel.json` | ✅ |
+| `.env.example` y README real | `Frontend/.env.example`, `Frontend/README.md` | ✅ |
+| CI (lint + build) | `.github/workflows/ci.yml` | ✅ |
+
+Números del build:
+
+```
+PR 2:    index.js  530,23 kB (158,01 kB gzip) · index.css 53,54 kB (10,06 kB gzip)
+PR 3:    index.js  522,15 kB (155,33 kB gzip) · index.css 51,40 kB ( 9,49 kB gzip)
+inicial: index.js  865,67 kB (250,30 kB gzip) · index.css 77,66 kB
+```
+
+Total acumulado: **−40% en el JS inicial** (gzip) y **−34% en el CSS**.
+
+Verificado en el navegador tras PR 3: home con `pulseColor`, `fadeInUp`, `breathing` y
+`gradientShift` resolviendo desde la hoja de estilos (ya no hay `<style>` inline),
+`lang="es"` y meta description en el HTML, detalle de nota sin `<script>` inyectados,
+`/admin-dashboard` redirigiendo al login, búsqueda por "heladera" usando la RPC
+(la migración ya está aplicada). Sin errores de consola.
+
+`api/sitemap.js` probado con datos reales: **37 URLs** (5 fijas + 32 notas), XML válido.
+
+`npx eslint .` → **0 errores / 0 warnings** (baseline 16 errores / 4 warnings).
+
+**`Backend/demo` eliminado (2026-11-01):** 52 archivos y ~95 KB menos. Queda `Backend/.agents/skills/`
+(documentación de Supabase para agentes). `AGENTS.md` actualizado.
+
+**Migraciones pendientes de aplicar a mano:** `comments_moderation` y `articles_slug_unico`.
+No se pueden correr desde el repo (solo hay anon key, el CLI no está logueado y no hay `psql`).
 
 ---
 

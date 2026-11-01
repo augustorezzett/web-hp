@@ -63,24 +63,6 @@ const Navbar = () => {
     <nav className={`bg-white/95 backdrop-blur-md relative sticky top-0 z-50 shadow-sm transition-all duration-500 w-full ${
       isScrolled ? 'h-16' : 'h-20'
     }`}>
-      <style>{`
-        @keyframes breathing {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0.85; }
-        }
-        .animate-breathing {
-          animation: breathing 8s ease-in-out infinite;
-        }
-        @keyframes gradientShift {
-          0% { background-position: 0% 50%; }
-          100% { background-position: 200% 50%; }
-        }
-        .animate-gradient {
-          background-size: 200% 100%;
-          animation: gradientShift 20s linear infinite alternate;
-        }
-      `}</style>
-
       {/* Borde degradado inferior */}
       <div className="absolute bottom-0 left-0 w-full h-[2px] bg-gradient-to-r from-[#1860FA] via-[#D82727] to-[#1860FA] animate-gradient z-20"></div>
       

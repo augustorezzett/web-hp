@@ -148,13 +148,6 @@ const MasActualidad = ({ categoria = null, showTag = true }) => {
         </h3>
       </div>
 
-      <style>{`
-        @keyframes pulseColor {
-          0%, 100% { background-color: #D82727; }
-          50% { background-color: #1860FA; }
-        }
-      `}</style>
-
       <div className="grid grid-cols-1 gap-x-4 gap-y-3.5 md:grid-cols-2 lg:grid-cols-3">
         {contenido}
       </div>

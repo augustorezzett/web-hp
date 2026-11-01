@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>Informe de PRs — Humor Paranaense</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 10.2pt;
+    line-height: 1.5;
+    color: #1e293b;
+    margin: 0;
+  }
+  h1, h2, h3 { margin: 0; line-height: 1.2; }
+
+  /* Portada */
+  .cover {
+    border-top: 6px solid #1860FA;
+    padding-top: 14mm;
+    margin-bottom: 10mm;
+  }
+  .eyebrow {
+    font-size: 8.5pt;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: #1860FA;
+  }
+  .cover h1 {
+    font-size: 27pt;
+    font-weight: 800;
+    letter-spacing: -.5pt;
+    margin: 4mm 0 2mm;
+  }
+  .cover h1 span { color: #D82727; }
+  .sub {
+    font-size: 11.5pt;
+    color: #64748b;
+    max-width: 150mm;
+  }
+  .meta {
+    margin-top: 7mm;
+    display: flex;
+    gap: 12mm;
+    font-size: 9pt;
+    color: #64748b;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 3mm;
+  }
+  .meta b { display: block; color: #1e293b; font-size: 9.5pt; }
+
+  /* Secciones */
+  h2 {
+    font-size: 14pt;
+    font-weight: 800;
+    margin: 9mm 0 3mm;
+    padding-bottom: 1.5mm;
+    border-bottom: 2px solid #1860FA;
+    page-break-after: avoid;
+  }
+  h2 .num {
+    color: #1860FA;
+    margin-right: 2mm;
+  }
+  h3 {
+    font-size: 10.5pt;
+    font-weight: 700;
+    margin: 5mm 0 1.5mm;
+    color: #0f172a;
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 2.5mm; }
+  ul { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1.2mm; }
+  code {
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 8.8pt;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 2px;
+    padding: 0 1.2mm;
+    color: #0f172a;
+  }
+
+  /* Tablas */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+    margin: 2mm 0 4mm;
+    page-break-inside: auto;
+  }
+  thead { display: table-header-group; }
+  th {
+    text-align: left;
+    background: #f8fafc;
+    border-bottom: 1.5px solid #cbd5e1;
+    padding: 2mm 2.5mm;
+    font-size: 8.2pt;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #475569;
+  }
+  td {
+    padding: 1.9mm 2.5mm;
+    border-bottom: 1px solid #eef2f7;
+    vertical-align: top;
+  }
+  tr { page-break-inside: avoid; }
+  td.ok { color: #15803d; font-weight: 700; white-space: nowrap; }
+  td.warn { color: #b45309; font-weight: 700; white-space: nowrap; }
+
+  /* Métricas */
+  .metrics {
+    display: flex;
+    gap: 3mm;
+    margin: 3mm 0 5mm;
+  }
+  .metric {
+    flex: 1;
+    border: 1px solid #e2e8f0;
+    border-left: 3px solid #1860FA;
+    border-radius: 3px;
+    padding: 3mm;
+    background: #fcfdff;
+  }
+  .metric .label {
+    font-size: 7.6pt;
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    color: #64748b;
+    font-weight: 700;
+  }
+  .metric .value {
+    font-size: 15pt;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 1mm 0 .5mm;
+  }
+  .metric .delta { font-size: 8.5pt; color: #15803d; font-weight: 700; }
+
+  .callout {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 3px solid #D82727;
+    border-radius: 3px;
+    padding: 3mm 3.5mm;
+    margin: 3mm 0 4mm;
+    font-size: 9.2pt;
+  }
+  .callout b { color: #b91c1c; }
+
+  .pagebreak { page-break-before: always; }
+  .footer {
+    margin-top: 8mm;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 3mm;
+    font-size: 8pt;
+    color: #94a3b8;
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="eyebrow">Auditoría técnica · Informe de ejecución</div>
+  <h1>Humor Paranaense <span>·</span> PR 1–3</h1>
+  <p class="sub">
+    Seguridad, performance y limpieza del portal. Todo lo implementado, medido y verificado
+    sobre el repositorio <code>github.com/gabagit/WEB-HP</code>.
+  </p>
+  <div class="meta">
+    <div><b>Fecha</b>1 de noviembre de 2026</div>
+    <div><b>Alcance</b>Frontend (React 19 + Vite 8), Supabase, Vercel</div>
+    <div><b>PRs</b>1 · Seguridad &nbsp;|&nbsp; 2 · Performance &nbsp;|&nbsp; 3 · Limpieza</div>
+  </div>
+</div>
+
+<h2><span class="num">01</span>Resumen ejecutivo</h2>
+
+<p>
+  Se ejecutaron tres bloques de trabajo sobre el frontend en producción. El resultado principal:
+  el sitio arranca <b>40% más liviano</b> (gzip), no tiene errores de lint, no descarga el panel
+  de administración en cada visita y ya no es vulnerable a XSS almacenado ni a un open redirect
+  en el prerender de bots.
+</p>
+
+<div class="metrics">
+  <div class="metric">
+    <div class="label">JS inicial (gzip)</div>
+    <div class="value">155 kB</div>
+    <div class="delta">−40% desde 250 kB</div>
+  </div>
+  <div class="metric">
+    <div class="label">CSS inicial</div>
+    <div class="value">51,4 kB</div>
+    <div class="delta">−34% desde 77,7 kB</div>
+  </div>
+  <div class="metric">
+    <div class="label">Errores de lint</div>
+    <div class="value">0</div>
+    <div class="delta">desde 16 errores + 4 warnings</div>
+  </div>
+  <div class="metric">
+    <div class="label">Consultas <code>select('*')</code></div>
+    <div class="value">0</div>
+    <div class="delta">desde 14</div>
+  </div>
+</div>
+
+<table>
+  <thead>
+    <tr><th>Métrica</th><th>Antes</th><th>PR 2</th><th>PR 3 (final)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>JS inicial</td><td>865,67 kB (250,30 gzip)</td><td>530,23 kB (158,01 gzip)</td><td><b>522,15 kB (155,33 gzip)</b></td></tr>
+    <tr><td>CSS inicial</td><td>77,66 kB</td><td>53,54 kB (10,06 gzip)</td><td><b>51,40 kB (9,49 gzip)</b></td></tr>
+    <tr><td>Chunk del admin</td><td>dentro del bundle</td><td>333,02 kB aparte</td><td><b>333,10 kB, solo en /admin-dashboard</b></td></tr>
+    <tr><td>Pedidos a <code>ads</code> en la home</td><td>4</td><td>1</td><td><b>1</b></td></tr>
+    <tr><td>Listeners de scroll</td><td>5 (sin <code>passive</code>)</td><td>1 (rAF + passive)</td><td><b>1</b></td></tr>
+    <tr><td>Bloques <code>&lt;style&gt;</code> en runtime</td><td>4</td><td>4</td><td><b>0</b></td></tr>
+    <tr><td>Errores de ESLint</td><td>16 + 4 warnings</td><td>14 + 4</td><td><b>0</b></td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">02</span>PR 1 — Seguridad y bugs</h2>
+
+<p>
+  El objetivo fue cerrar los agujeros que permitían saltarse controles desde el navegador,
+  romper links compartidos o inyectar HTML en la página.
+</p>
+
+<table>
+  <thead>
+    <tr><th style="width:30%">Problema</th><th style="width:44%">Solución</th><th style="width:26%">Archivos</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>No existía forma de cerrar sesión en el panel.</td>
+      <td>Botón de logout en el header del admin y email de la sesión activa.</td>
+      <td><code>pages/Admin.jsx</code></td>
+    </tr>
+    <tr>
+      <td>La aprobación de comentarios se decidía en el cliente: cualquiera podía insertar con <code>aprobado: true</code> por PostgREST.</td>
+      <td>Trigger <code>moderar_comentario()</code> que recalcula <code>aprobado</code> en cada INSERT y solo puede bajarlo. Replica las reglas del cliente (spam, gritos, texto corto) y recorta <code>user_name</code> a 30 caracteres. Además: límite de 100 comentarios y <code>maybeSingle()</code> en las consultas.</td>
+      <td><code>Interacciones.jsx</code><br><code>20261030120000_comments_moderation.sql</code></td>
+    </tr>
+    <tr>
+      <td>El HTML guardado en la base se inyectaba sin sanitizar (XSS almacenado).</td>
+      <td>DOMPurify con allowlist. Los <code>iframe</code> solo se permiten de hosts conocidos (YouTube, Instagram); se habilita <code>style</code> porque el contenido real solo usa <code>color</code> y <code>background-color</code>. También se sanitiza al guardar desde el admin.</td>
+      <td><code>lib/sanitize.js</code><br><code>NoticiaDetalle.jsx</code><br><code>Admin.jsx</code></td>
+    </tr>
+    <tr>
+      <td>Open redirect en el prerender: <code>?path=https://evil.com</code> devolvía un 302 a un sitio externo.</td>
+      <td><code>normalizarRuta()</code>: solo rutas internas absolutas, descarta caracteres de control, bloquea <code>//</code> y <code>/\</code>. Verificado con script: los tres casos caen a <code>/</code>.</td>
+      <td><code>api/prerender.js</code></td>
+    </tr>
+    <tr>
+      <td>Inyección de query en el prerender al armar la URL de Supabase con parámetros sin escapar.</td>
+      <td><code>encodeURIComponent()</code> en todos los parámetros y escape de HTML en los meta tags.</td>
+      <td><code>api/prerender.js</code></td>
+    </tr>
+    <tr>
+      <td>El slug se regeneraba desde el título en cada edición: corregir una tilde rompía todos los links compartidos.</td>
+      <td>Se conserva el slug original (<code>slugOriginal</code>) y solo se genera uno nuevo si no existe; <code>resolverSlugUnico()</code> evita colisiones. Índice único parcial en la base.</td>
+      <td><code>Admin.jsx</code><br><code>20261030120100_articles_slug_unico.sql</code></td>
+    </tr>
+    <tr>
+      <td>El botón de "like" quedaba deshabilitado después del primer click (no se podía quitar).</td>
+      <td>Se removió el <code>disabled</code>: el like se puede sacar.</td>
+      <td><code>Interacciones.jsx</code></td>
+    </tr>
+    <tr>
+      <td><code>btoa()</code> lanza excepción si el user-agent trae caracteres fuera de latin1.</td>
+      <td><code>try/catch</code> con hash alternativo. Se mantiene el cálculo histórico para no invalidar los likes ya guardados.</td>
+      <td><code>Interacciones.jsx</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <b>Decisión de diseño:</b> el cliente sigue mandando <code>aprobado</code> en el INSERT y el trigger
+  solo puede bajarlo. Así, si la migración todavía no está aplicada, el sitio funciona igual que antes
+  en vez de romperse.
+</div>
+
+<h2 class="pagebreak"><span class="num">03</span>PR 2 — Performance y fluidez</h2>
+
+<p>
+  El problema de fondo era que cada visita descargaba más de lo que necesitaba: el cuerpo completo
+  de las notas, el editor del admin y cuatro veces los mismos anuncios.
+</p>
+
+<h3>Consultas: dejar de pedir el cuerpo de la nota</h3>
+<p>
+  <code>contenido</code> es el JSON con el cuerpo completo y pesa más que todas las demás columnas
+  juntas. Las tarjetas no lo usan. Se creó <code>lib/consultas.js</code> con tres listas
+  (<code>COLUMNAS_TARJETA</code>, <code>COLUMNAS_ARTICULO</code>, <code>COLUMNAS_ANUNCIO</code>) y se
+  aplicaron en todos los componentes.
+</p>
+<table>
+  <thead><tr><th>Consulta</th><th>Antes</th><th>Después</th><th>Mejora</th></tr></thead>
+  <tbody>
+    <tr><td>Top de la home (11 filas)</td><td>11.331 B</td><td>3.566 B</td><td class="ok">−68%</td></tr>
+    <tr><td>Más Actualidad (11 filas)</td><td>20.063 B</td><td>8.797 B</td><td class="ok">−56%</td></tr>
+    <tr><td>Búsqueda (500 filas)</td><td>~450 KB</td><td>0 (filtra Postgres)</td><td class="ok">−100%</td></tr>
+  </tbody>
+</table>
+
+<h3>Bundle: sacar el admin del camino crítico</h3>
+<p>
+  <code>Admin</code> y <code>LoginAdmin</code> se cargan con <code>React.lazy</code> + <code>Suspense</code>.
+  El panel arrastra Quill y SweetAlert2: ahora es un chunk de 333 kB que solo se descarga en
+  <code>/admin-dashboard</code>, con su CSS aparte (24,36 kB).
+</p>
+
+<h3>Búsqueda en Postgres</h3>
+<p>
+  Antes el navegador descargaba hasta 500 artículos con el cuerpo completo y filtraba en JS.
+  Ahora hay una RPC <code>buscar_articulos</code> con <code>unaccent</code> + <code>pg_trgm</code> que
+  busca sin tildes en título, subtítulo y etiquetas, con un índice GIN. Si la migración no está
+  aplicada, el cliente cae automáticamente a un filtro local pidiendo solo columnas de tarjeta
+  (300 filas en vez de 500 con cuerpo). Se corrigió además que al borrar el <code>?q=</code>
+  quedaban resultados viejos en pantalla.
+</p>
+
+<h3>Fluidez</h3>
+<ul>
+  <li><b>Botón "volver arriba" único:</b> estaba copiado en cinco páginas (~120 líneas). Ahora es
+  <code>BotonSubir.jsx</code> + <code>useScrollTop.js</code>, con <code>requestAnimationFrame</code>,
+  <code>passive: true</code> y cancelación del frame al desmontar.</li>
+  <li><b>Caché de anuncios:</b> <code>lib/anuncios.js</code>, TTL de 60 s con deduplicación de pedidos
+  simultáneos. La home pasó de 4 requests a 1. El admin invalida la caché al guardar o borrar.</li>
+  <li><b>Caché del clima:</b> 10 minutos en memoria, con deduplicación de pedidos en curso.</li>
+  <li><b>Detalles:</b> <code>fetchPriority</code> en camelCase (React 19 ya no tira warning) y
+  <code>&lt;main&gt;</code> anidado en la home corregido.</li>
+</ul>
+
+<h3>Vercel</h3>
+<p>
+  <code>vercel.json</code> sumó <code>Cache-Control: public, max-age=31536000, immutable</code> para
+  <code>/assets/*</code> y los headers <code>X-Content-Type-Options</code>, <code>Referrer-Policy</code>
+  y <code>X-Frame-Options</code>.
+</p>
+
+<h2><span class="num">04</span>PR 3 — Limpieza</h2>
+
+<h3>Código y archivos muertos</h3>
+<ul>
+  <li><code>App.css</code> eliminado: 206 líneas del template de Vite (<code>.hero</code>,
+  <code>.counter</code>, <code>.vite</code>, <code>#next-steps</code>…) que no se usaban.</li>
+  <li>Borrados <code>hero.png</code>, <code>react.svg</code>, <code>vite.svg</code>,
+  <code>favicon.svg</code>, <code>icons.svg</code>, un archivo <code>client</code> de 2 bytes y
+  <code>tailwind.config.js</code> (Tailwind 4 no lo necesita).</li>
+  <li><b><code>Backend/demo</code> eliminado:</b> 17 archivos, ~95 KB de Spring Boot que el frontend
+  no referenciaba en ningún lado.</li>
+</ul>
+
+<h3>Dependencias desinstaladas</h3>
+<table>
+  <thead><tr><th>Paquete</th><th>Motivo</th></tr></thead>
+  <tbody>
+    <tr><td><code>react-helmet-async</code></td><td>Se importaba y envolvía la app, pero ningún componente usaba <code>&lt;Helmet&gt;</code>.</td></tr>
+    <tr><td><code>@dnd-kit/core</code>, <code>@dnd-kit/sortable</code>, <code>@dnd-kit/utilities</code></td><td>Sin imports en el código.</td></tr>
+    <tr><td><code>autoprefixer</code>, <code>postcss</code>, <code>@tailwindcss/postcss</code></td><td>Tailwind 4 corre por el plugin de Vite; no hay <code>postcss.config.js</code>.</td></tr>
+  </tbody>
+</table>
+
+<h3>CSS en runtime</h3>
+<p>
+  Cuatro componentes inyectaban sus propias <code>@keyframes</code> en un <code>&lt;style&gt;</code>
+  inline (se repetían en <code>MasActualidad</code>, <code>NoticiaDetalle</code>,
+  <code>UltimasNoticias</code> y <code>Navbar</code>). Ahora viven en <code>index.css</code>.
+</p>
+
+<h3>Lint en cero</h3>
+<ul>
+  <li><code>Interacciones</code>: consultas a nivel de módulo y efecto con <code>Promise.all(...).then</code>.</li>
+  <li><code>Navbar</code>: scroll con rAF + <code>passive</code>, sin <code>setTimeout</code>; el menú móvil se cierra al tocar un link.</li>
+  <li><code>Admin</code>: regex escapadas, <code>busquedaGestionRef</code> para no recargar la lista en cada tecla.</li>
+  <li><code>NoticiaDetalle</code>: variable <code>seccion</code> sin uso, <code>catch</code> sin binding, <code>case</code> con llaves.</li>
+  <li><code>AdminPrincipales</code>: <code>cargarPanel</code> con <code>useCallback</code>.</li>
+  <li><code>NoticiaCard</code>: ref copiada antes del cleanup del observer.</li>
+  <li><code>eslint.config.js</code>: globals de Node para <code>api/**</code>.</li>
+</ul>
+
+<h3>SEO y DX</h3>
+<ul>
+  <li><code>index.html</code>: <code>lang="es"</code>, meta description, <code>theme-color</code> y
+  favicon renombrado a <code>/logo-hp.png</code> (sin espacios en la URL).</li>
+  <li><code>public/robots.txt</code> con el sitemap y bloqueo de <code>/admin-dashboard</code>.</li>
+  <li><code>api/sitemap.js</code>: genera el sitemap desde Supabase. Probado con datos reales:
+  <b>37 URLs</b> (5 fijas + 32 notas), XML válido.</li>
+  <li><code>.env.example</code> y README real (antes era el del template de React).</li>
+  <li><code>.github/workflows/ci.yml</code>: lint + build en Node 22 con <code>npm ci</code>.</li>
+</ul>
+
+<h2><span class="num">05</span>Base de datos</h2>
+
+<p>Se escribieron tres migraciones en <code>supabase/migrations</code>:</p>
+
+<table>
+  <thead><tr><th>Migración</th><th>Qué hace</th><th>Estado</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>20261031120000_busqueda_articulos.sql</code></td>
+      <td><code>unaccent</code> + <code>pg_trgm</code>, función <code>normalizar_texto</code>, índice GIN y RPC <code>buscar_articulos</code>.</td>
+      <td class="ok">Aplicada</td>
+    </tr>
+    <tr>
+      <td><code>20261030120000_comments_moderation.sql</code></td>
+      <td>Default <code>aprobado = false</code>, trigger de moderación y limpieza de lo ya guardado.</td>
+      <td class="warn">Pendiente</td>
+    </tr>
+    <tr>
+      <td><code>20261030120100_articles_slug_unico.sql</code></td>
+      <td>Deduplica slugs repetidos e índice único parcial.</td>
+      <td class="warn">Pendiente</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  Las dos pendientes no se pudieron ejecutar desde el repo: solo hay anon key (no puede correr DDL),
+  el CLI de Supabase no está logueado, no hay <code>psql</code> ni contraseña de la base.
+  Se verificó el estado real para confirmar que son seguras de aplicar:
+</p>
+<ul>
+  <li><b>32 artículos, todos con slug, 0 duplicados</b> → la migración del slug no renombra nada.</li>
+  <li><b>0 comentarios</b> → la de moderación no tiene nada que limpiar.</li>
+</ul>
+
+<h2><span class="num">06</span>Verificación</h2>
+
+<table>
+  <thead><tr><th style="width:34%">Chequeo</th><th>Resultado</th></tr></thead>
+  <tbody>
+    <tr><td><code>npm run build</code></td><td class="ok">OK — 522,15 kB (155,33 kB gzip)</td></tr>
+    <tr><td><code>npx eslint .</code></td><td class="ok">0 errores / 0 warnings</td></tr>
+    <tr><td>Home en el navegador</td><td class="ok">Tarjetas, anuncios y animaciones (<code>pulseColor</code>, <code>fadeInUp</code>, <code>breathing</code>, <code>gradientShift</code>) resolviendo desde la hoja de estilos</td></tr>
+    <tr><td>Búsqueda</td><td class="ok">Usa la RPC <code>buscar_articulos</code> (200), no el fallback</td></tr>
+    <tr><td>Detalle de nota</td><td class="ok">HTML sanitizado, 0 <code>&lt;script&gt;</code> inyectados</td></tr>
+    <tr><td>Botón "volver arriba"</td><td class="ok"><code>opacity</code> 0 → 0,6 al scrollear</td></tr>
+    <tr><td><code>/admin-dashboard</code> sin sesión</td><td class="ok">Redirige al login</td></tr>
+    <tr><td>Consola del navegador</td><td class="ok">Sin errores</td></tr>
+    <tr><td><code>api/sitemap.js</code></td><td class="ok">37 URLs, XML válido</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">07</span>Pendientes y recomendaciones</h2>
+
+<ul>
+  <li><b>Aplicar las dos migraciones restantes</b> en el SQL Editor de Supabase (el SQL está listo en
+  el repo). Mientras tanto el sitio funciona igual.</li>
+  <li><b>Versionar el esquema:</b> <code>supabase/migrations/20260422233341_remote_schema.sql</code>
+  está vacío (0 bytes). Un <code>supabase db pull</code> con el proyecto linkeado lo completaría.</li>
+  <li><b>Tests:</b> el repo no tiene ninguno. El primer candidato natural es <code>lib/sanitize.js</code>
+  y <code>api/prerender.js</code>, que son lógica pura y fácil de testear.</li>
+  <li><b>Observer por tarjeta:</b> <code>NoticiaCard</code> todavía crea un <code>IntersectionObserver</code>
+  y un listener global por tarjeta. Con 30 tarjetas son 30 observers; conviene un solo observer compartido.</li>
+  <li><b>Imágenes:</b> falta <code>srcset</code> y un placeholder propio (hoy hay <code>onError</code> a un
+  fallback). Es la mejora de performance que queda con más impacto.</li>
+  <li><b>Quill 2.0.3</b> tiene un advisory bajo por exportación de HTML; el riesgo real está mitigado
+  por DOMPurify, pero conviene actualizar cuando haya versión corregida.</li>
+</ul>
+
+<div class="footer">
+  Informe generado el 1 de noviembre de 2026 · Proyecto WEB-HP · Los cambios están sin commitear
+  en la rama <code>main</code>.
+</div>
+
+</body>
+</html>

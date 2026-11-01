@@ -12,6 +12,10 @@
       "destination": "/api/prerender?seccion=:seccion&slug=:slug"
     },
     {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

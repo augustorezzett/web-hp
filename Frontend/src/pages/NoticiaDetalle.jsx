@@ -524,13 +524,6 @@ const NoticiaDetalle = () => {
 
         {masActualidad.length > 0 && (
           <section className="w-full mt-6 pb-0 mb-0 block relative">
-            <style dangerouslySetInnerHTML={{ __html: `
-              @keyframes pulseColor {
-                0%, 100% { background-color: #D82727; }
-                50% { background-color: #1860FA; }
-              }
-            `}} />
-
             <div className="flex items-center mb-3">
               <div className="relative flex mr-4">
                 <span className="h-3 w-3 rounded-full bg-[#D82727] animate-[pulseColor_3s_infinite]"></span>
