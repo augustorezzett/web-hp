@@ -2,7 +2,6 @@ import { supabase } from './supabaseClient';
 import { COLUMNAS_ANUNCIO } from './consultas';
 
 // Caché compartida de anuncios.
-//
 // Antes, una sola carga de la home pedía `ads` cuatro veces (BannerHeader,
 // BannerSeccion, TopNoticias y MasActualidad). Ahora se descarga una vez y se
 // reparte por ubicación; el TTL corto evita mostrar cambios del admin por mucho
