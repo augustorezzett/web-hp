@@ -79,11 +79,6 @@ const NoticiaCard = ({ noticia, size = 'default', showTag = true, mobileCompact 
             className="object-cover w-full h-full transition-transform duration-700 ease-in-out md:group-hover:scale-110"
           />
 
-          {/* Fundido corto al pie de la foto: la imagen conserva su borde y su opacidad */}
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white via-white/25 to-transparent"
-            aria-hidden="true"
-          />
           {showTag && noticia.categoria && (
             <span className="absolute top-3 left-3 md:top-4 md:left-4 bg-[#D82727] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-lg z-10">
               {noticia.categoria}
