@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
-const NoticiaCard = ({ noticia, size = 'default', showTag = true, mobileCompact = false }) => {
+const NoticiaCard = ({ noticia, size = 'default', showTag = true, mobileCompact = false, showSubtitulo = true }) => {
   const isBig = size === 'big';
   const isLead = size === 'lead';
   const isSide = size === 'side';
@@ -101,7 +101,7 @@ const NoticiaCard = ({ noticia, size = 'default', showTag = true, mobileCompact 
             {noticia.titulo}
           </h3>
           
-          {!isCompact && (
+          {!isCompact && showSubtitulo && (
             <div className="grow">
               <p className="text-slate-500 text-xs md:text-sm leading-relaxed text-left line-clamp-3 overflow-hidden wrap-break-word">
                 {noticia.subtitulo || "Sin subtítulo disponible"}

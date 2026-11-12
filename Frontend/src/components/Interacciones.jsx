@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabaseClient';
+import { mostrarAlerta, mostrarConfirmacion } from '../utils/alertas';
 
 // Función para calcular el tiempo relativo estilo Instagram
 const obtenerTiempoHace = (fechaStr) => {
@@ -87,6 +88,8 @@ const Interacciones = ({ articleId }) => {
   const [likes, setLikes] = useState(0);
   const [yaDioLike, setYaDioLike] = useState(false);
   const [mostrarCompartir, setMostrarCompartir] = useState(false);
+  const [esAdmin, setEsAdmin] = useState(false);
+  const [eliminandoId, setEliminandoId] = useState(null);
 
   const fetchDatos = useCallback(async () => {
     const datos = await consultarInteracciones(articleId);
@@ -112,6 +115,25 @@ const Interacciones = ({ articleId }) => {
       vigente = false;
     };
   }, [articleId]);
+
+  // El botón de borrar solo se muestra si hay una sesión de admin activa.
+  // El permiso real lo valida RLS en Supabase.
+  useEffect(() => {
+    let vigente = true;
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (vigente) setEsAdmin(Boolean(data?.session));
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_evento, session) => {
+      setEsAdmin(Boolean(session));
+    });
+
+    return () => {
+      vigente = false;
+      subscription.unsubscribe();
+    };
+  }, []);
 
   const analizarComentario = (txt) => {
     const min = txt.toLowerCase();
@@ -148,6 +170,41 @@ const Interacciones = ({ articleId }) => {
       alert("Error al enviar comentario.");
     }
     setEnviando(false);
+  };
+
+  const handleEliminarComentario = async (comentario) => {
+    if (eliminandoId) return;
+
+    const { isConfirmed } = await mostrarConfirmacion(
+      'Eliminar comentario',
+      `¿Borrar el comentario de ${comentario.user_name}? Esta acción no se puede deshacer.`,
+      'ELIMINAR',
+      true
+    );
+    if (!isConfirmed) return;
+
+    setEliminandoId(comentario.id);
+
+    // .select() permite distinguir un borrado real de un DELETE bloqueado por RLS
+    // (PostgREST devuelve 0 filas sin error cuando la política no existe).
+    const { data, error } = await supabase
+      .from('comments')
+      .delete()
+      .eq('id', comentario.id)
+      .select('id');
+
+    if (error || !data?.length) {
+      console.error('No se pudo eliminar el comentario:', error?.message || 'sin filas afectadas');
+      mostrarAlerta(
+        'No se pudo eliminar',
+        'El borrado fue rechazado por la base de datos. Revisá que la política RLS de administradores esté aplicada.',
+        'error'
+      );
+    } else {
+      setComentarios((prev) => prev.filter((c) => c.id !== comentario.id));
+    }
+
+    setEliminandoId(null);
   };
 
   const handleLike = async () => {
@@ -321,6 +378,20 @@ const Interacciones = ({ articleId }) => {
                 <span className="text-[9px] font-medium text-slate-400 shrink-0 lowercase">
                   {obtenerTiempoHace(c.created_at)}
                 </span>
+                {esAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => handleEliminarComentario(c)}
+                    disabled={eliminandoId === c.id}
+                    title="Eliminar comentario (admin)"
+                    aria-label={`Eliminar comentario de ${c.user_name}`}
+                    className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-slate-300 hover:bg-red-50 hover:text-[#D82727] transition-colors disabled:opacity-40 cursor-pointer"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 7h12M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2m-7 0v12a1 1 0 001 1h6a1 1 0 001-1V7" />
+                    </svg>
+                  </button>
+                )}
               </div>
               <p className="text-slate-600 text-xs leading-relaxed font-medium text-left w-full wrap-break-word">{c.content}</p>
             </div>

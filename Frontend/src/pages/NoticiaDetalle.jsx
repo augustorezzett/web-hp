@@ -554,7 +554,7 @@ const NoticiaDetalle = () => {
                 
                 <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
                   {masActualidad.slice(actualidadPage * 3, (actualidadPage * 3) + 3).map((art) => (
-                    <NoticiaCard key={art.id} noticia={art} />
+                    <NoticiaCard key={art.id} noticia={art} showSubtitulo={false} />
                   ))}
                 </div>
 
@@ -562,6 +562,7 @@ const NoticiaDetalle = () => {
                   <NoticiaCard 
                     key={masActualidad[mobileActualidadIndex]?.id || mobileActualidadIndex} 
                     noticia={masActualidad[mobileActualidadIndex]} 
+                    showSubtitulo={false}
                   />
                 </div>
               </div>
