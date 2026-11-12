@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
-const NoticiaCard = ({ noticia, size = 'default', showTag = true, mobileCompact = false, showSubtitulo = true }) => {
+const NoticiaCard = ({ noticia, size = 'default', showTag = true, mobileCompact = false }) => {
   const isBig = size === 'big';
   const isLead = size === 'lead';
   const isSide = size === 'side';
@@ -78,7 +78,12 @@ const NoticiaCard = ({ noticia, size = 'default', showTag = true, mobileCompact 
             fetchPriority={isPrimary ? 'high' : 'low'}
             className="object-cover w-full h-full transition-transform duration-700 ease-in-out md:group-hover:scale-110"
           />
-          
+
+          {/* Fundido corto al pie de la foto: la imagen conserva su borde y su opacidad */}
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white via-white/25 to-transparent"
+            aria-hidden="true"
+          />
           {showTag && noticia.categoria && (
             <span className="absolute top-3 left-3 md:top-4 md:left-4 bg-[#D82727] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-lg z-10">
               {noticia.categoria}
@@ -101,7 +106,7 @@ const NoticiaCard = ({ noticia, size = 'default', showTag = true, mobileCompact 
             {noticia.titulo}
           </h3>
           
-          {!isCompact && showSubtitulo && (
+          {!isCompact && (
             <div className="grow">
               <p className="text-slate-500 text-xs md:text-sm leading-relaxed text-left line-clamp-3 overflow-hidden wrap-break-word">
                 {noticia.subtitulo || "Sin subtítulo disponible"}
