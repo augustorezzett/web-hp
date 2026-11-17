@@ -297,6 +297,8 @@ const Interacciones = ({ articleId }) => {
             </span>
           </div>
 
+
+
           {/* MENÚ DE REDES DESPLEGADO */}
           <div className={`flex items-center gap-1.5 h-14 transition-all duration-300 ${mostrarCompartir ? 'opacity-100 scale-100 relative' : 'opacity-0 pointer-events-none scale-90 absolute'}`}>
             <button onClick={() => setMostrarCompartir(false)} className={claseBotonCircular} title="Cerrar">
