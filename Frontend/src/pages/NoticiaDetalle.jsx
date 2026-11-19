@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabaseClient';
 import Interacciones from '../components/Interacciones';
 import NoticiaCard from '../components/NoticiaCard';
 import BannerPublicidad from '../components/BannerPublicidad';
+import CargandoNoticia from '../components/CargandoNoticia';
 import { sanitizarHTML } from '../lib/sanitize';
 import { COLUMNAS_ARTICULO, COLUMNAS_TARJETA } from '../lib/consultas';
 import { obtenerAnuncios } from '../lib/anuncios';
@@ -368,7 +369,7 @@ const NoticiaDetalle = () => {
     });
   };
 
-  if (loading) return <div className="flex justify-center py-20 font-black text-slate-400 animate-pulse">CARGANDO...</div>;
+  if (loading) return <CargandoNoticia />;
   if (!noticia) return <div className="text-center py-20 font-bold text-slate-500">Noticia no encontrada.</div>;
 
   return (

@@ -103,6 +103,16 @@ h1 {
   animation: breathing 8s ease-in-out infinite;
 }
 
+/* Latido del logo en la pantalla de carga del detalle. */
+@keyframes latidoLogo {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.9); }
+}
+
+.animate-latido {
+  animation: latidoLogo 1.8s ease-in-out infinite;
+}
+
 @keyframes gradientShift {
   0% { background-position: 0% 50%; }
   100% { background-position: 200% 50%; }
