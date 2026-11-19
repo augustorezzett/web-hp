@@ -391,12 +391,13 @@ const NoticiaDetalle = () => {
             </Link>
           </div>
 
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tighter leading-[1.05] mb-6 max-w-4xl text-black break-words text-left">
+          {/* El tamaño chico en celular se define en index.css (h1.titulo-nota). */}
+          <h1 className="titulo-nota text-3xl md:text-4xl lg:text-5xl font-black tracking-tighter leading-[1.05] mb-6 max-w-4xl text-black break-words text-left">
             {noticia.titulo}
           </h1>
 
           {noticia.subtitulo && (
-            <p className="text-lg md:text-xl text-slate-600 leading-relaxed font-medium mb-6 max-w-4xl break-words text-left">
+            <p className="text-base md:text-xl text-slate-600 leading-relaxed font-medium mb-6 max-w-4xl break-words text-left">
               {noticia.subtitulo}
             </p>
           )}

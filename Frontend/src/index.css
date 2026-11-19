@@ -58,6 +58,18 @@ h1 {
   margin: 32px 0;
 }
 
+/* Título de la nota en el detalle: SOLO en celular se achica para leerlo cómodo.
+   Va acá y no como utilidad de Tailwind porque esta regla de h1 (sin @layer) gana
+   sobre text-2xl / md:text-4xl, así que en el celular el título igual medía 56px. */
+@media (max-width: 767px) {
+  h1.titulo-nota {
+    font-size: 26px;
+    line-height: 1.3;
+    letter-spacing: -0.5px;
+    margin: 20px 0;
+  }
+}
+
 .ql-editor-content {
   display: -webkit-box;
   -webkit-line-clamp: 3;

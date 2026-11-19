@@ -258,6 +258,26 @@ const Interacciones = ({ articleId }) => {
 
   const currentUrl = encodeURIComponent(window.location.href);
   const currentTitle = encodeURIComponent(document.title || "Humor Paranaense");
+
+  // En móvil el botón abre el menú nativo del sistema (WhatsApp, Instagram, etc.).
+  // Si el navegador no lo soporta o el usuario cancela, cae al menú de redes de siempre.
+  const abrirMenuCompartir = async () => {
+    const esMovil = window.matchMedia('(max-width: 767px)').matches;
+
+    if (esMovil && typeof navigator.share === 'function') {
+      const titulo = document.title || 'Humor Paranaense';
+      try {
+        await navigator.share({ title: titulo, text: titulo, url: window.location.href });
+        return;
+      } catch (error) {
+        // AbortError = el usuario cerró el menú, no hay que hacer nada más.
+        if (error?.name === 'AbortError') return;
+        console.error('No se pudo abrir el menú de compartir:', error);
+      }
+    }
+
+    setMostrarCompartir(true);
+  };
   const claseBotonCircular = "flex items-center justify-center w-8 h-8 rounded-full border-[1.5px] border-[transparent] bg-slate-100 hover:bg-slate-200 text-slate-600 transition-all duration-300 shrink-0 cursor-pointer";
 
   return (
@@ -287,7 +307,8 @@ const Interacciones = ({ articleId }) => {
         <div className="flex flex-col items-center h-20 justify-start relative">
           <div className={`flex flex-col items-center transition-all duration-300 ${mostrarCompartir ? 'opacity-0 pointer-events-none scale-90 absolute' : 'opacity-100 scale-100 relative'}`}>
             <button 
-              onClick={() => setMostrarCompartir(true)}
+              onClick={abrirMenuCompartir}
+              aria-label="Compartir"
               className="w-14 h-14 rounded-full flex items-center justify-center text-xl shadow-md bg-slate-50 text-slate-400 hover:scale-110 hover:bg-blue-50 cursor-pointer transition-all"
             >
               🔗
