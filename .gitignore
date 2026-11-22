@@ -11,3 +11,7 @@ node_modules/
 .supabase/
 dist/
 build/
+
+# Java / Maven (artefactos de compilación)
+target/
+*.class
