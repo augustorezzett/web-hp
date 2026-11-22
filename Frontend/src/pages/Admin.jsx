@@ -4,6 +4,7 @@ import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 import { supabase } from '../lib/supabaseClient'; 
 import AdminPrincipales from '../components/AdminPrincipales';
+import AdminMetricas from '../components/AdminMetricas';
 import { mostrarAlerta, mostrarConfirmacion } from '../utils/alertas';
 import { sanitizarHTML } from '../lib/sanitize';
 import { COLUMNAS_ARTICULO } from '../lib/consultas';
@@ -22,7 +23,7 @@ const Admin = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   
-  const [activeTab, setActiveTab] = useState('principales'); 
+  const [activeTab, setActiveTab] = useState('metricas'); 
   const [noticiaSubTab, setNoticiaSubTab] = useState('crear');
   const [activeAdTab, setActiveAdTab] = useState('home'); 
   
@@ -741,6 +742,7 @@ const renderSlotsContainer = (ubicacion, cantidadSlots, tieneBanner = false, ban
       </div>
 
       <div className="flex flex-wrap gap-3 mb-10 border-b border-slate-200 pb-4">
+        <button onClick={() => setActiveTab('metricas')} className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all cursor-pointer ${activeTab === 'metricas' ? 'bg-[#1860FA] text-white shadow-md transform -translate-y-0.5' : 'bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700'}`}>MÉTRICAS</button>
         <button onClick={() => setActiveTab('principales')} className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all cursor-pointer ${activeTab === 'principales' ? 'bg-[#1860FA] text-white shadow-md transform -translate-y-0.5' : 'bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700'}`}>PRINCIPALES</button>
         <button onClick={() => { setActiveTab('noticia'); if(modoEdicionId) resetEditor(); }} className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all cursor-pointer ${activeTab === 'noticia' ? 'bg-[#1860FA] text-white shadow-md transform -translate-y-0.5' : 'bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700'}`}>PUBLICACIONES</button>
         <button onClick={() => setActiveTab('publicidad')} className={`px-8 py-3 rounded-2xl font-black text-xs tracking-widest uppercase transition-all cursor-pointer ${activeTab === 'publicidad' ? 'bg-[#1860FA] text-white shadow-md transform -translate-y-0.5' : 'bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700'}`}>PUBLICIDADES</button>
@@ -1100,6 +1102,12 @@ const renderSlotsContainer = (ubicacion, cantidadSlots, tieneBanner = false, ban
                 </div>
               )}
             </div>
+          </div>
+        )}
+
+        {activeTab === 'metricas' && (
+          <div className="animate-fade-in">
+            <AdminMetricas />
           </div>
         )}
 

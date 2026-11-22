@@ -8,6 +8,7 @@ import CargandoNoticia from '../components/CargandoNoticia';
 import { sanitizarHTML } from '../lib/sanitize';
 import { COLUMNAS_ARTICULO, COLUMNAS_TARJETA } from '../lib/consultas';
 import { obtenerAnuncios } from '../lib/anuncios';
+import { registrarVista } from '../lib/vistas';
 import BotonSubir from '../components/BotonSubir';
 
 const fallbackImg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='450' viewBox='0 0 800 450'%3E%3Crect width='800' height='450' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='24px' font-weight='bold' fill='%2394a3b8'%3EIMAGEN NO DISPONIBLE%3C/text%3E%3C/svg%3E";
@@ -59,8 +60,12 @@ const NoticiaDetalle = () => {
         if (retryArticulo) articulo = retryArticulo;
       }
 
-      if (articulo) setNoticia(articulo);
-      else console.error("No se encontró la noticia");
+      if (articulo) {
+        setNoticia(articulo);
+        registrarVista(articulo.id);
+      } else {
+        console.error("No se encontró la noticia");
+      }
 
       if (resAds.data) {
         const isRandom = resConfig.data?.aleatorio || false;
