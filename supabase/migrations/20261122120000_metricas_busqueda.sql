@@ -87,7 +87,7 @@ as $$
   limit 30;
 $$;
 
--- Igual que el resumen: solo el admin puede consultarlo.
+-- Igual que el resumen: solamente el admin puede consultarlo.
 revoke all on function public.metricas_articulos(text, integer) from public;
 revoke all on function public.metricas_articulos(text, integer) from anon;
 grant execute on function public.metricas_articulos(text, integer) to authenticated;
