@@ -4,16 +4,7 @@ Portal de noticias, memes y humor de Paraná y Entre Ríos.
 
 **En producción:** [humorparanaense.com.ar](https://humorparanaense.com.ar)
 
-> Proyecto real para un cliente. El código se publica con su autorización.
-
-### Publicación y seguridad
-
-Esta copia pública preserva la historia original del proyecto (autores, fechas y mensajes de commit). Antes de publicarla se auditó el historial completo:
-
-- **Sin credenciales en el repo:** `.env` nunca estuvo versionado; solo está la plantilla `.env.example`. La URL y la anon key de Supabase son públicas por diseño (viajan al navegador); la protección de los datos vive en las policies de RLS y en Supabase Auth.
-- **Emails personales anonimizados:** los commits de colaboradores con email personal se reescribieron a un alias `noreply` de GitHub.
-- **Sin ruido ajeno a la app:** se retiraron artefactos que no forman parte del producto.
-- **Los datos del negocio no están en el repo:** artículos, anuncios, comentarios y métricas viven en Supabase.
+> Proyecto real para un cliente. Se publica con su autorización, preservando la seguridad del proyecto original.
 
 ---
 
