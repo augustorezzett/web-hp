@@ -434,8 +434,37 @@ No se pueden correr desde el repo (solo hay anon key, el CLI no está logueado y
   documentación de Supabase para agentes más `skills-lock.json`, sin código de la app.
 - Los emails del historial de colaboración se reemplazaron por un alias `noreply`.
 - Pendiente conocido de severidad baja: `article_likes` permite leer `user_fingerprint`
-  con la clave anónima. El fix correcto (RPCs + revocar `SELECT`) queda documentado y
-  fuera de este repo.
+  y borrar likes con la clave anónima. El fix correcto (RPCs + revocar `SELECT` y
+  `DELETE`) queda documentado y fuera de este repo.
+
+---
+
+## 10. Endurecimiento de RLS (2026-12-19)
+
+Revisión de `pg_policies` sobre `public`. Había permisos de escritura abiertos a `anon`
+y lectura de comentarios sin moderar:
+
+| Tabla | Policy anterior | Riesgo | Reemplazo |
+|---|---|---|---|
+| `ads` | `Permitir gestion publica de anuncios` (ALL, public, true) | Cualquiera podía insertar, editar o borrar anuncios | `Gestion de anuncios solo admin` |
+| `ad_config` | `Escritura total ad_config` (ALL, public, true) | Cualquiera podía cambiar la configuración de rotación | `Gestion de ad_config solo admin` |
+| `articles` | `adminpublicar` (ALL, authenticated, `auth.role() = 'authenticated'`) | Cualquier usuario registrado podía publicar o editar notas | `Gestion de articulos solo admin` |
+| `comments` | `Permitir lectura publica de comentarios` (SELECT, public, true) | Exponía comentarios no aprobados | `Lectura de comentarios aprobados` (`aprobado = true`) + `Admin lee todos los comentarios` |
+
+Las policies de escritura ahora exigen el claim `app_metadata.role = 'admin'` en el JWT
+(mismo mecanismo que `comentarios_delete_admin`). La cuenta del admin recibió el claim
+en `raw_app_meta_data`; el JWT lo incluye tras cerrar y volver a iniciar sesión.
+Migración: `supabase/migrations/20261219120000_rls_escritura_admin.sql`.
+
+Verificado con la anon key: las lecturas públicas siguen funcionando (`ads` devuelve
+solo los 28 activos, 0 inactivos; `comments` 1 aprobado y 0 no aprobados) y
+`POST` a `articles`, `ads` y `ad_config` devuelve 401 (`42501`, row-level security).
+
+Pendiente conocido (severidad baja): `article_likes` conserva `SELECT` público (expone
+`user_fingerprint`) y `DELETE` para `anon` (cualquiera puede quitar likes). El fix
+requiere RPCs + revocar `SELECT`/`DELETE` + cambio en `Interacciones.jsx` + deploy.
+Quedan además policies `INSERT` duplicadas en `article_likes` y `comments` (redundantes,
+sin impacto).
 
 ---
 

@@ -106,9 +106,9 @@ Más detalle en [`Frontend/README.md`](./Frontend/README.md).
 ## Pendientes conocidos
 
 - Sin tests automatizados; el candidato natural es `api/prerender.js`.
-- `article_likes` permite leer `user_fingerprint` con la clave anónima (dato
-  pseudónimo, no una credencial). Endurecerlo requiere mover las lecturas y el
-  borrado a RPCs y revocar `SELECT`.
+- `article_likes` permite leer `user_fingerprint` y borrar likes con la clave anónima
+  (dato pseudónimo, no una credencial). Endurecerlo requiere mover las lecturas y el
+  borrado a RPCs y revocar `SELECT`/`DELETE`.
 - Algunas migraciones se aplican a mano en el SQL Editor porque el repo no tiene
   el CLI de Supabase enlazado.
 
