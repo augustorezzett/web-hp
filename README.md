@@ -114,4 +114,4 @@ Más detalle en [`Frontend/README.md`](./Frontend/README.md).
 
 ## Autor
 
-Augusto Rezzett
+Augusto Rezzett — [github.com/augustorezzett](https://github.com/augustorezzett)
