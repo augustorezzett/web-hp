@@ -426,6 +426,19 @@ No se pueden correr desde el repo (solo hay anon key, el CLI no está logueado y
 
 ---
 
+## 9. Estado final (2026-12)
+
+- Las migraciones de la sección anterior quedaron aplicadas en producción; la búsqueda
+  (`buscar_articulos`) y la moderación de comentarios corren del lado del servidor.
+- `Backend/` se eliminó por completo de este repo público: eran 38 archivos de
+  documentación de Supabase para agentes más `skills-lock.json`, sin código de la app.
+- Los emails del historial de colaboración se reemplazaron por un alias `noreply`.
+- Pendiente conocido de severidad baja: `article_likes` permite leer `user_fingerprint`
+  con la clave anónima. El fix correcto (RPCs + revocar `SELECT`) queda documentado y
+  fuera de este repo.
+
+---
+
 ## Anexo — Evidencias
 
 ```
